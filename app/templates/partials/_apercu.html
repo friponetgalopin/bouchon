@@ -1,0 +1,55 @@
+{% macro onglet(cle, titre) %}
+<label class="field"><span class="field-label">{{ titre }}</span>
+  <select name="onglet_{{ cle }}" hx-post="/donnees/apercu" hx-trigger="change" hx-target="#apercu" hx-include="closest form" hx-encoding="multipart/form-data">
+    <option value="(aucun)">Ne pas importer</option>
+    {% for n in envoi.onglets %}<option value="{{ n }}"{% if n == envoi["onglet_" ~ cle] %} selected{% endif %}>{{ n }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+{% macro radio(nom, valeur, choisi, libelle) %}
+<label class="case"><input type="radio" name="{{ nom }}" value="{{ valeur }}"{% if choisi %} checked{% endif %} hx-post="/donnees/apercu" hx-trigger="change" hx-target="#apercu" hx-include="closest form" hx-encoding="multipart/form-data"><span>{{ libelle }}</span></label>
+{% endmacro %}
+<div class="stack-m">
+  {% if envoi.onglets %}<div class="duo">{{ onglet("cave", "Onglet de la cave") }}{{ onglet("journal", "Onglet du journal") }}</div>{% endif %}
+  {% if envoi.table %}<fieldset class="choix"><legend>Ce fichier contient</legend>{{ radio("table", "cave", envoi.table == "cave", "la cave") }}{{ radio("table", "journal", envoi.table == "journal", "le journal") }}</fieldset>{% endif %}
+
+  {% for a in (envoi.cave, envoi.journal) if a and not envoi.erreur %}
+  <section class="card stack-s">
+    <h3>{{ "Cave" if a.table == "cave" else "Journal" }} : {{ a.lignes|length }} {{ "ligne" if a.table == "cave" else "mouvement" }}{{ "s" if a.lignes|length > 1 }}</h3>
+    <p class="small">Colonnes reconnues : {{ a.reconnues|join(", ") }}.</p>
+    {% if a.absentes %}<p class="small">Colonnes absentes, laissées vides : {{ a.absentes|join(", ") }}.</p>{% endif %}
+    {% if a.ignorees %}<p class="small">Colonnes ignorées : {{ a.ignorees|join(", ") }}.</p>{% endif %}
+    {% if a.illisibles %}
+    <details class="bandeau bandeau-alerte"><summary>{{ a.illisibles|length }} valeur{{ "s" if a.illisibles|length > 1 }} à vérifier dans ton fichier</summary>
+      <ul>{% for ligne, colonne, probleme in a.illisibles[:200] %}<li>Ligne {{ ligne }}, {{ colonne }} : {{ probleme }}</li>{% endfor %}</ul>
+      {% if a.illisibles|length > 200 %}<p>Et {{ a.illisibles|length - 200 }} autres.</p>{% endif %}
+    </details>{% endif %}
+    {% if a.sans_lien %}
+    <details class="bandeau bandeau-alerte"><summary>{{ a.sans_lien|length }} mouvement{{ "s" if a.sans_lien|length > 1 }} sans vin correspondant, importé{{ "s" if a.sans_lien|length > 1 }} sans lien</summary>
+      <ul>{% for ligne, vin, motif in a.sans_lien[:200] %}<li>Ligne {{ ligne }}, {{ vin }} : {{ motif }}</li>{% endfor %}</ul>
+      {% if a.sans_lien|length > 200 %}<p>Et {{ a.sans_lien|length - 200 }} autres.</p>{% endif %}
+    </details>{% endif %}
+    {% if a.lignes %}
+    <div class="tableau" tabindex="0" role="region" aria-label="Premières lignes"><table>
+      <thead><tr>{% for nom in colonnes[a.table].values() %}<th>{{ nom }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for l in a.lignes[:8] %}<tr>{% for c in colonnes[a.table] %}<td>{% if l[c] is none %}{% elif c in ("prix_achat", "valeur") %}{{ l[c]|euros(True) }}{% elif c in ("date", "date_achat") %}{{ l[c]|jjmmaaaa }}{% else %}{{ l[c] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table></div>{% endif %}
+  </section>
+  {% endfor %}
+
+  {% if not envoi.erreur and envoi.journal and not envoi.cave and nb_mouvements %}
+  <fieldset class="choix"><legend>Ton journal contient déjà {{ nb_mouvements }} mouvement{{ "s" if nb_mouvements > 1 }}</legend>
+    {{ radio("mode", "ajouter", mode != "remplacer", "Ajouter à l'historique, sans les doublons") }}
+    {{ radio("mode", "remplacer", mode == "remplacer", "Remplacer le journal") }}
+  </fieldset>{% endif %}
+
+  {% if erreur %}<p class="bandeau bandeau-erreur" role="alert">{{ erreur }}</p>{% endif %}
+  {% if not envoi.erreur and (envoi.cave or envoi.journal) %}
+    {% if remplace_cave or remplace_journal %}
+    <label class="case bandeau bandeau-alerte"><input type="checkbox" name="confirme" value="1"><span>
+      Je remplace {% if remplace_cave %}ma cave actuelle ({{ nb_vins }} ligne{{ "s" if nb_vins > 1 }}){% endif %}{% if remplace_cave and remplace_journal %} et {% endif %}{% if remplace_journal %}mon journal actuel ({{ nb_mouvements }} mouvement{{ "s" if nb_mouvements > 1 }}){% endif %}. C'est définitif.{% if remplace_cave and not remplace_journal and nb_mouvements %} Mon journal est conservé.{% endif %}
+    </span></label>
+    {% endif %}
+    <button class="btn btn-primary" type="submit">Importer</button>
+  {% endif %}
+</div>

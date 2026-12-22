@@ -1,0 +1,21 @@
+<div class="facettes">
+  {% for titre, nom, valeurs, coches in choix if valeurs %}
+  <fieldset class="facette">
+    <legend>{{ titre }}</legend>
+    <div class="facette-liste">
+      {% for v in valeurs %}<label class="case"><input type="checkbox" name="{{ nom }}" value="{{ v }}"{% if v in coches %} checked{% endif %}><span>{{ v }}</span></label>{% endfor %}
+    </div>
+  </fieldset>
+  {% endfor %}
+  <fieldset class="facette">
+    <legend>Millésime</legend>
+    <div class="plage">
+      <label class="field"><span class="field-label">De</span><input name="de" inputmode="numeric" maxlength="4" value="{{ filtres.de or '' }}"></label>
+      <label class="field"><span class="field-label">À</span><input name="a" inputmode="numeric" maxlength="4" value="{{ filtres.a or '' }}"></label>
+    </div>
+  </fieldset>
+</div>
+<div class="facettes-pied">
+  <label class="case"><input type="checkbox" name="masquer" value="1"{% if filtres.masquer %} checked{% endif %}><span>Masquer les lignes à 0 bouteille</span></label>
+  <a href="/">Effacer les filtres</a>
+</div>

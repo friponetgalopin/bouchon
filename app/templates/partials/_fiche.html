@@ -1,0 +1,32 @@
+{% from "macros.html" import badge, icone, jauge %}
+<div class="fenetre-tete">
+  <h2>{{ w.domaine or "Domaine à compléter" }}{% if w.cuvee %} <span class="cuvee">– {{ w.cuvee }}</span>{% endif %}{% if w.millesime %} <span class="millesime">{{ w.millesime }}</span>{% endif %}</h2>
+  <form method="dialog"><button class="btn btn-icone" type="submit" aria-label="Fermer la fiche">{{ icone("fermer") }}</button></form>
+</div>
+<div class="fiche-corps">
+  <p class="fiche-ligne">{{ badge(w) }}<span class="muted">{{ [w.appellation, w.region]|select|join(" · ") }}</span></p>
+  {{ jauge(w) }}
+  {% if w.garde %}<p class="muted small">{{ w.garde }}</p>{% endif %}
+  <dl class="chiffres">
+    <div><dt>En cave</dt><dd>{{ w.quantite }} bout.</dd></div>
+    <div><dt>Valeur</dt><dd>{{ w.total|euros if w.valeur is not none else "–" }}</dd></div>
+  </dl>
+  <dl class="details">
+    {% if w.valeur is not none %}<div><dt>Valeur unitaire</dt><dd>{{ w.valeur|euros(True) }}</dd></div>{% endif %}
+    {% if w.prix_achat is not none %}<div><dt>Prix d'achat</dt><dd>{{ w.prix_achat|euros(True) }}</dd></div>{% endif %}
+    {% if w.date_achat %}<div><dt>Acheté le</dt><dd>{{ w.date_achat|jjmmaaaa }}</dd></div>{% endif %}
+    {% if w.notes %}<div class="details-notes"><dt>Notes</dt><dd>{{ w.notes }}</dd></div>{% endif %}
+  </dl>
+  <div role="status">
+    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#fenetre-contenu" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
+    {% if erreur %}<p class="bandeau bandeau-erreur">{{ erreur }}</p>{% endif %}
+  </div>
+  {% if nouveau %}<button class="btn large" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un autre vin</button>{% endif %}
+  <label class="field"><span class="field-label">Commentaire pour le journal (facultatif)</span><input id="commentaire" name="commentaire" value="{{ commentaire }}" autocomplete="off" placeholder="Bu sur un gigot, offert par un ami…"></label>
+  <div class="actions">
+    <button class="btn btn-primary" type="button" hx-post="/vins/{{ w.id }}/sortie" hx-include="#commentaire" hx-target="#fenetre-contenu" hx-disabled-elt=".actions button"{% if not w.quantite %} disabled{% endif %}>{{ icone("moins") }}1 bouteille</button>
+    <button class="btn" type="button" hx-post="/vins/{{ w.id }}/entree" hx-include="#commentaire" hx-target="#fenetre-contenu" hx-disabled-elt=".actions button">{{ icone("plus") }}1 bouteille</button>
+    <button class="btn" type="button" hx-get="/partials/vins/{{ w.id }}/modifier" hx-target="#fenetre-contenu">{{ icone("crayon") }}Modifier</button>
+    <button class="btn btn-danger" type="button" hx-delete="/vins/{{ w.id }}" hx-swap="none" hx-confirm="Supprimer {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }} ? Ses mouvements restent dans le journal.">{{ icone("corbeille") }}Supprimer</button>
+  </div>
+</div>

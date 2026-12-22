@@ -1,0 +1,22 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block page %}
+<h1>Ta cave est vide pour l'instant</h1>
+<ul class="departs">
+  <li>
+    <h2>Importer ton tableur</h2>
+    <p>Un fichier .xlsx avec les onglets Cave et Journal, ou un .csv.</p>
+    <a class="btn btn-primary" href="/donnees">Importer un fichier</a>
+  </li>
+  <li>
+    <h2>Rentrer tes vins à la main</h2>
+    <p>Seul le domaine est obligatoire, le reste peut attendre.</p>
+    <button class="btn" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
+  </li>
+  <li>
+    <h2>Essayer d'abord</h2>
+    <p>Trois vins fictifs, que ton import remplacera.</p>
+    <form method="post" action="/exemple"><button class="btn" type="submit">Charger l'exemple</button></form>
+  </li>
+</ul>
+{% endblock %}

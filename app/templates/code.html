@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+{# Le logo à l'échelle de la page : la voûte abrite le verre et le code #}
+<main class="seuil">
+  <form class="voute" method="post" action="/code">
+    <svg class="voute-verre" viewBox="21 22 22 31" aria-hidden="true"><path d="M23 24h18c0 9-3.6 15-9 15s-9-6-9-15z" fill="currentColor"/><path d="M32 39v10M25.5 51h13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Cave</h1>
+    <input type="hidden" name="next" value="{{ next }}">
+    <label class="field">
+      <span class="field-label">Code d'accès</span>
+      <input class="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" required autofocus{% if error %} aria-invalid="true"{% endif %} aria-describedby="erreur">
+      <span class="field-error" id="erreur" role="alert">{{ error }}</span>
+    </label>
+    <button class="btn btn-primary" type="submit">Entrer</button>
+  </form>
+</main>
+{% endblock %}

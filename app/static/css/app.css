@@ -11,25 +11,45 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Fraunces";
+  src: url("../fonts/fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 @layer tokens {
   :root {
     color-scheme: light;
-    --color-ink: #121212;
-    --color-mute: #77776f;
-    --color-line: #e3e2dc;
-    --color-paper: #fbfbf9;
+    /* Charte « Cave » */
+    --color-accent: #6e1e3a;        /* lie-de-vin */
+    --color-accent-dark: #521329;
+    --color-brass: #b08d57;         /* laiton : filets, rarement */
+    --color-ink: #2b2a2e;           /* anthracite */
+    --color-mute: #6b6570;          /* ardoise */
+    --color-paper: #faf6f0;         /* crème */
     --color-surface: #ffffff;
-    --color-accent: #a3142e;
-    --color-danger: #b3261e;
-    --color-ok: #1f7a4d;
+    --color-line: #e8dfd3;          /* pierre */
+    --color-input: #f2ece3;
+
+    /* Statuts : fond et texte du badge, puis jauge et graphiques */
+    --passe-bg: #ece7e1;    --passe-ink: #5e5650;    --passe: #9a928b;
+    --vite-bg: #f5dad6;     --vite-ink: #8a241f;     --vite: #9e2b25;
+    --fin-bg: #fbebcb;      --fin-ink: #7a4e06;      --fin: #e7a93c;
+    --point-bg: #ddedd9;    --point-ink: #2f6a2f;    --point: #3f8a3f;
+    --attendre-bg: #d6eef2; --attendre-ink: #14636f; --attendre: #2ba3b5;
+    --jeune-bg: #dfe4f5;    --jeune-ink: #36479a;    --jeune: #4459b8;
+    --sans-bg: #f2ece3;     --sans-ink: #6b6570;     --sans: #c9bfb2;
+    --color-danger: var(--vite-ink);
 
     --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-title: "Fraunces", Georgia, serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --step--1: 0.8125rem;   /* 13px */
     --step-0: 1rem;          /* 16px : jamais moins sur un champ (zoom iOS) */
     --step-1: 1.25rem;
-    --step-2: 1.75rem;
-    --step-3: 2.5rem;
+    --step-2: 1.5rem;
+    --step-3: 2.125rem;
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
@@ -38,7 +58,8 @@
     --space-5: 2.5rem;
     --space-6: 4rem;
 
-    --radius: 0;
+    --radius: 10px;
+    --radius-card: 12px;
     --tap: 44px;             /* cible tactile minimale */
     --page: 72rem;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -59,13 +80,17 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font: var(--step-0) / 1.55 var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
     -webkit-font-smoothing: antialiased;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  h1 { font-size: var(--step-3); line-height: 1.05; letter-spacing: -0.02em; font-weight: 600; text-wrap: balance; }
-  h2 { font-size: var(--step-2); line-height: 1.15; font-weight: 600; }
+  h1, h2 { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  h1 { font-size: var(--step-3); line-height: 1.1; color: var(--color-accent); }
+  h2 { font-size: var(--step-2); line-height: 1.2; }
   h3 { font-size: var(--step-1); font-weight: 600; }
   a { color: var(--color-accent); text-underline-offset: 3px; }
+  a:hover { color: var(--color-accent-dark); }
+  ul { list-style: none; }
   :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
   ::selection { background: var(--color-accent); color: var(--color-paper); }
 }
@@ -84,29 +109,32 @@
 @layer components {
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
-    min-height: var(--tap); padding-inline: var(--space-4); border: 1px solid var(--color-ink);
-    border-radius: var(--radius); background: none; cursor: pointer;
-    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+    min-height: var(--tap); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-line);
+    border-radius: var(--radius); background: var(--color-surface); color: var(--color-ink);
+    font-weight: 550; text-decoration: none; cursor: pointer; transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
   }
-  .btn-primary { background: var(--color-ink); color: var(--color-paper); }
-  .btn:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-paper); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn:hover { border-color: var(--color-accent); color: var(--color-accent-dark); }
+  .btn-primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-surface); }
+  .btn-primary:hover, .btn-primary:active { background: var(--color-accent-dark); color: var(--color-surface); }
+  .btn-danger { color: var(--color-danger); }
+  .btn-icone { width: var(--tap); padding: 0; }
+  .btn.large { width: 100%; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .field { display: grid; gap: var(--space-1); }
   .field-label { font-size: var(--step--1); color: var(--color-mute); }
   .field input, .field textarea, .field select {
     min-height: var(--tap); padding: var(--space-2) var(--space-3); font-size: var(--step-0);
-    border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface);
+    border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-input); width: 100%; min-width: 0;
   }
-  .field.has-error input { border-color: var(--color-danger); }
-  .field-hint { font-size: var(--step--1); color: var(--color-mute); }
+  .field:has(.field-error:not(:empty)) input { border-color: var(--color-danger); }
   .field-error { font-size: var(--step--1); color: var(--color-danger); }
 
-  .card { background: var(--color-surface); border: 1px solid var(--color-line); padding: var(--space-4); }
+  .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: var(--space-3); }
 
   .toast {
-    position: fixed; z-index: 100; left: 50%; bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
-    translate: -50% 0; max-width: min(90vw, 28rem); padding: var(--space-2) var(--space-4);
+    position: fixed; inset: calc(var(--space-3) + env(safe-area-inset-top)) 0 auto; margin-inline: auto; border: 0;
+    width: fit-content; max-width: min(90vw, 28rem); border-radius: var(--radius); padding: var(--space-2) var(--space-4);
     background: var(--color-ink); color: var(--color-paper); font-size: var(--step--1);
   }
 
@@ -116,7 +144,7 @@
   .spinner { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { rotate: 1turn; } }
 
-  .empty { padding: var(--space-5); text-align: center; color: var(--color-mute); border: 1px dashed var(--color-line); }
+  .empty { border-radius: var(--radius-card); padding: var(--space-5); text-align: center; color: var(--color-mute); border: 1px dashed var(--color-line); }
 }
 
 @layer utilities {

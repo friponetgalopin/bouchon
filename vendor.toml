@@ -31,3 +31,17 @@ url = "https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.0.tgz"
 sha256 = "d26710dd38e7217484a1d47ee76c024977ec550548876f26d06ed1844af09a14"
 extract = "package/LICENSE"
 to = "app/static/fonts/OFL.txt"
+
+[fraunces]
+version = "5.3.2"
+url = "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.2.tgz"
+sha256 = "45e482371436403de974752ad6e837acfcca9165c8ca4bf66d5026f4ca0c8c47"
+extract = "package/files/fraunces-latin-wght-normal.woff2"
+to = "app/static/fonts/fraunces.woff2"
+
+[fraunces-licence]
+version = "5.3.2"
+url = "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.2.tgz"
+sha256 = "45e482371436403de974752ad6e837acfcca9165c8ca4bf66d5026f4ca0c8c47"
+extract = "package/LICENSE"
+to = "app/static/fonts/OFL-fraunces.txt"

@@ -11,12 +11,63 @@ CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
+
+-- Une cave = un code d'accès. Toute donnée porte son cellar_id, et toute requête filtre dessus.
+CREATE TABLE IF NOT EXISTS cellar (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    name       TEXT NOT NULL UNIQUE,
+    code       TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Codes ratés, pour le blocage par IP ; effacés après 15 minutes.
+CREATE TABLE IF NOT EXISTS attempt (
+    ip TEXT NOT NULL,
+    at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS wine (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id    INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    domaine      TEXT NOT NULL DEFAULT '',
+    cuvee        TEXT NOT NULL DEFAULT '',
+    appellation  TEXT NOT NULL DEFAULT '',
+    region       TEXT NOT NULL DEFAULT '',
+    millesime    INTEGER,
+    quantite     INTEGER NOT NULL DEFAULT 0 CHECK (quantite >= 0),
+    prix_achat   INTEGER,  -- centimes
+    valeur       INTEGER,  -- centimes, par bouteille
+    date_achat   TEXT,
+    garde_debut  INTEGER,
+    garde_fin    INTEGER,
+    notes        TEXT NOT NULL DEFAULT '',
+    created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS wine_cellar ON wine(cellar_id);
+
+-- Le vin est recopié en toutes lettres : un mouvement survit à la suppression de sa ligne de cave.
+CREATE TABLE IF NOT EXISTS movement (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id   INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    wine_id     INTEGER REFERENCES wine(id) ON DELETE SET NULL,
+    date        TEXT,
+    mouvement   TEXT NOT NULL DEFAULT '',  -- entrée | sortie
+    vin         TEXT NOT NULL,             -- « Domaine – Cuvée »
+    millesime   INTEGER,
+    nombre      INTEGER,
+    commentaire TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS movement_cellar ON movement(cellar_id);
+CREATE INDEX IF NOT EXISTS movement_wine ON movement(wine_id);
 """
 
 
 def connect() -> sqlite3.Connection:
     config.DATA_DIR.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(config.DB_PATH, timeout=10, isolation_level=None)  # transactions explicites
+    # isolation_level=None : transactions explicites. check_same_thread=False : FastAPI ouvre la connexion dans un
+    # fil et l'utilise dans un autre ; c'est sûr, une connexion ne sert qu'à une requête, une étape à la fois.
+    conn = sqlite3.connect(config.DB_PATH, timeout=10, isolation_level=None, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("PRAGMA foreign_keys=ON")

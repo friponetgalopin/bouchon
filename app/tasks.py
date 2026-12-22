@@ -123,7 +123,7 @@ def icons() -> None:
 
     icons_dir = ROOT / "app/static/icons"
     svg = (icons_dir / "icon.svg").read_text()
-    bg = os.environ.get("ICON_BG", "#fbfbf9")
+    bg = os.environ.get("ICON_BG", "#FAF6F0")
     targets = [  # (fichier, taille, part de la taille occupée par le dessin, fond)
         ("icon-192.png", 192, 1.0, "transparent"),
         ("icon-512.png", 512, 1.0, "transparent"),

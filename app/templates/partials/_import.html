@@ -1,0 +1,12 @@
+<section id="import" class="stack-m">
+  <h2>Importer</h2>
+  {% if message %}<p class="bandeau bandeau-ok" role="status"><span>{{ message }}</span><a href="/">Voir ma cave</a></p>{% endif %}
+  <form class="stack-m" hx-post="/donnees/import" hx-target="#apercu" hx-encoding="multipart/form-data" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt">
+    <label class="field">
+      <span class="field-label">Fichier .xlsx ou .csv</span>
+      <input type="file" name="fichier" accept=".xlsx,.csv" required hx-post="/donnees/apercu" hx-trigger="change" hx-target="#apercu" hx-include="closest form" hx-encoding="multipart/form-data" hx-indicator="#lecture">
+    </label>
+    <p id="lecture" class="htmx-indicator muted" role="status">Lecture du fichier…</p>
+    <div id="apercu"></div>
+  </form>
+</section>

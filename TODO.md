@@ -8,11 +8,28 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Bugs
 
+- [ ] [XS] Reporter `check_same_thread=False` (`app/db.py`) dans le boilerplate et les autres projets : erreurs 500 dès que deux requêtes se croisent
+
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)
 
-- [ ] [S] Remplir PITCH.md et initialiser le projet (STACK.md §17)
-- [ ] [S] Plan de design (couleurs, polices, mise en page) et écran de référence
+Étape 1, « rentrer une cave » : construite et testée, à cocher une fois en ligne.
+
+- [ ] [M] Accès par code, une cave par code
+- [ ] [M] Page Cave : recherche, filtres, fiches, tableau, ajout, modification, ± 1 bouteille avec annulation
+- [ ] [M] Import .xlsx et .csv avec aperçu
+- [ ] [XS] Importer la vraie cave et comparer les totaux à ceux du tableur
+
+Étapes suivantes, validées une par une :
+
+- [ ] [S] Export .xlsx et .csv, date du dernier export et rappel après 30 jours
+- [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
+- [ ] [M] Page Synthèse : chiffres clés, à ouvrir en priorité, statuts, décennies, top 10, appellations, régions
+- [ ] [S] Tout effacer (cave et journal)
 
 ## Améliorations
 
+- [ ] [XS] Mesurer le temps d'ouverture sur un vrai téléphone
+
 ## Pistes long terme
+
+- [ ] [S] Créer une cave ou changer un code depuis l'interface plutôt qu'en SSH

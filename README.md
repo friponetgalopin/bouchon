@@ -1,8 +1,6 @@
-# __titre__
+# Cave
 
-> Modèle non initialisé : `python3 scripts/init_project.py <nom> --titre "…"` (STACK.md §17).
-
-`https://__domaine__` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
+`https://bouchon.ebgn.fr` · FastAPI + HTMX + Alpine + SQLite, sans build, mis en ligne par `git push`.
 
 ## Lancer en local
 

@@ -1,36 +1,35 @@
-# PITCH — __titre__
-
-<!-- Une page, écrite par la personne qui porte le projet. Claude ne la modifie pas sans le demander.
-     Chaque rubrique en quelques phrases ; un exemple entre parenthèses, à remplacer. -->
+# PITCH — Cave
 
 ## Auteur
 
-<!-- Qui porte le projet cette semaine. (Eliott) -->
+friponetgalopin
 
 ## Projet
 
-<!-- Nom et une phrase. (Iodej : choisir en deux minutes où déjeuner entre collègues.) -->
+Cave : tenir le registre de sa cave à vin depuis son téléphone, devant les casiers.
 
 ## Problème
 
-<!-- Ce qui ne va pas aujourd'hui, pour qui, et comment c'est contourné. (Chaque midi, 15 minutes de messages pour
-     décider du restaurant, et ceux qui ne répondent pas mangent seuls.) -->
+La cave est suivie dans un tableur partagé (inventaire, journal, synthèse). Il est pénible à consulter et à remplir
+sur un téléphone, debout, une bouteille à la main.
 
 ## Pour qui
 
-<!-- Les personnes précises qui vont l'utiliser : combien, où, avec quel appareil. (Les 8 personnes du bureau de
-     Nantes, sur téléphone, entre 11 h 30 et 12 h.) -->
+4 à 5 personnes qui se connaissent, chacune avec sa cave, surtout sur téléphone. Personne ne doit pouvoir consulter
+la cave de quelqu'un d'autre.
 
 ## Version minimale
 
-<!-- Ce que fait le prototype, du point de vue de l'utilisateur, en 3 à 5 phrases ou étapes. Rien de plus. -->
+1. J'entre mon code : il ouvre ma cave et aucune autre.
+2. J'importe mon tableur, ou je rentre mes vins un par un.
+3. Je retrouve un vin par recherche ou par filtre, avec son statut de garde, sa jauge et sa valeur calculés.
+4. Je sors ou je rentre une bouteille en deux gestes, et le journal s'écrit tout seul.
 
 ## Fini quand
 
-<!-- Un critère mesurable qui clôt le prototype d'une semaine. (5 collègues ont voté trois midis de suite, et le
-     groupe proposé a été suivi au moins deux fois.) -->
+Une cave peut être rentrée.
 
 ## Hors scope
 
-<!-- Ce qu'on ne fera pas cette semaine, même si c'est tentant. (Comptes utilisateurs, historique, notation des
-     restaurants, application mobile.) -->
+Partage d'une cave entre plusieurs personnes, photos d'étiquettes, cotes récupérées automatiquement, mode sombre,
+chiffrement des données et synchronisation entre appareils (remplacés par le serveur, voir COLLABORATION.md).

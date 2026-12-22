@@ -1,0 +1,19 @@
+{# Écrans d'une cave ouverte : en-tête, onglets, fenêtre partagée #}
+{% extends "base.html" %}
+{% from "macros.html" import icone %}
+{% block body %}
+<header class="entete">
+  <a class="logo" href="/"><img src="{{ static('icons/logo-nom.svg') }}" alt="Cave" width="104" height="40"></a>
+  <nav class="onglets" aria-label="Pages">
+    <a href="/"{% if onglet == "cave" %} aria-current="page"{% endif %}>{{ icone("verre") }}<span>Cave</span></a>
+    <a href="/donnees"{% if onglet == "donnees" %} aria-current="page"{% endif %}>{{ icone("donnees") }}<span>Données</span></a>
+  </nav>
+  <form class="verrou" method="post" action="/verrouiller">
+    <button class="btn btn-icone" type="submit" aria-label="Verrouiller la cave" title="Verrouiller la cave">{{ icone("cadenas") }}</button>
+  </form>
+</header>
+<main class="page">{% block page %}{% endblock %}</main>
+<dialog class="fenetre" id="fenetre" aria-label="Vin" x-data="fenetre" x-on:click="fond" x-on:fermer-fenetre.window="fermer">
+  <div id="fenetre-contenu"></div>
+</dialog>
+{% endblock %}

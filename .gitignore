@@ -7,3 +7,8 @@ shots/
 mobile/node_modules/
 mobile/ios/App/Pods/
 mobile/android/.gradle/
+# Aucune vraie cave dans le dépôt (public)
+*.csv
+*.xlsx
+!app/exemple.csv
+tests/local/

@@ -1,0 +1,52 @@
+{% from "macros.html" import badge, jauge, nom %}
+{% if partiel %}<span id="nb-filtres" hx-swap-oob="true">{% if actifs %}({{ actifs }}){% endif %}</span>{% endif %}
+<dl class="chiffres">
+  <div><dt>Références</dt><dd>{{ vins|length }}</dd></div>
+  <div><dt>Bouteilles</dt><dd>{{ bouteilles }}</dd></div>
+  <div><dt>Valeur</dt><dd>{{ total|euros }}</dd></div>
+</dl>
+<label class="field choix-vin">
+  <span class="field-label">Fiche d'un vin</span>
+  <select name="vin" hx-get="/partials/vin" hx-trigger="change" hx-target="#fenetre-contenu" hx-include="this" autocomplete="off">
+    <option value="" disabled selected>Choisir un vin</option>
+    {% for w in tous %}<option value="{{ w.id }}">{{ w.domaine or "Domaine à compléter" }}{% if w.cuvee %} – {{ w.cuvee }}{% endif %} {{ w.millesime or "" }}</option>{% endfor %}
+  </select>
+</label>
+{% if not vins %}
+<div class="empty">
+  {% if epuises %}<p>{{ epuises }} ligne{{ "s" if epuises > 1 }} à 0 bouteille {{ "correspondent" if epuises > 1 else "correspond" }}, mais tu les masques.</p><p><a href="{{ voir_epuises }}">Afficher les lignes à 0 bouteille</a></p>
+  {% else %}<p>Aucun vin ne correspond à ta recherche.</p><p><a href="/">Effacer les filtres</a></p>{% endif %}
+</div>
+{% elif vue == "tableau" %}
+<div class="tableau" tabindex="0" role="region" aria-label="Tableau des vins">
+<table>
+  <thead><tr><th>Domaine</th><th>Cuvée</th><th>Millésime</th><th>Appellation</th><th>Région</th><th class="nombre">Qté</th><th>Statut</th><th class="nombre">Années rest.</th><th>Jauge</th><th class="nombre">Valeur unitaire</th><th class="nombre">Valeur</th><th class="nombre">Prix d'achat</th><th>Date d'achat</th><th>Garde</th><th>Notes</th></tr></thead>
+  <tbody>
+  {% for w in vins %}
+  <tr hx-get="/partials/vins/{{ w.id }}" hx-target="#fenetre-contenu">
+    <th scope="row"><button type="button">{{ w.domaine or "Domaine à compléter" }}</button></th>
+    <td>{{ w.cuvee }}</td><td class="millesime">{{ w.millesime or "" }}</td><td>{{ w.appellation }}</td><td>{{ w.region }}</td>
+    <td class="nombre">{{ w.quantite }}</td><td>{{ badge(w) }}</td><td class="nombre">{{ "" if w.reste is none else w.reste }}</td><td>{{ jauge(w) }}</td>
+    <td class="nombre">{{ w.valeur|euros(True) }}</td><td class="nombre">{{ w.total|euros if w.valeur is not none else "" }}</td><td class="nombre">{{ w.prix_achat|euros(True) }}</td>
+    <td>{% if w.date_achat %}{{ w.date_achat|jjmmaaaa }}{% endif %}</td><td>{{ w.garde_debut or "" }}{% if w.garde_fin %}–{{ w.garde_fin }}{% endif %}</td><td class="notes">{{ w.notes }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<input type="hidden" id="combien" name="n" value="{{ nombre }}">
+<ul class="fiches">
+  {% for w in vins[:nombre] %}
+  <li><button class="carte" type="button" hx-get="/partials/vins/{{ w.id }}" hx-target="#fenetre-contenu">
+    <span class="carte-tete"><span class="carte-nom">{{ nom(w) }}</span>{{ badge(w) }}</span>
+    <span class="carte-lieu">{{ [w.appellation, w.region]|select|join(" · ") }}</span>
+    {{ jauge(w) }}
+    <span class="carte-pied"><span>{{ w.garde }}</span><span class="carte-stock"><b>{{ w.quantite }}</b> bout. · {{ w.total|euros if w.valeur is not none else "valeur à renseigner" }}</span></span>
+  </button></li>
+  {% endfor %}
+</ul>
+{% if vins|length > nombre %}
+<button class="btn large" type="button" hx-get="/partials/vins?n={{ nombre + paquet }}" hx-include="#filtres" hx-target="#resultats" hx-disabled-elt="this">Afficher plus ({{ vins|length - nombre }} restants)</button>
+{% endif %}
+{% endif %}

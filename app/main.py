@@ -9,8 +9,8 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import config, db
-from app.routes import public
+from app import acces, config, db
+from app.routes import cave, donnees
 from app.web import STATIC, is_htmx, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
@@ -35,12 +35,16 @@ CSP = "; ".join(
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     db.init()
+    acces.init()
     yield
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-app.include_router(public.router)
+for zone in (acces, cave, donnees):
+    app.include_router(zone.router)
+
+app.middleware("http")(acces.gate)  # déclaré avant headers() : les refus reçoivent aussi les en-têtes de sécurité
 
 
 @app.middleware("http")
@@ -112,8 +116,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#fbfbf9",
-        "theme_color": "#fbfbf9",
+        "background_color": "#FAF6F0",
+        "theme_color": "#FAF6F0",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")

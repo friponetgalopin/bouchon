@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ config.TITLE }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ config.TITLE }}{% endblock %}">
-  <meta name="theme-color" content="#fbfbf9">
+  <meta name="theme-color" content="#FAF6F0">
   {# HTMX sous CSP stricte : pas d'évaluation, pas de style injecté #}
   <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{{ static('icons/icon.svg') }}" type="image/svg+xml">
   <link rel="apple-touch-icon" href="{{ static('icons/apple-touch-icon.png') }}">
   <link rel="preload" href="{{ static('fonts/inter.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ static('fonts/fraunces.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ static('css/app.css') }}">
+  <link rel="stylesheet" href="{{ static('css/cave.css') }}">
   <script src="{{ static('vendor/htmx.min.js') }}" defer></script>
   {% block vendor %}{% endblock %}  {# libs d'une page (îlots), avant app.js et Alpine #}
   <script src="{{ static('js/app.js') }}" defer></script>  {# avant Alpine : déclare les composants #}
@@ -21,6 +23,7 @@
 </head>
 <body hx-boost="false">
   {% block body %}{% endblock %}
-  <div id="toast" class="toast" x-cloak role="status" aria-live="polite" x-data="toast" x-show="visible" x-text="message" x-on:toast.window="show"></div>
+  {# popover : s'affiche aussi par-dessus une fenêtre ouverte #}
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" x-data="toast" x-text="message" x-on:toast.window="show"></div>
 </body>
 </html>

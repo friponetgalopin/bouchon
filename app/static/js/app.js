@@ -4,15 +4,34 @@
 
 document.addEventListener("alpine:init", () => {
   // Toast : window.dispatchEvent(new CustomEvent("toast", { detail: "Enregistré" }))
+  // ou, côté serveur, l'en-tête HX-Trigger: {"toast": "Enregistré"} (htmx range alors le texte dans detail.value)
   Alpine.data("toast", () => ({
-    visible: false,
     message: "",
     timer: null,
     show(event) {
-      this.message = event.detail;
-      this.visible = true;
+      this.message = event.detail.value ?? event.detail;
+      this.$el.hidePopover();
+      this.$el.showPopover(); // rouvert à chaque message pour repasser au-dessus de la fenêtre
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => (this.visible = false), 3500);
+      this.timer = setTimeout(() => this.$el.hidePopover(), 3500);
+    },
+  }));
+
+  // Fenêtre partagée (fiche, formulaire) : s'ouvre dès que le serveur la remplit.
+  Alpine.data("fenetre", () => ({
+    init() {
+      this.$el.addEventListener("htmx:afterSwap", (event) => {
+        if (event.detail.target.id !== "fenetre-contenu") return;
+        if (!this.$el.open) this.$el.showModal();
+        this.$el.scrollTop = 0;
+      });
+    },
+    fermer() {
+      this.$root.close();
+    },
+    // Un toucher à côté ferme la fiche, mais jamais un formulaire en cours de saisie.
+    fond(event) {
+      if (event.target === this.$root && !this.$root.querySelector("[data-saisie]")) this.fermer();
     },
   }));
 });
@@ -20,7 +39,7 @@ document.addEventListener("alpine:init", () => {
 // Erreurs HTMX → toast (le serveur renvoie un texte court pour les requêtes HTMX en erreur).
 const toast = (message) => window.dispatchEvent(new CustomEvent("toast", { detail: message }));
 document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || "Erreur"));
-document.addEventListener("htmx:sendError", () => toast("Connexion impossible"));
+document.addEventListener("htmx:sendError", () => toast("Pas de connexion. Vérifie ton réseau, puis réessaie."));
 
 // PWA : service worker (HTTPS ou localhost uniquement).
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {

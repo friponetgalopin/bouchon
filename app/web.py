@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
 
-from app import config
+from app import config, garde
 
 APP = Path(__file__).resolve().parent
 STATIC = APP / "static"
@@ -40,6 +40,8 @@ def date_fr(value: date | datetime | str) -> str:
 
 templates.env.globals.update(static=static, config=config)
 templates.env.filters["date_fr"] = date_fr
+templates.env.filters["euros"] = garde.euros
+templates.env.filters["jjmmaaaa"] = lambda iso: f"{iso[8:]}/{iso[5:7]}/{iso[:4]}"
 
 
 def is_htmx(request: Request) -> bool:

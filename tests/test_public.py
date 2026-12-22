@@ -1,17 +1,12 @@
 """Chaque route a un test nominal et un test de refus (non connecté, formulaire invalide, introuvable)."""
 
+from concurrent.futures import ThreadPoolExecutor
+
 from app import config
 
 
-def test_accueil(client):
-    r = client.get("/")
-    assert r.status_code == 200
-    assert config.TITLE in r.text
-    assert "/static/css/app.css?v=" in r.text
-
-
 def test_entetes_de_securite(client):
-    h = client.get("/").headers
+    h = client.get("/code").headers
     assert "default-src 'self'" in h["content-security-policy"]
     assert "unsafe-inline" not in h["content-security-policy"]
     assert h["x-content-type-options"] == "nosniff"
@@ -22,13 +17,13 @@ def test_statique_versionne_immuable(client):
     assert r.status_code == 200 and "immutable" in r.headers["cache-control"]
 
 
-def test_introuvable(client):
-    r = client.get("/nulle-part")
+def test_introuvable(logged):
+    r = logged.get("/nulle-part")
     assert r.status_code == 404 and "Rien ici" in r.text
 
 
-def test_introuvable_htmx(client):
-    r = client.get("/nulle-part", headers={"HX-Request": "true"})
+def test_introuvable_htmx(logged):
+    r = logged.get("/nulle-part", headers={"HX-Request": "true"})
     assert r.status_code == 404 and "<html" not in r.text
 
 
@@ -44,7 +39,7 @@ def test_robots(client, monkeypatch):
     assert "Allow: /" in client.get("/robots.txt").text
     monkeypatch.setattr(config, "PUBLIC", False)
     assert "Disallow: /" in client.get("/robots.txt").text
-    assert client.get("/").headers["x-robots-tag"].startswith("noindex")
+    assert client.get("/code").headers["x-robots-tag"].startswith("noindex")
 
 
 def test_pwa(client):
@@ -52,3 +47,10 @@ def test_pwa(client):
     assert m.status_code == 200 and m.json()["name"] == config.TITLE
     sw = client.get("/sw.js")
     assert sw.status_code == 200 and sw.headers["cache-control"] == "no-cache"
+
+
+def test_requetes_simultanees(logged):
+    """Deux fragments rechargés ensemble : la connexion SQLite change de fil d'exécution en cours de requête."""
+    with ThreadPoolExecutor(8) as fils:
+        codes = list(fils.map(lambda _: logged.get("/partials/vins").status_code, range(60)))
+    assert codes == [200] * 60

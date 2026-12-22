@@ -16,3 +16,33 @@ Format d'une entrée :
 ```
 
 <!-- entrées -->
+
+## 2026-12-22 — Étape 1 : rentrer une cave (Claude)
+
+- Fait : accès par code, page Cave (recherche, filtres, fiches et tableau, ajout, modification, suppression, ± 1
+  bouteille, annulation), import .xlsx et .csv avec aperçu. Tables `cellar`, `attempt`, `wine`, `movement`. Aucune
+  tâche de fond, rien n'est envoyé à l'extérieur ; le fichier importé est lu puis oublié, jamais rangé sur le serveur.
+- Décision : données dans SQLite sur le serveur — choix du porteur du projet, la stack reste simple et la même cave
+  s'ouvre sur tous les appareils — écarté : chiffrement dans le navigateur avec phrase de passe et synchronisation
+  (§3 du cahier des charges). Conséquence : qui administre le serveur peut lire les caves ; la page Données le dit.
+- Décision : un code par cave, au lieu du code unique de STACK.md §8 — un code partagé montrerait toutes les caves à
+  tout le monde — écarté : comptes et mots de passe. Chaque requête SQL filtre sur `cellar_id`, tiré du cookie signé.
+- Décision : le cookie dure un an (défaut de STACK.md) — sortir une bouteille en deux gestes — écarté : redemander le
+  code à chaque ouverture. « Verrouiller » est sur toutes les pages.
+- Décision : contre les formulaires postés depuis un autre site, contrôle de `Sec-Fetch-Site` et cookie `SameSite=Lax`
+  — trois lignes dans le middleware — écarté : jeton CSRF dans chaque formulaire.
+- Décision : calculs et import repris de l'ancienne application Streamlit, réécrits sans pandas — quelques boucles
+  suffisent. Dépendance ajoutée : `openpyxl`, la bibliothèque standard ne lit pas le .xlsx.
+- Décision : police Fraunces ajoutée à `vendor.toml` (charte). `public = false` : pas d'indexation.
+- Corrigé : la connexion SQLite du boilerplate échouait quand deux requêtes se croisaient (168 erreurs sur 200 avec 10
+  requêtes en parallèle, 0 après). À reporter dans le boilerplate.
+- Codes, sur le VPS en root : `cd /home/bouchon/app && runuser -u bouchon -- env HOME=/home/bouchon
+  BOUCHON_DATA_DIR=/home/bouchon/data uv run --frozen --no-dev bouchon code`. Remplacer `code` par `cave "Nom"` pour
+  ajouter une cave, par `code --nouveau "Nom"` pour changer un code.
+- Pas vérifié : la vraie cave (totaux comparés au tableur), un vrai téléphone, Safari et Firefox.
+- À suivre : → TODO.md
+
+## 2026-12-22 — Création
+
+- Projet `bouchon` initialisé depuis friponetgalopin/boilerplate v1.6.2, domaine `bouchon.ebgn.fr`.
+

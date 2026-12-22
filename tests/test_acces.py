@@ -1,0 +1,99 @@
+"""Verrou par code, et isolement entre les caves."""
+
+import pytest
+
+from app import acces, vins
+from tests.test_cave import HTMX, J, vin
+
+
+def code(conn, cave):
+    return conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
+
+
+def test_sans_cookie(client):
+    r = client.get("/donnees", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/code?next=/donnees"
+    r = client.get("/partials/vins", headers=HTMX)
+    assert r.headers["hx-redirect"] == "/code" and not r.text
+    assert client.get("/api/x").status_code == 401
+    assert client.post("/vins", data={"domaine": "X"}, follow_redirects=False).status_code == 303
+    assert client.get("/code").status_code == 200
+
+
+def test_bon_code_puis_verrouiller(client, conn, cave):
+    saisi = f" {code(conn, cave).lower()} "
+    r = client.post("/code", data={"code": saisi, "next": "/donnees"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/donnees"
+    assert "HttpOnly" in r.headers["set-cookie"]
+    r = client.get("/donnees")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
+    client.post("/verrouiller")
+    assert client.get("/donnees", follow_redirects=False).status_code == 303
+
+
+def test_cinq_echecs_bloquent_meme_le_bon_code(client, conn, cave):
+    for _ in range(5):
+        assert client.post("/code", data={"code": "000000"}).status_code == 400
+    r = client.post("/code", data={"code": code(conn, cave)})
+    assert r.status_code == 429 and "Réessaie dans 15 min" in r.text
+    conn.execute("UPDATE attempt SET at = datetime('now', '-16 minutes')")
+    r = client.post("/code", data={"code": code(conn, cave)}, follow_redirects=False)
+    assert r.status_code == 303 and not conn.execute("SELECT 1 FROM attempt").fetchone()
+
+
+@pytest.mark.parametrize("suite", ["//exemple.fr", "https://exemple.fr", "/\\exemple.fr", "/\t/exemple.fr"])
+def test_next_externe_ignore(client, conn, cave, suite):
+    r = client.post("/code", data={"code": code(conn, cave), "next": suite}, follow_redirects=False)
+    assert r.headers["location"] == "/"
+
+
+def test_nouveau_code_deconnecte(logged, conn):
+    assert logged.get("/").status_code == 200
+    acces.renew_code(conn, "Ma cave")
+    assert logged.get("/", follow_redirects=False).status_code == 303
+
+
+def test_cookie_falsifie(client, conn, cave):
+    autre = acces.create_cellar(conn, "Autre")
+    signature = acces.cookie_value(conn, cave).split(".")[1]
+    for faux in (f"{autre}.{signature}", f"{autre}.", str(autre), "é.é", "99999999999999999999.x"):
+        assert acces.cellar_from_cookie(conn, faux) is None
+
+
+def test_requete_d_un_autre_site_et_corps_trop_gros(logged):
+    assert logged.post("/exemple", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert logged.post("/exemple", headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
+    assert logged.post("/vins", data={"notes": "x" * 6_000_000}).status_code == 413
+
+
+def test_une_cave_ne_voit_ni_ne_touche_une_autre(logged, conn, cave):
+    autre = acces.create_cellar(conn, "Autre")
+    secret = vin(conn, autre, domaine="Domaine Secret", quantite=4)
+    mouvement = vins.mouvement(conn, autre, secret, vins.SORTIE, 1, J)
+    vin(conn, cave, domaine="Le mien")
+    avant = [tuple(r) for t in ("wine", "movement") for r in conn.execute(f"SELECT * FROM {t} WHERE cellar_id={autre}")]
+
+    for url in ("/", "/partials/vins", "/partials/filtres", "/partials/vins/nouveau", "/donnees"):
+        assert "Secret" not in logged.get(url).text
+    refus = [
+        logged.get(f"/partials/vins/{secret}"),
+        logged.get(f"/partials/vin?vin={secret}"),
+        logged.get(f"/partials/vins/{secret}/modifier"),
+        logged.post(f"/vins/{secret}", data={"domaine": "Volé"}),
+        logged.post(f"/vins/{secret}/sortie"),
+        logged.delete(f"/vins/{secret}"),
+    ]
+    assert [r.status_code for r in refus] == [404] * 6
+    assert logged.post(f"/mouvements/{mouvement}/annuler").status_code == 409
+    # Un import remplace ma cave, jamais celle des autres.
+    fichier = {"fichier": ("c.csv", b"Domaine,Quantite\nNeuf,1\n")}
+    assert "Import terminé" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    apres = [tuple(r) for t in ("wine", "movement") for r in conn.execute(f"SELECT * FROM {t} WHERE cellar_id={autre}")]
+    assert avant == apres
+
+
+def test_noms_de_cave(conn):
+    with pytest.raises(ValueError):
+        acces.create_cellar(conn, "Ma cave")
+    with pytest.raises(ValueError):
+        acces.renew_code(conn, "Inconnue")

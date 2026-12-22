@@ -1,0 +1,26 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block page %}
+<div class="titre">
+  <h1>Cave</h1>
+  <button class="btn btn-primary" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
+</div>
+<form id="filtres" class="filtres" action="/" method="get" hx-get="/partials/vins" hx-target="#resultats" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
+  <input type="hidden" name="f" value="1">
+  <label class="recherche">
+    <span class="visually-hidden">Rechercher un vin</span>
+    {{ icone("loupe") }}
+    <input type="search" name="q" value="{{ filtres.q }}" placeholder="Domaine, cuvée, appellation, notes" autocomplete="off">
+  </label>
+  <details class="tiroir">
+    <summary>{{ icone("curseurs") }}Filtres <span id="nb-filtres">{% if actifs %}({{ actifs }}){% endif %}</span></summary>
+    <div id="facettes" hx-get="/partials/filtres" hx-trigger="cave-maj from:body" hx-target="this" hx-include="#filtres">{% include "partials/_filtres.html" %}</div>
+  </details>
+  <fieldset class="bascule">
+    <legend class="visually-hidden">Affichage</legend>
+    <label><input type="radio" name="vue" value="fiches"{% if vue == "fiches" %} checked{% endif %}><span>Fiches</span></label>
+    <label><input type="radio" name="vue" value="tableau"{% if vue == "tableau" %} checked{% endif %}><span>Tableau</span></label>
+  </fieldset>
+</form>
+<section id="resultats" aria-label="Vins" hx-get="/partials/vins" hx-trigger="cave-maj from:body" hx-include="#filtres, #combien">{% include "partials/_vins.html" %}</section>
+{% endblock %}
