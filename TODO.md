@@ -12,11 +12,11 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)
 
-Étape 1, « rentrer une cave » : construite et testée, à cocher une fois en ligne.
+Étape 1, « rentrer une cave », en ligne depuis le 2026-12-22 :
 
-- [ ] [M] Accès par code, une cave par code
-- [ ] [M] Page Cave : recherche, filtres, fiches, tableau, ajout, modification, ± 1 bouteille avec annulation
-- [ ] [M] Import .xlsx et .csv avec aperçu
+- [x] [M] Accès par code, une cave par code
+- [x] [M] Page Cave : recherche, filtres, fiches, tableau, ajout, modification, ± 1 bouteille avec annulation
+- [x] [M] Import .xlsx et .csv avec aperçu
 - [ ] [XS] Importer la vraie cave et comparer les totaux à ceux du tableur
 
 Étapes suivantes, validées une par une :
