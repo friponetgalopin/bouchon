@@ -32,4 +32,5 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Pistes long terme
 
-- [ ] [S] Créer une cave ou changer un code depuis l'interface plutôt qu'en SSH
+- [ ] [XS] Changer son code depuis l'interface plutôt qu'en SSH
+- [ ] [S] Création de cave : supprimer les caves restées vides, ou inviter, si le plafond de 50 gêne

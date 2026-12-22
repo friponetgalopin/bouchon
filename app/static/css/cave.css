@@ -162,13 +162,16 @@
   }
 
   /* Seuil : le logo à l'échelle de la page, la voûte abrite le verre et le code */
-  .seuil { display: grid; place-items: center; min-height: 100svh; padding: var(--space-4); }
+  .seuil { display: grid; place-content: center; justify-items: center; gap: var(--space-4); min-height: 100svh; padding: var(--space-4); }
   .voute {
     display: grid; gap: var(--space-3); width: min(100%, 21rem); padding: 4.5rem var(--space-5) var(--space-5); text-align: center;
     border: 0.75rem solid var(--color-accent); border-bottom: 0; border-radius: 12rem 12rem 0 0; box-shadow: 0 2px 0 var(--color-brass);
     & h1 { margin-top: calc(-1 * var(--space-2)); }
     & .field { text-align: left; }
   }
+  .seuil-creer { display: grid; justify-items: center; gap: var(--space-2); }
+  .bandeau-code { margin-block: var(--space-4); }
+  .code-donne { font-size: var(--step-2); letter-spacing: 0.15em; color: var(--color-accent); user-select: all; }
   .voute-verre { justify-self: center; height: 5.5rem; color: var(--color-accent); }
   .code { text-align: center; text-transform: uppercase; letter-spacing: 0.3em; font-size: var(--step-1); font-weight: 600; }
 }

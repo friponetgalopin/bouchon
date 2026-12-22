@@ -69,7 +69,10 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
 @router.get("/")
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     ctx = _contexte(request, conn, cave)
-    return render(request, "cave.html" if ctx["tous"] else "accueil.html", onglet="cave", **ctx)
+    if not ctx["tous"]:
+        code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
+        return render(request, "accueil.html", onglet="cave", code=code)
+    return render(request, "cave.html", onglet="cave", **ctx)
 
 
 @router.get("/partials/vins")

@@ -25,8 +25,8 @@ def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
 
 @router.get("/donnees")
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    nom = conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"]
-    return render(request, "donnees.html", onglet="donnees", nom=nom, **_comptes(conn, cave))
+    nom, code = conn.execute("SELECT name, code FROM cellar WHERE id = ?", (cave,)).fetchone()
+    return render(request, "donnees.html", onglet="donnees", nom=nom, code=code, **_comptes(conn, cave))
 
 
 def lire_envoi(

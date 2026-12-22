@@ -14,7 +14,8 @@ from app.web import is_htmx, render
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans 0/O ni 1/I
 MAX_ATTEMPTS = 5
 BLOCK_MINUTES = 15
-OPEN_PATHS = {"/code", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js"}
+MAX_CELLARS = 50  # raccourci : création ouverte à tous, plafonnée ; à revoir si le public s'élargit
+OPEN_PATHS = {"/code", "/nouvelle-cave", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js"}
 
 router = APIRouter()
 
@@ -141,16 +142,41 @@ def enter_code(request: Request, code: str = Form(""), next: str = Form("/"), co
         )
         return render(request, "code.html", status_code=400, next=next, error=error)
     conn.execute("DELETE FROM attempt WHERE ip = ?", (ip,))
-    response = RedirectResponse(next, status_code=303)
+    return _open(conn, cellar["id"], next)
+
+
+def _open(conn: sqlite3.Connection, cellar_id: int, path: str) -> Response:
+    response = RedirectResponse(path, status_code=303)
     response.set_cookie(
         "acces",
-        cookie_value(conn, cellar["id"]),
+        cookie_value(conn, cellar_id),
         max_age=365 * 86400,
         httponly=True,
         samesite="lax",
         secure=config.SECURE,
     )
     return response
+
+
+@router.post("/nouvelle-cave")
+def new_cellar(request: Request, conn=Depends(db.get_db)):
+    """Crée une cave vide et l'ouvre ; l'écran d'accueil affiche son code."""
+    ip = "creation " + (request.client.host if request.client else "?")  # compteur séparé des codes ratés
+    with db.transaction(conn):
+        conn.execute("DELETE FROM attempt WHERE at <= datetime('now', ?)", (f"-{BLOCK_MINUTES} minutes",))
+        recent = conn.execute("SELECT count(*) FROM attempt WHERE ip = ?", (ip,)).fetchone()[0]
+        total, last = conn.execute("SELECT count(*), max(id) FROM cellar").fetchone()
+        error = ""
+        if total >= MAX_CELLARS:
+            error = "Toutes les places sont prises. Demande à la personne qui t'a donné l'adresse d'en libérer une."
+        elif recent >= MAX_ATTEMPTS:
+            error = f"Tu viens de créer {MAX_ATTEMPTS} caves. Réessaie dans {BLOCK_MINUTES} min."
+        if not error:
+            conn.execute("INSERT INTO attempt(ip) VALUES (?)", (ip,))
+            cellar_id = create_cellar(conn, f"Cave {(last or 0) + 1}")
+    if error:
+        return render(request, "code.html", status_code=429, next="/", error=error)
+    return _open(conn, cellar_id, "/")
 
 
 @router.post("/verrouiller")

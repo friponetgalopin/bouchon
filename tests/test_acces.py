@@ -97,3 +97,20 @@ def test_noms_de_cave(conn):
         acces.create_cellar(conn, "Ma cave")
     with pytest.raises(ValueError):
         acces.renew_code(conn, "Inconnue")
+
+
+def test_creer_sa_cave(client, conn, monkeypatch):
+    r = client.post("/nouvelle-cave")
+    nouvelle = conn.execute("SELECT * FROM cellar ORDER BY id DESC").fetchone()
+    assert (
+        "Ta cave est vide" in r.text and nouvelle["code"] in r.text and nouvelle["code"] in client.get("/donnees").text
+    )
+    for _ in range(4):
+        client.post("/nouvelle-cave")
+    r = client.post("/nouvelle-cave")
+    assert r.status_code == 429 and conn.execute("SELECT count(*) FROM cellar").fetchone()[0] == 6
+    # Créer des caves ne bloque pas la saisie d'un code.
+    assert client.post("/code", data={"code": nouvelle["code"]}, follow_redirects=False).status_code == 303
+    conn.execute("DELETE FROM attempt")
+    monkeypatch.setattr(acces, "MAX_CELLARS", 6)
+    assert "Toutes les places sont prises" in client.post("/nouvelle-cave").text

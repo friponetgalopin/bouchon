@@ -17,6 +17,14 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-22 — Créer sa cave sans SSH (Claude)
+
+- Fait : bouton « Créer ma cave » sur l'écran d'accès (`POST /nouvelle-cave`, une ligne dans `cellar`). Le code
+  s'affiche sur l'écran d'accueil tant que la cave est vide, et toujours dans Données.
+- Décision : création ouverte à qui connaît l'adresse, comme le prévoit la phase 1 du cahier des charges — personne
+  n'a à passer par le VPS — écarté : afficher le code dans les journaux GitHub, qui sont publics.
+  Limites : 5 créations par IP en 15 min, 50 caves en tout.
+
 ## 2026-12-22 — Étape 1 : rentrer une cave (Claude)
 
 - Fait : accès par code, page Cave (recherche, filtres, fiches et tableau, ajout, modification, suppression, ± 1
