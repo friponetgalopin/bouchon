@@ -87,6 +87,31 @@ def filtres(request: Request, conn=Depends(db.get_db), cave: int = Depends(curre
     return render(request, "partials/_filtres.html", **_contexte(request, conn, cave))
 
 
+# ——— bouteille : boire ou ranger depuis n'importe quelle page ———
+
+
+def _bouteille(request: Request, conn: sqlite3.Connection, cave: int, gabarit: str, sens: str, q: str):
+    boire = sens != "entree"
+    tous = vins.tous(conn, cave, garde.today())
+    urgents = vins.prioritaires(tous) if boire and not q.strip() else []
+    trouves = urgents or vins.filtrer(tous, q=q, masquer=boire)
+    titre = "À ouvrir en priorité" if urgents else "En cave" if boire else "Tes vins"
+    ctx = {"boire": boire, "q": q, "titre": titre, "vins": trouves[:PAQUET], "reste": len(trouves[PAQUET:])}
+    return render(request, gabarit, **ctx)
+
+
+@router.get("/partials/bouteille")
+def bouteille(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    return _bouteille(request, conn, cave, "partials/_bouteille.html", "sortie", "")
+
+
+@router.get("/partials/bouteille/vins")
+def bouteille_vins(
+    request: Request, sens: str = "sortie", q: str = "", conn=Depends(db.get_db), cave: int = Depends(current_cellar)
+):
+    return _bouteille(request, conn, cave, "partials/_bouteille_vins.html", sens, q)
+
+
 # ——— fiche ———
 
 

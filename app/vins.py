@@ -83,6 +83,12 @@ def filtrer(
     return [w for w in vins if garder(w)]
 
 
+def prioritaires(vins: list[dict]) -> list[dict]:
+    """En stock et à ouvrir d'abord (Passé, À boire vite), la garde la plus ancienne en tête."""
+    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in ("Passé", "À boire vite")]
+    return sorted(urgents, key=lambda w: w["garde_fin"])
+
+
 def valeurs(vins: list[dict], champ: str, defaut=()) -> list[str]:
     """Valeurs déjà utilisées, pour les listes de choix."""
     return sorted({w[champ] for w in vins if w[champ]} | set(defaut), key=garde.normaliser)

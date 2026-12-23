@@ -1,6 +1,6 @@
 /* Composants propres à Cave. Mêmes couches et mêmes tokens que app.css. */
 @layer layout {
-  .page { padding-block: var(--space-4) calc(6rem + env(safe-area-inset-bottom)); width: min(100% - 2 * var(--space-3), var(--page)); }
+  .page { padding-block: var(--space-4) calc(7.5rem + env(safe-area-inset-bottom)); width: min(100% - 2 * var(--space-3), var(--page)); }
   .colonne { display: grid; gap: var(--space-5); max-width: 44rem; margin-top: var(--space-4); }
   .colonne > * { min-width: 0; }
   .duo { display: grid; gap: var(--space-3); }
@@ -19,6 +19,17 @@
     }
     & a[aria-current] { color: var(--color-accent); font-weight: 600; }
   }
+  /* La voûte du logo, posée sur la barre : elle ouvre « Boire / Ranger » */
+  .onglet-bouteille {
+    position: relative; flex: 1; display: grid; align-content: end; justify-items: center; padding-bottom: 0.3rem; background: none; border: 0;
+    border-radius: var(--radius); color: var(--color-accent); font-size: var(--step--1); font-weight: 600; cursor: pointer;
+    & i {
+      position: absolute; bottom: 1.8rem; display: grid; place-items: center; width: 3.75rem; height: 3.9rem; border-radius: 2rem 2rem 0.5rem 0.5rem;
+      background: var(--color-accent); color: var(--color-surface); box-shadow: 0 0 0 5px var(--color-surface); transition: background 0.2s var(--ease);
+    }
+    &:hover i, &:active i { background: var(--color-accent-dark); }
+  }
+  .colonne-serree { gap: var(--space-3); }
 }
 
 @media (min-width: 48rem) {
@@ -30,6 +41,13 @@
       position: static; flex: 1; gap: var(--space-1); background: none; border: 0; padding: 0;
       & a { flex: none; display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding-inline: var(--space-3); font-size: var(--step-0); }
       & a[aria-current] { background: var(--color-input); }
+    }
+    .onglet-bouteille {
+      order: 1; flex: none; display: flex; align-items: center; gap: var(--space-2); margin-left: auto; min-height: var(--tap); padding: 0 var(--space-3);
+      background: var(--color-accent); color: var(--color-surface); font-size: var(--step-0);
+      & i { position: static; width: auto; height: auto; background: none; box-shadow: none; }
+      &:hover { background: var(--color-accent-dark); }
+      &:hover i { background: none; }
     }
   }
 }
@@ -100,6 +118,27 @@
     & :checked + span { background: var(--color-input); color: var(--color-accent); font-weight: 600; }
     & :focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: -3px; border-radius: var(--radius); }
   }
+  .bascule-large {
+    justify-self: stretch;
+    & label { flex: 1; }
+    & span { display: flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 3rem; }
+    & :checked + span { background: var(--color-accent); color: var(--color-surface); }
+    & :focus-visible + span { outline-color: var(--color-brass); }
+  }
+
+  /* Liste compacte : le nom ouvre la fiche, le bouton agit */
+  .stack-3 { display: grid; gap: var(--space-3); }
+  .titre-liste { font-size: var(--step-0); }
+  .liste {
+    background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card);
+    & li { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-3); }
+    & li + li { border-top: 1px solid var(--color-line); }
+  }
+  .liste-nom { flex: 1; min-width: 0; min-height: 4rem; padding: var(--space-2) 0 var(--space-2) var(--space-3); background: none; border: 0; text-align: left; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
+  .liste-nom small, .reglage small { display: block; color: var(--color-mute); font-size: var(--step--1); font-weight: 400; }
+  .reglage summary { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-weight: 550; cursor: pointer; }
+  .reglage summary .icone { color: var(--color-accent); }
+  .reglage[open] summary { margin-bottom: var(--space-3); }
   .choix-vin { max-width: 32rem; }
   #resultats > * + * { margin-top: var(--space-3); }
 
@@ -181,5 +220,14 @@
     .fenetre { width: 36rem; margin: auto; border-radius: var(--radius-card); }
     .fenetre-tete { padding: var(--space-4) var(--space-4) var(--space-3); }
     .fiche-corps, .saisie { padding-inline: var(--space-4); }
+  }
+}
+
+@media (max-width: 47.99rem) {
+  @layer components {
+    .onglets .icone { width: 1.4rem; height: 1.4rem; }
+    .onglet-bouteille .icone { width: 2rem; height: 2rem; }
+    .ajout { display: none; }  /* passe par Bouteille, Ranger, Ajouter un nouveau vin */
+    .fenetre:has(#bouteille-vins) { height: 92dvh; }  /* ne bouge pas pendant la recherche */
   }
 }

@@ -3,7 +3,7 @@
 {% block page %}
 <div class="titre">
   <h1>Cave</h1>
-  <button class="btn btn-primary" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
+  <button class="btn ajout" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
 </div>
 <form id="filtres" class="filtres" action="/" method="get" hx-get="/partials/vins" hx-target="#resultats" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
   <input type="hidden" name="f" value="1">

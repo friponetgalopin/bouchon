@@ -1,5 +1,4 @@
 <section id="import" class="stack-m">
-  <h2>Importer</h2>
   {% if message %}<p class="bandeau bandeau-ok" role="status"><span>{{ message }}</span><a href="/">Voir ma cave</a></p>{% endif %}
   <form class="stack-m" hx-post="/donnees/import" hx-target="#apercu" hx-encoding="multipart/form-data" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt">
     <label class="field">

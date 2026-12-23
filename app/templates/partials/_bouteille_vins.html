@@ -1,0 +1,17 @@
+{% from "macros.html" import icone, nom %}
+{% set verbe = "Boire" if boire else "Ranger" %}
+{% if not boire %}<button class="btn large" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un nouveau vin</button>{% endif %}
+{% if vins %}
+<h3 class="titre-liste">{{ titre }}</h3>
+<ul class="liste">
+  {% for w in vins %}
+  <li>
+    <button class="liste-nom" type="button" hx-get="/partials/vins/{{ w.id }}" hx-target="#fenetre-contenu"><span>{{ nom(w) }}</span><small>{{ w.quantite }} en cave · {{ w.statut|lower }}</small></button>
+    <button class="btn btn-primary" type="button" aria-label="{{ verbe }} une bouteille de {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }}" hx-post="/vins/{{ w.id }}/{{ 'sortie' if boire else 'entree' }}" hx-target="#fenetre-contenu" hx-disabled-elt="#bouteille-vins button">{{ verbe }}</button>
+  </li>
+  {% endfor %}
+</ul>
+{% if reste %}<p class="muted small">{{ reste }} autre{{ "s" if reste > 1 }} : précise ta recherche.</p>{% endif %}
+{% elif q %}<div class="empty"><p>Aucun vin {{ "en stock " if boire }}ne correspond à « {{ q }} ».</p></div>
+{% elif boire %}<div class="empty"><p>Aucune bouteille en cave. Touche « Ranger » pour en rentrer une.</p></div>
+{% endif %}

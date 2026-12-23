@@ -1,0 +1,20 @@
+{% from "macros.html" import icone %}
+<div class="fenetre-tete">
+  <h2>Une bouteille</h2>
+  <form method="dialog"><button class="btn btn-icone" type="submit" aria-label="Fermer">{{ icone("fermer") }}</button></form>
+</div>
+<div class="fiche-corps">
+  <form class="stack-3" hx-get="/partials/bouteille/vins" hx-target="#bouteille-vins" hx-trigger="input delay:200ms, submit" hx-sync="this:replace">
+    <fieldset class="bascule bascule-large">
+      <legend class="visually-hidden">Que fais-tu ?</legend>
+      <label><input type="radio" name="sens" value="sortie" autocomplete="off" checked><span>{{ icone("verre") }}Boire</span></label>
+      <label><input type="radio" name="sens" value="entree" autocomplete="off"><span>{{ icone("plus") }}Ranger</span></label>
+    </fieldset>
+    <label class="recherche">
+      <span class="visually-hidden">Quel vin ?</span>
+      {{ icone("loupe") }}
+      <input type="search" name="q" placeholder="Quel vin ?" autocomplete="off">
+    </label>
+  </form>
+  <div id="bouteille-vins" class="stack-3">{% include "partials/_bouteille_vins.html" %}</div>
+</div>

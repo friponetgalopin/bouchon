@@ -11,8 +11,8 @@ def code(conn, cave):
 
 
 def test_sans_cookie(client):
-    r = client.get("/donnees", follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/code?next=/donnees"
+    r = client.get("/profil", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/code?next=/profil"
     r = client.get("/partials/vins", headers=HTMX)
     assert r.headers["hx-redirect"] == "/code" and not r.text
     assert client.get("/api/x").status_code == 401
@@ -22,13 +22,13 @@ def test_sans_cookie(client):
 
 def test_bon_code_puis_verrouiller(client, conn, cave):
     saisi = f" {code(conn, cave).lower()} "
-    r = client.post("/code", data={"code": saisi, "next": "/donnees"}, follow_redirects=False)
-    assert r.status_code == 303 and r.headers["location"] == "/donnees"
+    r = client.post("/code", data={"code": saisi, "next": "/profil"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/profil"
     assert "HttpOnly" in r.headers["set-cookie"]
-    r = client.get("/donnees")
+    r = client.get("/profil")
     assert r.status_code == 200 and r.headers["cache-control"] == "no-store"
     client.post("/verrouiller")
-    assert client.get("/donnees", follow_redirects=False).status_code == 303
+    assert client.get("/profil", follow_redirects=False).status_code == 303
 
 
 def test_cinq_echecs_bloquent_meme_le_bon_code(client, conn, cave):
@@ -73,7 +73,15 @@ def test_une_cave_ne_voit_ni_ne_touche_une_autre(logged, conn, cave):
     vin(conn, cave, domaine="Le mien")
     avant = [tuple(r) for t in ("wine", "movement") for r in conn.execute(f"SELECT * FROM {t} WHERE cellar_id={autre}")]
 
-    for url in ("/", "/partials/vins", "/partials/filtres", "/partials/vins/nouveau", "/donnees"):
+    for url in (
+        "/",
+        "/partials/vins",
+        "/partials/filtres",
+        "/partials/bouteille",
+        "/partials/bouteille/vins?sens=entree",
+        "/partials/vins/nouveau",
+        "/profil",
+    ):
         assert "Secret" not in logged.get(url).text
     refus = [
         logged.get(f"/partials/vins/{secret}"),
@@ -103,7 +111,7 @@ def test_creer_sa_cave(client, conn, monkeypatch):
     r = client.post("/nouvelle-cave")
     nouvelle = conn.execute("SELECT * FROM cellar ORDER BY id DESC").fetchone()
     assert (
-        "Ta cave est vide" in r.text and nouvelle["code"] in r.text and nouvelle["code"] in client.get("/donnees").text
+        "Ta cave est vide" in r.text and nouvelle["code"] in r.text and nouvelle["code"] in client.get("/profil").text
     )
     for _ in range(4):
         client.post("/nouvelle-cave")
@@ -114,3 +122,15 @@ def test_creer_sa_cave(client, conn, monkeypatch):
     conn.execute("DELETE FROM attempt")
     monkeypatch.setattr(acces, "MAX_CELLARS", 6)
     assert "Toutes les places sont prises" in client.post("/nouvelle-cave").text
+
+
+def test_changer_son_code(logged, conn, cave):
+    ancien, cookie = conn.execute("SELECT code FROM cellar").fetchone()["code"], acces.cookie_value(conn, cave)
+    r = logged.post("/profil/code")
+    nouveau = conn.execute("SELECT code FROM cellar").fetchone()["code"]
+    assert nouveau != ancien and nouveau in r.text
+    assert acces.cellar_from_cookie(conn, cookie) is None  # les autres appareils sont déconnectés
+    logged.cookies.clear()
+    logged.cookies.set("acces", acces.cookie_value(conn, cave))
+    assert r.cookies["acces"] == acces.cookie_value(conn, cave)
+    assert nouveau in logged.get("/profil").text

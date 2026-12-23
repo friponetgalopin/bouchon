@@ -146,7 +146,10 @@ def enter_code(request: Request, code: str = Form(""), next: str = Form("/"), co
 
 
 def _open(conn: sqlite3.Connection, cellar_id: int, path: str) -> Response:
-    response = RedirectResponse(path, status_code=303)
+    return set_cookie(conn, cellar_id, RedirectResponse(path, status_code=303))
+
+
+def set_cookie(conn: sqlite3.Connection, cellar_id: int, response: Response) -> Response:
     response.set_cookie(
         "acces",
         cookie_value(conn, cellar_id),

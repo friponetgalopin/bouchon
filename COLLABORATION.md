@@ -17,6 +17,17 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-23 — Étape 2 : la barre du bas (Claude)
+
+- Fait : barre Cave / Bouteille / Profil, proposition A choisie par le porteur du projet sur trois maquettes. Le bouton
+  central, en forme de voûte, ouvre « Boire / Ranger » depuis toutes les pages (`GET /partials/bouteille`) ; « Boire »
+  passe par la route existante `POST /vins/{id}/sortie`, avec « Annuler ».
+- Fait : la page Données devient Profil (`/profil`) et permet de changer son code (`POST /profil/code`, colonne
+  `cellar.code`) ; les autres appareils sont déconnectés, celui qui change le code reste ouvert.
+- Décision : les onglets Synthèse et Journal, présents sur la maquette, arrivent avec leur page — écarté : des onglets
+  qui mènent à un écran vide.
+- Décision : sur téléphone, « Ajouter un vin » quitte l'en-tête et passe dans « Ranger » ; il reste sur ordinateur.
+
 ## 2026-12-22 — Créer sa cave sans SSH (Claude)
 
 - Fait : bouton « Créer ma cave » sur l'écran d'accès (`POST /nouvelle-cave`, une ligne dans `cellar`). Le code

@@ -1,4 +1,4 @@
-"""Page Données : import d'un tableur ou d'un CSV, avec aperçu. Le fichier n'est jamais écrit sur le serveur."""
+"""Page Profil : code d'accès, import d'un tableur ou d'un CSV avec aperçu. Le fichier n'est jamais gardé."""
 
 import logging
 import sqlite3
@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 
 from app import db, garde, vins
-from app.acces import current_cellar
+from app.acces import current_cellar, renew_code, set_cookie
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx, rapprocher
 from app.web import render
 
@@ -23,10 +23,10 @@ def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
     return {"nb_vins": vins_, "nb_mouvements": mouvements}
 
 
-@router.get("/donnees")
+@router.get("/profil")
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     nom, code = conn.execute("SELECT name, code FROM cellar WHERE id = ?", (cave,)).fetchone()
-    return render(request, "donnees.html", onglet="donnees", nom=nom, code=code, **_comptes(conn, cave))
+    return render(request, "profil.html", onglet="profil", nom=nom, code=code, **_comptes(conn, cave))
 
 
 def lire_envoi(
@@ -155,3 +155,11 @@ def enregistrer(
             if i is not None:
                 conn.execute("UPDATE movement SET wine_id = ? WHERE id = ?", (cible[i]["id"], m["id"]))
     return doublons
+
+
+@router.post("/profil/code")
+def changer_code(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    """Nouveau code : les autres appareils sont déconnectés, celui-ci reste ouvert."""
+    renew_code(conn, conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"])
+    code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
+    return set_cookie(conn, cave, render(request, "partials/_code.html", code=code, change=True))

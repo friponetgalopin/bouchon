@@ -131,3 +131,19 @@ def test_supprimer_garde_le_journal(logged, conn, cave):
     m = conn.execute("SELECT * FROM movement").fetchone()
     assert m["vin"] == "Parti" and m["wine_id"] is None
     assert logged.delete(f"/vins/{w}").status_code == 404
+
+
+def test_boire_ou_ranger(logged, conn, cave):
+    assert "Aucune bouteille en cave" in logged.get("/partials/bouteille").text
+    vin(conn, cave, domaine="Tranquille", garde_fin=2050)
+    assert "Tranquille" in logged.get("/partials/bouteille").text  # rien d'urgent : toute la cave
+    presse = vin(conn, cave, domaine="Presse", garde_fin=2027)
+    vin(conn, cave, domaine="Fane", garde_fin=2020)
+    vin(conn, cave, domaine="Epuise", garde_fin=2020, quantite=0)
+    r = logged.get("/partials/bouteille").text
+    assert "À ouvrir en priorité" in r and r.index("Fane") < r.index("Presse")
+    assert "Tranquille" not in r and "Epuise" not in r
+    assert "Tranquille" in logged.get("/partials/bouteille/vins?q=tranq").text
+    assert "Aucun vin en stock" in logged.get("/partials/bouteille/vins?q=epuise").text
+    r = logged.get("/partials/bouteille/vins?sens=entree").text
+    assert "Epuise" in r and "Ajouter un nouveau vin" in r and f"/vins/{presse}/entree" in r

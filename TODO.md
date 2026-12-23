@@ -19,7 +19,11 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Import .xlsx et .csv avec aperçu
 - [ ] [XS] Importer la vraie cave et comparer les totaux à ceux du tableur
 
-Étapes suivantes, validées une par une :
+Étape 2, la barre du bas : construite et testée, à cocher une fois en ligne.
+
+- [ ] [M] Barre Cave / Bouteille / Profil, panneau « Boire / Ranger », page Profil avec changement de code
+
+Étapes suivantes, validées une par une (Synthèse et Journal ajoutent leur onglet à la barre) :
 
 - [ ] [S] Export .xlsx et .csv, date du dernier export et rappel après 30 jours
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
@@ -32,5 +36,4 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Pistes long terme
 
-- [ ] [XS] Changer son code depuis l'interface plutôt qu'en SSH
 - [ ] [S] Création de cave : supprimer les caves restées vides, ou inviter, si le plafond de 50 gêne
