@@ -19,12 +19,12 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Import .xlsx et .csv avec aperçu
 - [ ] [XS] Importer la vraie cave et comparer les totaux à ceux du tableur
 
-Étape 2, « se repérer et noter » : construite et testée, à cocher une fois en ligne.
+Étape 2, « se repérer et noter », en ligne depuis le 2026-12-23 :
 
-- [ ] [M] Quatre lieux reconnaissables : la porte, la cave rangée par urgence, une page par bouteille, le profil en lignes
-- [ ] [M] Le bouchon : une touche, puis « Boire » ou « Ajouter », avec annulation
-- [ ] [S] L'étoile « vin exceptionnel », jamais proposée d'elle-même
-- [ ] [S] Export .xlsx (cave et journal), relu à l'identique par l'import
+- [x] [M] Quatre lieux reconnaissables : la porte, la cave rangée par urgence, une page par bouteille, le profil en lignes
+- [x] [M] Le bouchon : une touche, puis « Boire » ou « Ajouter », avec annulation
+- [x] [S] L'étoile « vin exceptionnel », jamais proposée d'elle-même
+- [x] [S] Export .xlsx (cave et journal), relu à l'identique par l'import
 
 Étapes suivantes, validées une par une :
 
