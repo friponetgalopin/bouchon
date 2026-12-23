@@ -1,0 +1,15 @@
+{# Ce qui vient de se passer, dans la feuille du bouchon #}
+{% from "macros.html" import icone, nom %}
+<div class="fenetre-tete">
+  <h2>{{ "Rien n'a changé" if erreur else message }}</h2>
+  <form method="dialog"><button class="btn btn-icone" type="submit" aria-label="Fermer">{{ icone("fermer") }}</button></form>
+</div>
+<div class="fiche-corps" role="status">
+  {% if erreur %}<p class="bandeau bandeau-erreur">{{ erreur }}</p>{% endif %}
+  <p>{{ nom(w) }}<br><span class="muted">{% if w.quantite %}{{ w.quantite }} bouteille{{ "s" if w.quantite > 1 }} en cave{% else %}Plus aucune bouteille en cave{% endif %}</span></p>
+  <div class="actions">
+    {% if annulable %}<button class="btn" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#fenetre-contenu" hx-disabled-elt="this">Annuler</button>
+    {% elif nouveau %}<button class="btn" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Un autre vin</button>{% endif %}
+    <a class="btn" href="/vins/{{ w.id }}">Voir la bouteille</a>
+  </div>
+</div>

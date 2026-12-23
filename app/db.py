@@ -41,6 +41,7 @@ CREATE TABLE IF NOT EXISTS wine (
     garde_debut  INTEGER,
     garde_fin    INTEGER,
     notes        TEXT NOT NULL DEFAULT '',
+    etoile       INTEGER NOT NULL DEFAULT 0,  -- 1 = vin exceptionnel
     created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS wine_cellar ON wine(cellar_id);
@@ -104,11 +105,10 @@ def columns(conn: sqlite3.Connection, table: str) -> set[str]:
 def _migrate(conn: sqlite3.Connection) -> None:
     """Évolutions du schéma : uniquement ajouter (colonne absente, ligne absente). Jamais DROP ni RENAME.
 
-    Exemple :
-        if "photo" not in columns(conn, "item"):
-            conn.execute("ALTER TABLE item ADD COLUMN photo TEXT")
     Chaque migration a son test dans tests/test_migration.py.
     """
+    if "etoile" not in columns(conn, "wine"):
+        conn.execute("ALTER TABLE wine ADD COLUMN etoile INTEGER NOT NULL DEFAULT 0")
 
 
 def init() -> None:

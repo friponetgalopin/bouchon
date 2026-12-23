@@ -1,11 +1,12 @@
-"""Page Profil : code d'accès, import d'un tableur ou d'un CSV avec aperçu. Le fichier n'est jamais gardé."""
+"""Page Profil : code d'accès, chiffres, export, import avec aperçu. Le fichier importé n'est jamais gardé."""
 
 import logging
 import sqlite3
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.responses import Response
 
-from app import db, garde, vins
+from app import db, export, garde, vins
 from app.acces import current_cellar, renew_code, set_cookie
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx, rapprocher
 from app.web import render
@@ -23,10 +24,30 @@ def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
     return {"nb_vins": vins_, "nb_mouvements": mouvements}
 
 
+def _chiffres(conn: sqlite3.Connection, cave: int) -> dict:
+    en_cave = vins.filtrer(vins.tous(conn, cave, garde.today()))
+    return {
+        "references": len(en_cave),
+        "bouteilles": sum(w["quantite"] for w in en_cave),
+        "total": sum(w["total"] for w in en_cave),
+    }
+
+
 @router.get("/profil")
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    nom, code = conn.execute("SELECT name, code FROM cellar WHERE id = ?", (cave,)).fetchone()
-    return render(request, "profil.html", onglet="profil", nom=nom, code=code, **_comptes(conn, cave))
+    code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
+    contexte = _chiffres(conn, cave) | _comptes(conn, cave)
+    return render(request, "profil.html", onglet="profil", code=code, **contexte)
+
+
+@router.get("/cave.xlsx")
+def exporter(conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    nom = f"cave-{garde.today().isoformat()}.xlsx"
+    return Response(
+        export.classeur(conn, cave),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{nom}"'},
+    )
 
 
 def lire_envoi(
@@ -108,7 +129,7 @@ def importer(
         return _apercu(request, conn, cave, envoi, mode, "Coche la case de confirmation pour lancer l'import.")[0]
     doublons = enregistrer(conn, cave, envoi["cave"], envoi["journal"], mode)
     message = "Import terminé." + (f" {doublons} doublon(s) ignoré(s)." if doublons else "")
-    response = render(request, "partials/_import.html", message=message, **_comptes(conn, cave))
+    response = render(request, "partials/_import.html", message=message, **_chiffres(conn, cave))
     response.headers["HX-Retarget"], response.headers["HX-Reswap"] = "#import", "outerHTML"
     return response
 

@@ -1,4 +1,4 @@
-Domaine,Cuvée,Appellation,Région,Millésime,Quantité,Prix d'achat,Valeur actuelle,Date d'achat,Garde (début),Garde (fin),Notes
-Château Exemple,,Pessac-Léognan,Bordeaux,2015,3,25,40,15/03/2018,2020,2032,Ligne fictive de démonstration
-Domaine Fictif,Cuvée des Essais,Terrasses du Larzac,Languedoc,2019,6,,18,,2022,2027,
-Mas Imaginaire,Vieilles Vignes,Collioure,Roussillon,2008,1,12,15,,2010,2018,Exemple : bouteille passée
+Domaine,Cuvée,Appellation,Région,Millésime,Quantité,Prix d'achat,Valeur actuelle,Date d'achat,Garde (début),Garde (fin),Notes,Exceptionnel
+Château Exemple,,Pessac-Léognan,Bordeaux,2015,3,25,40,15/03/2018,2020,2032,Ligne fictive de démonstration,oui
+Domaine Fictif,Cuvée des Essais,Terrasses du Larzac,Languedoc,2019,6,,18,,2022,2027,,
+Mas Imaginaire,Vieilles Vignes,Collioure,Roussillon,2008,1,12,15,,2010,2018,Exemple : bouteille passée,

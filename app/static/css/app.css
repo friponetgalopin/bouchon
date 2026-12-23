@@ -31,6 +31,9 @@
     --color-surface: #ffffff;
     --color-line: #e8dfd3;          /* pierre */
     --color-input: #f2ece3;
+    --color-cork: #d3a978;          /* liège : le bouchon et l'étoile, rien d'autre */
+    --color-cork-dark: #9a6b3c;
+    --color-brand: #4a2410;         /* étoile marquée au fer */
 
     /* Statuts : fond et texte du badge, puis jauge et graphiques */
     --passe-bg: #ece7e1;    --passe-ink: #5e5650;    --passe: #9a928b;

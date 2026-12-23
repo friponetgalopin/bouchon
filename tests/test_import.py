@@ -106,7 +106,8 @@ def test_import_xlsx_complet(logged, conn):
     r = logged.post("/donnees/apercu", files=f)
     assert "Cave : 2 lignes" in r.text and "Journal : 3 mouvements" in r.text and "introuvable" in r.text
     assert "confirme" not in r.text and not conn.execute("SELECT 1 FROM wine").fetchone()
-    assert "Import terminé." in logged.post("/donnees/import", files=f).text
+    r = logged.post("/donnees/import", files=f)
+    assert "Import terminé." in r.text and "<dd>8</dd>" in r.text  # les chiffres du profil suivent
     # Le journal est un historique : les quantités restent celles de l'onglet Cave.
     assert [w["quantite"] for w in conn.execute("SELECT * FROM wine")] == [2, 6]
     m = conn.execute("SELECT date, mouvement, wine_id FROM movement ORDER BY id").fetchall()
@@ -117,7 +118,7 @@ def test_import_xlsx_complet(logged, conn):
 
 def test_remplacer_demande_confirmation(logged, conn, cave):
     w = vin(conn, cave, domaine="Château Alpha", millesime=2015, quantite=3)
-    logged.post(f"/vins/{w}/sortie")
+    logged.post(f"/vins/{w}/boire")
     f = xlsx(Cave=CAVE)
     assert "ma cave actuelle (1 ligne)" in logged.post("/donnees/apercu", files=f).text
     assert "Coche la case" in logged.post("/donnees/import", files=f).text
@@ -156,3 +157,25 @@ def test_exemple_sans_defaut():
 
     a = lecture.analyser(lecture.lire_csv(EXEMPLE.read_bytes()), "cave", garde.today())
     assert len(a.lignes) == 3 and not a.illisibles and not a.absentes
+
+
+def test_export_relu_a_l_identique(logged, conn, cave):
+    vin(
+        conn,
+        cave,
+        domaine="=1+1",
+        cuvee="Été",
+        millesime=2015,
+        quantite=3,
+        valeur=1250,
+        date_achat="2020-05-01",
+        etoile=1,
+    )
+    logged.post("/vins/1/boire", data={"commentaire": "Gigot"})
+    r = logged.get("/cave.xlsx")
+    assert 'filename="cave-2026-12-01.xlsx"' in r.headers["content-disposition"]
+    tables = ("SELECT * FROM wine", "SELECT date, mouvement, vin, millesime, nombre, commentaire FROM movement")
+    avant = [[tuple(x)[1:-1] for x in conn.execute(t)] for t in tables]
+    r = logged.post("/donnees/import", files={"fichier": ("cave.xlsx", r.content)}, data={"confirme": "1"})
+    assert "Import terminé." in r.text
+    assert [[tuple(x)[1:-1] for x in conn.execute(t)] for t in tables] == avant

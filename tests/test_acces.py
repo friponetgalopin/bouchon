@@ -77,21 +77,22 @@ def test_une_cave_ne_voit_ni_ne_touche_une_autre(logged, conn, cave):
         "/",
         "/partials/vins",
         "/partials/filtres",
-        "/partials/bouteille",
-        "/partials/bouteille/vins?sens=entree",
+        "/partials/bouchon/boire",
+        "/partials/bouchon/ajouter/vins",
         "/partials/vins/nouveau",
         "/profil",
     ):
         assert "Secret" not in logged.get(url).text
     refus = [
         logged.get(f"/partials/vins/{secret}"),
-        logged.get(f"/partials/vin?vin={secret}"),
+        logged.get(f"/vins/{secret}"),
         logged.get(f"/partials/vins/{secret}/modifier"),
         logged.post(f"/vins/{secret}", data={"domaine": "Volé"}),
-        logged.post(f"/vins/{secret}/sortie"),
+        logged.post(f"/vins/{secret}/boire"),
+        logged.post(f"/vins/{secret}/etoile", data={"etoile": "1"}),
         logged.delete(f"/vins/{secret}"),
     ]
-    assert [r.status_code for r in refus] == [404] * 6
+    assert [r.status_code for r in refus] == [404] * 7
     assert logged.post(f"/mouvements/{mouvement}/annuler").status_code == 409
     # Un import remplace ma cave, jamais celle des autres.
     fichier = {"fichier": ("c.csv", b"Domaine,Quantite\nNeuf,1\n")}

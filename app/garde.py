@@ -56,15 +56,13 @@ def jauge(debut: int | None, fin: int | None, jour: date) -> int | None:
     return math.floor(ratio * 10 + 0.5 + 1e-9)
 
 
-def garde_texte(debut: int | None, fin: int | None, annee: int) -> str:
+def phrase(statut: str, debut: int | None, fin: int | None) -> str:
+    """La ligne de la liste : jusqu'à quand boire ce vin."""
     if fin is None:
-        return ""
-    reste = fin - annee
-    ans = f"{abs(reste)} an{'s' if abs(reste) > 1 else ''}"
-    periode = f"{debut}–{fin}" if debut is not None else f"jusqu'en {fin}"
-    if reste < 0:
-        return f"Garde {periode}, terminée depuis {ans}"
-    return f"Garde {periode}, " + (f"encore {ans}" if reste else "dernière année")
+        return "Garde à renseigner"
+    if statut == "Trop jeune":
+        return f"Pas avant {debut}"
+    return f"Garde terminée en {fin}" if statut == "Passé" else f"À boire avant fin {fin}"
 
 
 def normaliser(s: str) -> str:

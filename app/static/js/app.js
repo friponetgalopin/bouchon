@@ -8,6 +8,11 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("toast", () => ({
     message: "",
     timer: null,
+    init() {
+      const attendu = sessionStorage.getItem("toast");
+      sessionStorage.removeItem("toast");
+      if (attendu) this.show({ detail: attendu });
+    },
     show(event) {
       this.message = event.detail.value ?? event.detail;
       this.$el.hidePopover();
@@ -23,7 +28,7 @@ document.addEventListener("alpine:init", () => {
       this.$el.addEventListener("htmx:afterSwap", (event) => {
         if (event.detail.target.id !== "fenetre-contenu") return;
         if (!this.$el.open) this.$el.showModal();
-        this.$el.scrollTop = 0;
+        event.detail.target.scrollTop = 0;
       });
     },
     fermer() {
@@ -39,6 +44,8 @@ document.addEventListener("alpine:init", () => {
 // Erreurs HTMX → toast (le serveur renvoie un texte court pour les requêtes HTMX en erreur).
 const toast = (message) => window.dispatchEvent(new CustomEvent("toast", { detail: message }));
 document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || "Erreur"));
+// Message à montrer après un changement de page (en-tête HX-Trigger avec HX-Redirect).
+document.addEventListener("toast-suivant", (e) => sessionStorage.setItem("toast", e.detail.value));
 document.addEventListener("htmx:sendError", () => toast("Pas de connexion. Vérifie ton réseau, puis réessaie."));
 
 // PWA : service worker (HTTPS ou localhost uniquement).

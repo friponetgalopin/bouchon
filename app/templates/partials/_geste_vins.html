@@ -1,0 +1,17 @@
+{% from "macros.html" import etoile, nom %}
+{% set verbe = geste|capitalize %}
+{% if vins %}
+<h3 class="titre-liste">{{ titre }}</h3>
+<ul class="liste">
+  {% for w in vins %}
+  <li>
+    <a class="liste-nom" href="/vins/{{ w.id }}"><span>{{ nom(w) }}</span><small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.phrase }}, {{ w.quantite }} en cave</small></a>
+    {% if w.etoile %}{{ etoile() }}{% endif %}
+    <button class="btn" type="button" aria-label="{{ verbe }} une bouteille de {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }}" hx-post="/vins/{{ w.id }}/{{ geste }}" hx-target="#fenetre-contenu" hx-disabled-elt="#geste-vins button">{{ verbe }}</button>
+  </li>
+  {% endfor %}
+</ul>
+{% if reste %}<p class="muted small">{{ reste }} autre{{ "s" if reste > 1 }} : précise ta recherche.</p>{% endif %}
+{% elif q %}<div class="empty"><p>Aucun vin {{ "en stock " if boire }}ne correspond à « {{ q }} ».</p></div>
+{% elif boire %}<div class="empty"><p>Aucune bouteille en cave. Ferme, puis touche « Ajouter » pour en rentrer une.</p></div>
+{% endif %}

@@ -1,0 +1,38 @@
+{% from "macros.html" import etoile_grande, icone, jauge %}
+<div class="vin-tete {{ 'vin-etoile' if w.etoile else 's-' ~ w.classe }}">
+  <p class="vin-nav"><a href="/">{{ icone("retour") }}Cave</a><button class="lien" type="button" hx-get="/partials/vins/{{ w.id }}/modifier" hx-target="#fenetre-contenu">Modifier</button></p>
+  {% if w.etoile %}{{ etoile_grande() }}{% endif %}
+  {% if w.millesime %}<p class="vin-millesime">{{ w.millesime }}</p>{% endif %}
+  <h1>{{ w.domaine or "Domaine à compléter" }}</h1>
+  {% if w.cuvee %}<p>{{ w.cuvee }}</p>{% endif %}
+  {% if w.appellation or w.region %}<p>{{ [w.appellation, w.region]|select|join(", ") }}</p>{% endif %}
+</div>
+<div class="vin-corps">
+  <div class="vin-garde s-{{ w.classe }}">
+    <p><strong>{{ w.statut }}</strong>{% if w.garde_fin %}<span>{% if w.statut == "Trop jeune" %}à partir de {{ w.garde_debut }}{% elif w.statut == "Passé" %}depuis fin {{ w.garde_fin }}{% else %}jusqu'à fin {{ w.garde_fin }}{% endif %}</span>{% endif %}</p>
+    {% if w.jauge is not none %}{{ jauge(w) }}<p class="vin-bornes"><span>{{ w.garde_debut }}</span><span>{{ w.garde_fin }}</span></p>{% endif %}
+  </div>
+  <dl class="lignes">
+    <div><dt>En cave</dt><dd>{{ w.quantite }} bouteille{{ "s" if w.quantite > 1 }}</dd></div>
+    {% if w.valeur is not none %}<div><dt>Valeur</dt><dd>{{ w.valeur|euros(True) }} pièce{% if w.quantite > 1 %}, {{ w.total|euros }} en tout{% endif %}</dd></div>{% endif %}
+    {% if w.prix_achat is not none or w.date_achat %}<div><dt>Achat</dt><dd>{{ w.prix_achat|euros(True) }}{% if w.date_achat %} le {{ w.date_achat|jjmmaaaa }}{% endif %}</dd></div>{% endif %}
+    {% if w.notes %}<div><dt>Notes</dt><dd class="vin-notes">{{ w.notes }}</dd></div>{% endif %}
+  </dl>
+  <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
+    <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
+    <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>
+  </form>
+  <details class="commentaire"{% if commentaire %} open{% endif %}>
+    <summary>Ajouter un commentaire</summary>
+    <label class="field"><span class="visually-hidden">Commentaire</span><input id="commentaire" name="commentaire" value="{{ commentaire }}" autocomplete="off" placeholder="Bu sur un gigot, offert par un ami…"></label>
+  </details>
+  <button class="lien danger" type="button" hx-delete="/vins/{{ w.id }}" hx-swap="none" hx-confirm="Supprimer {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }} ? Ce que tu as bu ou ajouté reste dans l'historique.">Supprimer ce vin</button>
+</div>
+<div class="vin-actions">
+  <div role="status">
+    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#vin" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
+    {% if erreur %}<p class="bandeau bandeau-erreur">{{ erreur }}</p>{% endif %}
+  </div>
+  <button id="boire" class="btn btn-primary" type="button" hx-post="/vins/{{ w.id }}/boire" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button"{% if not w.quantite %} disabled{% endif %}>{{ icone("verre") }}Boire</button>
+  <button id="ajouter" class="btn" type="button" hx-post="/vins/{{ w.id }}/ajouter" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button">{{ icone("plus") }}Ajouter</button>
+</div>

@@ -32,7 +32,7 @@
     {% if a.lignes %}
     <div class="tableau" tabindex="0" role="region" aria-label="Premières lignes"><table>
       <thead><tr>{% for nom in colonnes[a.table].values() %}<th>{{ nom }}</th>{% endfor %}</tr></thead>
-      <tbody>{% for l in a.lignes[:8] %}<tr>{% for c in colonnes[a.table] %}<td>{% if l[c] is none %}{% elif c in ("prix_achat", "valeur") %}{{ l[c]|euros(True) }}{% elif c in ("date", "date_achat") %}{{ l[c]|jjmmaaaa }}{% else %}{{ l[c] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      <tbody>{% for l in a.lignes[:8] %}<tr>{% for c in colonnes[a.table] %}<td>{% if l[c] is none %}{% elif c in ("prix_achat", "valeur") %}{{ l[c]|euros(True) }}{% elif c == "etoile" %}{{ "oui" if l[c] }}{% elif c in ("date", "date_achat") %}{{ l[c]|jjmmaaaa }}{% else %}{{ l[c] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
     </table></div>{% endif %}
   </section>
   {% endfor %}

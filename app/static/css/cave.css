@@ -1,15 +1,12 @@
 /* Composants propres à Cave. Mêmes couches et mêmes tokens que app.css. */
 @layer layout {
   .page { padding-block: var(--space-4) calc(7.5rem + env(safe-area-inset-bottom)); width: min(100% - 2 * var(--space-3), var(--page)); }
-  .colonne { display: grid; gap: var(--space-5); max-width: 44rem; margin-top: var(--space-4); }
-  .colonne > * { min-width: 0; }
   .duo { display: grid; gap: var(--space-3); }
   .trio { display: grid; gap: var(--space-3); grid-template-columns: 1fr 1fr; }
   .titre { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; justify-content: space-between; }
 
   /* Téléphone : onglets fixés en bas, sous le pouce */
-  .entete { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); }
-  .logo img { height: 40px; width: auto; }
+  .logo { display: none; }
   .onglets {
     position: fixed; z-index: 10; inset: auto 0 0; display: flex; background: var(--color-surface);
     border-top: 1px solid var(--color-line); padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
@@ -19,35 +16,30 @@
     }
     & a[aria-current] { color: var(--color-accent); font-weight: 600; }
   }
-  /* La voûte du logo, posée sur la barre : elle ouvre « Boire / Ranger » */
-  .onglet-bouteille {
+  /* Le bouchon, à cheval sur la barre : il ouvre « Boire » ou « Ajouter » */
+  .onglet-bouchon {
     position: relative; flex: 1; display: grid; align-content: end; justify-items: center; padding-bottom: 0.3rem; background: none; border: 0;
     border-radius: var(--radius); color: var(--color-accent); font-size: var(--step--1); font-weight: 600; cursor: pointer;
-    & i {
-      position: absolute; bottom: 1.8rem; display: grid; place-items: center; width: 3.75rem; height: 3.9rem; border-radius: 2rem 2rem 0.5rem 0.5rem;
-      background: var(--color-accent); color: var(--color-surface); box-shadow: 0 0 0 5px var(--color-surface); transition: background 0.2s var(--ease);
-    }
-    &:hover i, &:active i { background: var(--color-accent-dark); }
+    & .bouchon { position: absolute; bottom: 1.65rem; height: 5rem; }
   }
-  .colonne-serree { gap: var(--space-3); }
 }
 
 @media (min-width: 48rem) {
   @layer layout {
     .duo { grid-template-columns: 1fr 1fr; }
     .page { padding-bottom: var(--space-5); }
-    .entete { gap: var(--space-4); width: min(100% - 2 * var(--space-3), var(--page)); margin-inline: auto; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
+    .logo { display: block; }
+    .entete { display: flex; align-items: center; gap: var(--space-4); width: min(100% - 2 * var(--space-3), var(--page)); margin-inline: auto; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-line); }
     .onglets {
       position: static; flex: 1; gap: var(--space-1); background: none; border: 0; padding: 0;
       & a { flex: none; display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); padding-inline: var(--space-3); font-size: var(--step-0); }
       & a[aria-current] { background: var(--color-input); }
     }
-    .onglet-bouteille {
-      order: 1; flex: none; display: flex; align-items: center; gap: var(--space-2); margin-left: auto; min-height: var(--tap); padding: 0 var(--space-3);
-      background: var(--color-accent); color: var(--color-surface); font-size: var(--step-0);
-      & i { position: static; width: auto; height: auto; background: none; box-shadow: none; }
-      &:hover { background: var(--color-accent-dark); }
-      &:hover i { background: none; }
+    .onglet-bouchon {
+      order: 1; flex: none; display: flex; align-items: center; gap: var(--space-2); margin-left: auto; min-height: 3rem; padding: 0 var(--space-3);
+      background: var(--color-surface); border: 1px solid var(--color-line); font-size: var(--step-0);
+      &:hover { border-color: var(--color-accent); }
+      & .bouchon { position: static; height: 2.25rem; }
     }
   }
 }
@@ -134,28 +126,22 @@
     & li { display: flex; align-items: center; gap: var(--space-2); padding-right: var(--space-3); }
     & li + li { border-top: 1px solid var(--color-line); }
   }
-  .liste-nom { flex: 1; min-width: 0; min-height: 4rem; padding: var(--space-2) 0 var(--space-2) var(--space-3); background: none; border: 0; text-align: left; line-height: 1.35; overflow-wrap: anywhere; cursor: pointer; }
-  .liste-nom small, .reglage small { display: block; color: var(--color-mute); font-size: var(--step--1); font-weight: 400; }
-  .reglage summary { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-weight: 550; cursor: pointer; }
-  .reglage summary .icone { color: var(--color-accent); }
-  .reglage[open] summary { margin-bottom: var(--space-3); }
-  .choix-vin { max-width: 32rem; }
-  #resultats > * + * { margin-top: var(--space-3); }
-
-  /* Fiches */
-  .fiches { display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fill, minmax(min(21rem, 100%), 1fr)); }
-  .carte {
-    display: grid; align-content: start; gap: var(--space-2); width: 100%; height: 100%; padding: var(--space-3); text-align: left; cursor: pointer;
-    background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); transition: border-color 0.2s var(--ease);
+  .liste-nom { flex: 1; min-width: 0; min-height: 4rem; padding: var(--space-2) 0 var(--space-2) var(--space-3); display: grid; align-content: center; color: inherit; text-decoration: none; line-height: 1.35; overflow-wrap: anywhere; }
+  .liste-nom small, .reglages small { display: block; color: var(--color-mute); font-size: var(--step--1); font-weight: 400; }
+  .liste-nom .urgent { color: var(--vite-ink); }
+  .liste-vins li { padding: 0; }
+  .liste-vins a { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); padding-right: var(--space-3); color: inherit; text-decoration: none; border-radius: var(--radius-card); }
+  .liste-vins a:hover { background: var(--color-paper); }
+  .liste-vins b { min-width: 1.5rem; text-align: right; font-size: var(--step-1); font-weight: 600; }
+  .groupe {
+    & header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-2); }
+    & h2 { font: 600 1.0625rem var(--font-sans); letter-spacing: 0; }
+    & header span { color: var(--color-mute); font-size: var(--step--1); }
+    & summary { min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 600; cursor: pointer; }
   }
-  .carte:hover { border-color: var(--color-brass); }
-  .carte-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
-  .carte-nom { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
-  .carte-lieu, .carte-pied { font-size: var(--step--1); color: var(--color-mute); }
-  .carte-lieu:empty { display: none; }
-  .carte-pied { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-3); }
-  .carte-stock { margin-left: auto; }
-  .carte b { color: var(--color-ink); }
+  #resultats > .groupe + * { margin-top: var(--space-4); }
+  #resultats { margin-top: var(--space-4); }
+  #resultats > * + * { margin-top: var(--space-3); }
 
   /* Tableau : la colonne Domaine reste en place */
   .tableau { overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); font-size: 0.9375rem; }
@@ -166,18 +152,84 @@
   .tableau .nombre { text-align: right; }
   .tableau .notes { max-width: 20rem; overflow: hidden; text-overflow: ellipsis; }
   .tableau .jauge { width: 6rem; }
-  .tableau tr[hx-get] { cursor: pointer; }
-  .tableau tr[hx-get]:hover > * { background: var(--color-paper); }
-  .tableau tr[hx-get] > th, .tableau thead:has(+ tbody tr[hx-get]) th:first-child { position: sticky; left: 0; max-width: 11rem; border-right: 1px solid var(--color-line); }
-  .tableau tr[hx-get] > th { background: var(--color-surface); padding-block: 0; }
-  .tableau th button { width: 100%; min-height: var(--tap); overflow: hidden; text-overflow: ellipsis; background: none; border: 0; font-weight: 600; text-align: left; cursor: pointer; }
+  .tableau-vins tbody tr:hover > * { background: var(--color-paper); }
+  .tableau-vins th:first-child { position: sticky; left: 0; max-width: 17rem; border-right: 1px solid var(--color-line); }
+  .tableau-vins tbody th { background: var(--color-surface); padding-block: 0; }
+  .tableau-vins th a { display: block; line-height: var(--tap); overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: inherit; }
+  .tableau-vins th:has(.etoile-mini) { padding-right: 2rem; }
+  .tableau-vins .etoile-mini { position: absolute; right: 0.25rem; top: 0.5rem; }
 
   /* Fenêtre : feuille en bas sur téléphone, centrée ailleurs */
   .fenetre {
-    width: 100%; max-width: 100%; max-height: 92dvh; margin: auto 0 0; padding: 0; border: 0; color: inherit; background: var(--color-paper);
-    border-radius: var(--radius-card) var(--radius-card) 0 0; overscroll-behavior: contain;
+    width: 100%; max-width: 100%; margin: auto 0 0; padding: 0; border: 0; overflow: visible; color: inherit; background: var(--color-paper);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     &::backdrop { background: rgb(43 42 46 / 0.5); }
     &[open] { animation: monter 0.25s var(--ease); }
+  }
+  #fenetre-contenu { max-height: 92dvh; overflow: auto; overscroll-behavior: contain; border-radius: inherit; }
+
+  /* Premier temps du bouchon : il sort du goulot, le pied taché de vin */
+  .bouchon-sorti { display: none; position: absolute; left: 50%; top: -3.5rem; height: 6.5rem; translate: -50% 0; }
+  .fenetre:has(.gestes) { background: var(--color-surface); & .bouchon-sorti { display: block; animation: sortir 0.45s var(--ease); } }
+  @keyframes sortir { from { translate: -50% 5rem; } }
+  .gestes {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); padding: 4rem var(--space-3) calc(var(--space-2) + env(safe-area-inset-bottom));
+    & > button { display: grid; place-content: center; justify-items: center; gap: var(--space-2); min-height: 8rem; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); color: var(--color-accent); font-size: var(--step-1); font-weight: 650; cursor: pointer; }
+    & > button:hover { border-color: var(--color-accent); }
+    & > button .icone { width: 2.25rem; height: 2.25rem; }
+    & form { grid-column: 1 / -1; justify-self: center; }
+    & form .lien { color: var(--color-mute); text-decoration: none; padding-inline: var(--space-4); }
+  }
+
+  /* Bouchon et étoile : aplats, et le liège nulle part ailleurs */
+  .liege { fill: var(--color-cork); }
+  .grain { fill: none; stroke: var(--color-cork-dark); stroke-width: 1.8; stroke-linecap: round; }
+  .goulot { fill: var(--color-accent); }
+  .marque { fill: var(--color-brand); stroke: var(--color-brand); stroke-width: 1.6; stroke-linejoin: round; }
+  .etoile-mini { flex: none; width: 1.125rem; height: 1.875rem; }
+
+  /* Une bouteille : l'en-tête prend la couleur du statut, ou le lie-de-vin pour un vin exceptionnel */
+  .vin { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+  .lieu-vin { background: var(--color-surface); }
+  .vin-tete {
+    position: relative; padding: var(--space-2) var(--space-3) var(--space-4); background: var(--bg);
+    & h1 { font-size: 1.75rem; color: var(--color-ink); overflow-wrap: anywhere; }
+    & .etoile-grande { position: absolute; right: var(--space-4); top: 4rem; height: 7.5rem; }
+    &:has(.etoile-grande) > :is(h1, p:not(.vin-nav)) { padding-right: 5rem; }
+  }
+  .vin-etoile { background: var(--color-accent); color: var(--color-surface); & h1, & .vin-millesime, & .vin-nav { color: inherit; } }
+  .vin-nav { display: flex; justify-content: space-between; margin-inline: -0.25rem; color: var(--color-accent); font-weight: 600; & a { display: flex; align-items: center; min-height: var(--tap); padding-right: var(--space-3); color: inherit; text-decoration: none; } & .lien { text-decoration: none; } }
+  .vin-millesime { margin: var(--space-2) 0 var(--space-3) -0.25rem; font-size: 5rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1; color: var(--color-accent); }
+  .vin-corps { display: grid; gap: var(--space-4); padding: var(--space-4) var(--space-3); }
+  .vin-garde { display: grid; gap: var(--space-2); & p { display: flex; justify-content: space-between; gap: var(--space-3); } & strong { color: var(--fg); } & span { color: var(--color-mute); } }
+  .vin-bornes { font-size: var(--step--1); }
+  .commentaire summary { min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 600; cursor: pointer; }
+  .vin-notes { white-space: pre-line; overflow-wrap: anywhere; }
+  .danger { justify-self: start; color: var(--color-danger); padding: 0; }
+  .lignes {
+    & > div { display: flex; gap: var(--space-3); padding-block: 0.75rem; border-top: 1px solid var(--color-line); }
+    & > div:last-child { border-bottom: 1px solid var(--color-line); }
+    & dt { flex: 0 0 6rem; color: var(--color-mute); }
+    & dd { flex: 1; min-width: 0; font-weight: 500; }
+  }
+  .vin-actions {
+    position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-template-columns: 1.6fr 1fr; gap: var(--space-2); background: var(--color-surface);
+    border-top: 1px solid var(--color-line); padding: var(--space-2) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+    & .btn { min-height: 3.25rem; }
+    & > [role="status"] { grid-column: 1 / -1; }
+  }
+
+  /* Profil : des lignes, pas de cartes */
+  .profil { display: grid; gap: var(--space-4); max-width: 44rem; & > * { min-width: 0; } }
+  .profil-code { display: grid; grid-template-columns: 1fr auto; align-items: center; & > .field-label, & > .small { grid-column: 1 / -1; } & .lien { color: var(--color-accent); } }
+  .reglages {
+    border-top: 1px solid var(--color-line);
+    & > * { border-bottom: 1px solid var(--color-line); }
+    & > a, & summary, & button[type="submit"]:not(.btn) { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 3.75rem; background: none; border: 0; border-bottom-style: solid; color: inherit; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
+    & > a { border-bottom: 1px solid var(--color-line); }
+    & > * .icone { color: var(--color-accent); }
+    & details[open] summary { margin-bottom: var(--space-2); }
+    & #import { padding-bottom: var(--space-4); }
   }
   @keyframes monter { from { translate: 0 2rem; opacity: 0; } }
   .fenetre-tete { position: sticky; top: 0; z-index: 1; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-3); background: var(--color-paper); }
@@ -185,10 +237,6 @@
   .fiche-corps, .saisie { display: grid; gap: var(--space-3); padding: 0 var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom)); }
   .fiche-corps > [role="status"]:not(:has(p)) { display: none; }
   .fiche-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-  .details { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: var(--space-2) var(--space-3); }
-  .details:not(:has(div)) { display: none; }
-  .details dt { font-size: var(--step--1); color: var(--color-mute); }
-  .details-notes { grid-column: 1 / -1; white-space: pre-line; overflow-wrap: anywhere; }
   .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
   .saisie-champs { display: grid; gap: var(--space-3); }
   .saisie-champs .field { align-content: start; }
@@ -200,18 +248,23 @@
     & li { display: grid; gap: var(--space-2); align-content: start; justify-items: start; grid-template-rows: auto 1fr auto; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
   }
 
-  /* Seuil : le logo à l'échelle de la page, la voûte abrite le verre et le code */
-  .seuil { display: grid; place-content: center; justify-items: center; gap: var(--space-4); min-height: 100svh; padding: var(--space-4); }
+  /* La porte : le seul écran lie-de-vin */
+  .lieu-porte { background: var(--color-accent); color: var(--color-paper); & :focus-visible { outline-color: var(--color-paper); } }
+  .seuil { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; min-height: 100svh; padding: var(--space-4) var(--space-3); }
   .voute {
-    display: grid; gap: var(--space-3); width: min(100%, 21rem); padding: 4.5rem var(--space-5) var(--space-5); text-align: center;
-    border: 0.75rem solid var(--color-accent); border-bottom: 0; border-radius: 12rem 12rem 0 0; box-shadow: 0 2px 0 var(--color-brass);
-    & h1 { margin-top: calc(-1 * var(--space-2)); }
-    & .field { text-align: left; }
+    display: grid; gap: var(--space-3); width: min(100%, 20rem); padding: 4.5rem 2.5rem 2rem; text-align: center;
+    border: 2px solid var(--color-paper); border-bottom: 0; border-radius: 10rem 10rem 0 0;
+    & h1 { margin-top: calc(-1 * var(--space-2)); color: inherit; }
+    & .field-label { color: inherit; }
+    & .code { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-accent); min-height: 3.375rem; }
+    & .field-error { color: inherit; font-weight: 600; }
+    & .btn { min-height: 3.25rem; background: none; border-color: var(--color-paper); color: inherit; }
+    & .btn:hover { background: var(--color-accent-dark); }
   }
-  .seuil-creer { display: grid; justify-items: center; gap: var(--space-2); }
+  .seuil-creer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--space-1); padding-block: var(--space-4); & .lien { color: inherit; } }
   .bandeau-code { margin-block: var(--space-4); }
   .code-donne { font-size: var(--step-2); letter-spacing: 0.15em; color: var(--color-accent); user-select: all; }
-  .voute-verre { justify-self: center; height: 5.5rem; color: var(--color-accent); }
+  .voute-verre { justify-self: center; height: 5rem; }
   .code { text-align: center; text-transform: uppercase; letter-spacing: 0.3em; font-size: var(--step-1); font-weight: 600; }
 }
 
@@ -223,11 +276,21 @@
   }
 }
 
+@media (min-width: 48rem) {
+  @layer components {
+    .bouchon-sorti { top: -4.5rem; }
+    .vin { width: min(100% - 2 * var(--space-3), 44rem); margin: var(--space-4) auto; padding: 0; }
+    .vin-tete { padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-card); }
+    .vin-corps { padding-inline: var(--space-4); }
+    .vin-actions { position: sticky; bottom: 0; padding-inline: var(--space-4); }
+  }
+}
+
 @media (max-width: 47.99rem) {
   @layer components {
     .onglets .icone { width: 1.4rem; height: 1.4rem; }
-    .onglet-bouteille .icone { width: 2rem; height: 2rem; }
-    .ajout { display: none; }  /* passe par Bouteille, Ranger, Ajouter un nouveau vin */
-    .fenetre:has(#bouteille-vins) { height: 92dvh; }  /* ne bouge pas pendant la recherche */
+    .grand-ecran { display: none !important; }  /* filtres, tableau et totaux demandent de la place */
+    .lieu-vin .entete { display: none; }  /* la bouteille prend tout l'écran, « Cave » y ramène */
+    .fenetre:has(#geste-vins) { height: 92dvh; }  /* ne bouge pas pendant la recherche */
   }
 }

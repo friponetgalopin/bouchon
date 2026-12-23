@@ -1,4 +1,4 @@
-"""Page Cave : liste filtrée, fiche d'un vin, ajout, modification, ±1 bouteille."""
+"""La cave, une bouteille, le bouchon (boire ou ajouter), le formulaire."""
 
 import json
 import sqlite3
@@ -15,6 +15,7 @@ from app.web import render
 
 router = APIRouter()
 PAQUET = 30
+GESTES = {"boire": vins.SORTIE, "ajouter": vins.ENTREE}
 EXEMPLE = Path(__file__).resolve().parent.parent / "exemple.csv"
 
 
@@ -38,18 +39,17 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
     }
     tous = vins.tous(conn, cave, garde.today())
     choisis = vins.filtrer(tous, **filtres)
-    epuises = 0 if choisis else len(vins.filtrer(tous, **filtres | {"masquer": False}))
-    sans_masque = [(k, v) for k, v in p.multi_items() if k not in ("f", "masquer", "n")]
+    epuises = len(vins.filtrer(tous, **filtres | {"masquer": False})) - len(choisis)
+    sans_masque = [(k, v) for k, v in p.multi_items() if k not in ("f", "masquer")]
     presents = {w["statut"] for w in tous}
     groupes = ("regions", "statuts", "appellations", "domaines")
     return {
         "tous": tous,
         "vins": choisis,
+        "groupes": vins.par_urgence(choisis),
         "epuises": epuises,
         "voir_epuises": "/?" + urlencode([("f", "1"), *sans_masque]),
-        "nombre": max(PAQUET, int(p["n"]) if p.get("n", "").isascii() and p.get("n", "").isdigit() else 0),
-        "paquet": PAQUET,
-        "vue": "tableau" if p.get("vue") == "tableau" else "fiches",
+        "vue": "tableau" if p.get("vue") == "tableau" else "liste",
         "bouteilles": sum(w["quantite"] for w in choisis),
         "total": sum(w["total"] for w in choisis),
         "filtres": filtres,
@@ -87,73 +87,99 @@ def filtres(request: Request, conn=Depends(db.get_db), cave: int = Depends(curre
     return render(request, "partials/_filtres.html", **_contexte(request, conn, cave))
 
 
-# ——— bouteille : boire ou ranger depuis n'importe quelle page ———
+# ——— bouchon : boire ou ajouter depuis n'importe quelle page, dans la feuille du bas ———
 
 
-def _bouteille(request: Request, conn: sqlite3.Connection, cave: int, gabarit: str, sens: str, q: str):
-    boire = sens != "entree"
+@router.get("/partials/bouchon")
+def bouchon(request: Request, cave: int = Depends(current_cellar)):
+    return render(request, "partials/_bouchon.html")
+
+
+def _geste(request: Request, conn: sqlite3.Connection, cave: int, geste: str, gabarit: str, q: str = ""):
+    if geste not in GESTES:
+        raise HTTPException(404, "Choisis Boire ou Ajouter.")
+    boire = geste == "boire"
     tous = vins.tous(conn, cave, garde.today())
     urgents = vins.prioritaires(tous) if boire and not q.strip() else []
     trouves = urgents or vins.filtrer(tous, q=q, masquer=boire)
-    titre = "À ouvrir en priorité" if urgents else "En cave" if boire else "Tes vins"
+    titre = "À ouvrir en priorité" if urgents else "En cave" if boire else "Une bouteille d'un vin que tu as déjà"
     ctx = {"boire": boire, "q": q, "titre": titre, "vins": trouves[:PAQUET], "reste": len(trouves[PAQUET:])}
-    return render(request, gabarit, **ctx)
+    return render(request, gabarit, geste=geste, **ctx)
 
 
-@router.get("/partials/bouteille")
-def bouteille(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return _bouteille(request, conn, cave, "partials/_bouteille.html", "sortie", "")
+@router.get("/partials/bouchon/{geste}")
+def bouchon_geste(request: Request, geste: str, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    return _geste(request, conn, cave, geste, "partials/_geste.html")
 
 
-@router.get("/partials/bouteille/vins")
-def bouteille_vins(
-    request: Request, sens: str = "sortie", q: str = "", conn=Depends(db.get_db), cave: int = Depends(current_cellar)
+@router.get("/partials/bouchon/{geste}/vins")
+def bouchon_vins(
+    request: Request, geste: str, q: str = "", conn=Depends(db.get_db), cave: int = Depends(current_cellar)
 ):
-    return _bouteille(request, conn, cave, "partials/_bouteille_vins.html", sens, q)
+    return _geste(request, conn, cave, geste, "partials/_geste_vins.html", q)
 
 
-# ——— fiche ———
+# ——— une bouteille ———
 
 
-def _fiche(request: Request, conn: sqlite3.Connection, cave: int, wine_id: int, maj: bool = False, **ctx):
+def _vin(conn: sqlite3.Connection, cave: int, wine_id: int) -> dict:
     row = vins.un(conn, cave, wine_id)
     if not row:
         raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
-    response = render(request, "partials/_fiche.html", w=vins.enrichir(row, garde.today()), **ctx)
-    if maj:
-        response.headers["HX-Trigger"] = "cave-maj"
+    return vins.enrichir(row, garde.today())
+
+
+def _retour(request: Request, w: dict, **ctx):
+    """Le même geste répond dans la feuille du bouchon ou sur la page de la bouteille, selon d'où il vient."""
+    if request.headers.get("HX-Target") != "fenetre-contenu":
+        return render(request, "partials/_vin.html", w=w, **ctx)
+    response = render(request, "partials/_note.html", w=w, **ctx)
+    response.headers["HX-Trigger"] = "cave-maj"
     return response
 
 
-@router.get("/partials/vin")
-def fiche_choisie(request: Request, vin: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return _fiche(request, conn, cave, vin)
+@router.get("/vins/{wine_id:int}")
+def page_vin(request: Request, wine_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    return render(request, "vin.html", onglet="cave", w=_vin(conn, cave, wine_id))
 
 
 @router.get("/partials/vins/{wine_id:int}")
-def fiche(request: Request, wine_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return _fiche(request, conn, cave, wine_id)
+def partie_vin(request: Request, wine_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    return render(request, "partials/_vin.html", w=_vin(conn, cave, wine_id))
 
 
-@router.post("/vins/{wine_id:int}/{sens}")
+@router.post("/vins/{wine_id:int}/etoile")
+def etoiler(
+    request: Request,
+    wine_id: int,
+    etoile: bool = Form(...),
+    conn=Depends(db.get_db),
+    cave: int = Depends(current_cellar),
+):
+    _vin(conn, cave, wine_id)
+    vins.etoiler(conn, cave, wine_id, etoile)
+    return render(request, "partials/_vin.html", w=_vin(conn, cave, wine_id))
+
+
+@router.post("/vins/{wine_id:int}/{geste}")
 def bouger(
     request: Request,
     wine_id: int,
-    sens: str,
+    geste: str,
     commentaire: str = Form(""),
     conn=Depends(db.get_db),
     cave: int = Depends(current_cellar),
 ):
-    """− 1 ou + 1 bouteille, avec sa ligne de journal."""
-    mouvement = {"sortie": vins.SORTIE, "entree": vins.ENTREE}.get(sens)
-    if not mouvement or not vins.un(conn, cave, wine_id):
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+    """Une bouteille bue ou ajoutée, avec sa ligne de journal."""
+    _vin(conn, cave, wine_id)
+    if geste not in GESTES:
+        raise HTTPException(404, "Choisis Boire ou Ajouter.")
     try:
-        fait = vins.mouvement(conn, cave, wine_id, mouvement, 1, garde.today(), commentaire)
+        fait = vins.mouvement(conn, cave, wine_id, GESTES[geste], 1, garde.today(), commentaire)
     except vins.MouvementRefuse as e:
-        return _fiche(request, conn, cave, wine_id, maj=True, erreur=str(e), commentaire=commentaire)
-    message = f"{mouvement.capitalize()} enregistrée dans le journal."
-    return _fiche(request, conn, cave, wine_id, maj=True, message=message, annulable=fait)
+        return _retour(request, _vin(conn, cave, wine_id), erreur=str(e), commentaire=commentaire)
+    message = "Une bouteille bue" if geste == "boire" else "Une bouteille ajoutée"
+    return _retour(request, _vin(conn, cave, wine_id), message=message, annulable=fait)
 
 
 @router.post("/mouvements/{movement_id:int}/annuler")
@@ -162,18 +188,15 @@ def annuler(request: Request, movement_id: int, conn=Depends(db.get_db), cave: i
         wine_id = vins.annuler(conn, cave, movement_id)
     except vins.MouvementRefuse as e:
         raise HTTPException(409, str(e)) from None
-    return _fiche(request, conn, cave, wine_id, maj=True, message="Mouvement annulé, stock rétabli.")
+    return _retour(request, _vin(conn, cave, wine_id), message="C'est annulé")
 
 
 @router.delete("/vins/{wine_id:int}")
 def supprimer(wine_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    if not vins.un(conn, cave, wine_id):
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+    _vin(conn, cave, wine_id)
     vins.supprimer(conn, cave, wine_id)
-    if not conn.execute("SELECT 1 FROM wine WHERE cellar_id = ?", (cave,)).fetchone():
-        return Response(headers={"HX-Redirect": "/"})
-    evenements = {"cave-maj": None, "fermer-fenetre": None, "toast": "Vin supprimé"}
-    return Response(headers={"HX-Trigger": json.dumps(evenements)})
+    # Le message attend la page suivante (app.js).
+    return Response(headers={"HX-Redirect": "/", "HX-Trigger": json.dumps({"toast-suivant": "Vin supprimé"})})
 
 
 # ——— formulaire ———
@@ -196,10 +219,7 @@ def formulaire_ajout(request: Request, conn=Depends(db.get_db), cave: int = Depe
 
 @router.get("/partials/vins/{wine_id:int}/modifier")
 def formulaire_modif(request: Request, wine_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    row = vins.un(conn, cave, wine_id)
-    if not row:
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
-    return _formulaire(request, conn, cave, row)
+    return _formulaire(request, conn, cave, _vin(conn, cave, wine_id))
 
 
 EXEMPLES = {"date_achat": "31/12/2024", "prix_achat": "12,50", "valeur": "12,50", "quantite": "6"}
@@ -262,8 +282,8 @@ def ajouter(request: Request, s: dict = Depends(saisie), conn=Depends(db.get_db)
     wine_id = vins.ajouter(conn, cave, s["ligne"])
     if premier:  # l'écran d'accueil laisse la place à la liste
         return Response(headers={"HX-Redirect": "/"})
-    response = _fiche(request, conn, cave, wine_id, maj=True, message="Vin ajouté.", nouveau=True)
-    response.headers["HX-Retarget"] = "#fenetre-contenu"
+    response = render(request, "partials/_note.html", w=_vin(conn, cave, wine_id), message="Vin ajouté", nouveau=True)
+    response.headers.update({"HX-Retarget": "#fenetre-contenu", "HX-Trigger": "cave-maj"})
     return response
 
 
@@ -275,14 +295,12 @@ def modifier(
     conn=Depends(db.get_db),
     cave: int = Depends(current_cellar),
 ):
-    if not vins.un(conn, cave, wine_id):
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+    _vin(conn, cave, wine_id)
     if _refus(conn, cave, s, wine_id):
         return _verdict(request, conn, cave, s, wine_id, envoi=True)
     vins.modifier(conn, cave, wine_id, s["ligne"])
-    response = _fiche(request, conn, cave, wine_id, maj=True, message="Vin modifié.")
-    response.headers["HX-Retarget"] = "#fenetre-contenu"
-    return response
+    evenements = {"cave-maj": None, "fermer-fenetre": None, "toast": "Vin modifié"}
+    return Response(headers={"HX-Trigger": json.dumps(evenements), "HX-Reswap": "none"})
 
 
 @router.post("/exemple")

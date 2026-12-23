@@ -1,0 +1,5 @@
+<dl id="chiffres" class="lignes"{% if message %} hx-swap-oob="true"{% endif %}>
+  <div><dt>Références</dt><dd>{{ references }}</dd></div>
+  <div><dt>Bouteilles</dt><dd>{{ bouteilles }}</dd></div>
+  <div><dt>Valeur</dt><dd>{{ total|euros }}</dd></div>
+</dl>

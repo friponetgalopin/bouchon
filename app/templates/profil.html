@@ -2,14 +2,18 @@
 {% from "macros.html" import icone %}
 {% block title %}Profil — {{ config.TITLE }}{% endblock %}
 {% block page %}
-<h1>{{ nom }}</h1>
-<div class="colonne colonne-serree">
+<div class="profil">
+  <h1>Profil</h1>
   {% include "partials/_code.html" %}
-  <details class="card reglage"{% if not nb_vins %} open{% endif %}>
-    <summary>{{ icone("envoyer") }}<span>Importer un tableur<small>Fichier .xlsx ou .csv</small></span></summary>
-    {% include "partials/_import.html" %}
-  </details>
-  <form method="post" action="/verrouiller"><button class="btn large" type="submit">{{ icone("cadenas") }}Verrouiller la cave</button></form>
+  {% include "partials/_chiffres.html" %}
+  <div class="reglages">
+    <details id="importer"{% if not nb_vins %} open{% endif %}>
+      <summary>{{ icone("envoyer") }}<span>Importer un tableur<small>Fichier .xlsx ou .csv</small></span></summary>
+      {% include "partials/_import.html" %}
+    </details>
+    <a href="/cave.xlsx" download>{{ icone("telecharger") }}<span>Exporter ma cave<small>Fichier .xlsx, lisible sans code : range-le en lieu sûr</small></span></a>
+    <form method="post" action="/verrouiller"><button type="submit">{{ icone("cadenas") }}<span>Verrouiller la cave</span></button></form>
+  </div>
   <p class="muted small">Ta cave est enregistrée sur le serveur de l'application. Ton code n'ouvre que celle-ci, et aucun autre code ne peut l'ouvrir. La personne qui administre le serveur peut techniquement la lire.</p>
 </div>
 {% endblock %}

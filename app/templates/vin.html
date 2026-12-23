@@ -1,0 +1,4 @@
+{% extends "base_app.html" %}
+{% block title %}{{ w.domaine or "Vin" }} {{ w.millesime or "" }} — {{ config.TITLE }}{% endblock %}
+{% block lieu %}lieu-vin{% endblock %}
+{% block principal %}<main id="vin" class="vin" hx-get="/partials/vins/{{ w.id }}" hx-trigger="cave-maj from:body" hx-target="this">{% include "partials/_vin.html" %}</main>{% endblock %}

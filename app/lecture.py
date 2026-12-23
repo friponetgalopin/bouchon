@@ -23,6 +23,7 @@ COLONNES = {
         "garde_debut": "Garde (début)",
         "garde_fin": "Garde (fin)",
         "notes": "Notes",
+        "etoile": "Exceptionnel",
     },
     "journal": {
         "date": "Date",
@@ -120,7 +121,12 @@ def _lire_mouvement(v) -> str:
     raise Illisible(f"mouvement inconnu « {v} »")
 
 
+def _lire_etoile(v) -> int:
+    return int(garde.normaliser(lire_texte(v)) in ("oui", "x", "1", "vrai", "true"))
+
+
 LECTEURS = {
+    "etoile": _lire_etoile,
     "millesime": lire_entier,
     "quantite": lire_entier,
     "garde_debut": lire_entier,

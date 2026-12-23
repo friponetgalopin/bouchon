@@ -21,6 +21,7 @@ CHAMPS = (
 )
 REGIONS = ("Bordeaux", "Languedoc", "Roussillon")
 ENTREE, SORTIE = "entrée", "sortie"
+URGENTS = ("Passé", "À boire vite")
 
 
 class MouvementRefuse(ValueError):
@@ -35,7 +36,7 @@ def enrichir(row: sqlite3.Row, jour: date) -> dict:
     w["classe"] = garde.STATUTS.get(w["statut"], "sans")
     w["reste"] = None if fin is None else fin - jour.year
     w["jauge"] = garde.jauge(debut, fin, jour)
-    w["garde"] = garde.garde_texte(debut, fin, jour.year)
+    w["phrase"] = garde.phrase(w["statut"], debut, fin)
     w["total"] = w["quantite"] * (w["valeur"] or 0)
     return w
 
@@ -84,9 +85,26 @@ def filtrer(
 
 
 def prioritaires(vins: list[dict]) -> list[dict]:
-    """En stock et à ouvrir d'abord (Passé, À boire vite), la garde la plus ancienne en tête."""
-    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in ("Passé", "À boire vite")]
+    """En stock et à ouvrir d'abord, la garde la plus ancienne en tête. Un vin étoilé n'est jamais proposé."""
+    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in URGENTS and not w["etoile"]]
     return sorted(urgents, key=lambda w: w["garde_fin"])
+
+
+def par_urgence(vins: list[dict]) -> list[tuple[str, list[dict]]]:
+    """La cave en groupes, du plus pressé au moins pressé. Les groupes vides sont omis."""
+    groupes = {
+        "À ouvrir maintenant": URGENTS,
+        "Prêtes à boire": ("Fin d'apogée", "À point"),
+        "À laisser dormir": ("Peut attendre", "Trop jeune"),
+        "Garde à renseigner": (garde.SANS_STATUT,),
+    }
+    en_stock = [w for w in vins if w["quantite"] > 0]
+    ranges = [
+        (titre, sorted((w for w in en_stock if w["statut"] in statuts), key=lambda w: w["garde_fin"] or 0))
+        for titre, statuts in groupes.items()
+    ]
+    ranges.append(("Épuisées", [w for w in vins if w["quantite"] == 0]))
+    return [(titre, groupe) for titre, groupe in ranges if groupe]
 
 
 def valeurs(vins: list[dict], champ: str, defaut=()) -> list[str]:
@@ -120,10 +138,10 @@ def doublon(conn: sqlite3.Connection, cellar_id: int, ligne: dict, sauf: int | N
 
 
 def ajouter(conn: sqlite3.Connection, cellar_id: int, ligne: dict) -> int:
-    marks = ", ".join("?" * (len(CHAMPS) + 1))
-    values = [ligne[c] for c in CHAMPS]
+    marks = ", ".join("?" * (len(CHAMPS) + 2))
+    values = [*(ligne[c] for c in CHAMPS), ligne.get("etoile") or 0]  # absent du formulaire, présent à l'import
     return conn.execute(
-        f"INSERT INTO wine(cellar_id, {', '.join(CHAMPS)}) VALUES ({marks})", (cellar_id, *values)
+        f"INSERT INTO wine(cellar_id, {', '.join(CHAMPS)}, etoile) VALUES ({marks})", (cellar_id, *values)
     ).lastrowid
 
 
@@ -132,6 +150,10 @@ def modifier(conn: sqlite3.Connection, cellar_id: int, wine_id: int, ligne: dict
     conn.execute(
         f"UPDATE wine SET {sets} WHERE id = ? AND cellar_id = ?", (*[ligne[c] for c in CHAMPS], wine_id, cellar_id)
     )
+
+
+def etoiler(conn: sqlite3.Connection, cellar_id: int, wine_id: int, etoile: bool) -> None:
+    conn.execute("UPDATE wine SET etoile = ? WHERE id = ? AND cellar_id = ?", (int(etoile), wine_id, cellar_id))
 
 
 def supprimer(conn: sqlite3.Connection, cellar_id: int, wine_id: int) -> None:

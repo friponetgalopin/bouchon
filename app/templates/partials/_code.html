@@ -1,7 +1,6 @@
-{% from "macros.html" import icone %}
-<section id="code" class="card stack-s">
+<section id="code" class="profil-code">
   <p class="field-label">Ton code</p>
   <p><strong class="code-donne">{{ code }}</strong></p>
+  <button class="lien" type="button" aria-label="Changer mon code" hx-post="/profil/code" hx-target="#code" hx-swap="outerHTML" hx-disabled-elt="this" hx-confirm="Changer ton code ? L'ancien ne marchera plus, sur aucun appareil.">Changer</button>
   <p class="muted small" role="status">{% if change %}Code changé. Note-le : l'ancien ne marche plus, et tes autres appareils le demanderont.{% else %}Il rouvre ta cave sur un autre appareil.{% endif %}</p>
-  <button class="btn" type="button" hx-post="/profil/code" hx-target="#code" hx-swap="outerHTML" hx-disabled-elt="this" hx-confirm="Changer ton code ? L'ancien ne marchera plus, sur aucun appareil.">{{ icone("cle") }}Changer mon code</button>
 </section>

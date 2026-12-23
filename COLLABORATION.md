@@ -17,6 +17,24 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-23 — Se repérer et noter : quatre lieux, le bouchon et l'étoile (Claude)
+
+- Fait : quatre lieux qui se reconnaissent sans lire. La porte est le seul écran lie-de-vin plein ; la cave est rangée
+  par urgence (`vins.par_urgence`) ; chaque bouteille a sa page (`/vins/{id}`) à la couleur de son statut, sans barre ;
+  le profil est une suite de lignes avec les totaux.
+- Fait : le bouchon de la barre s'ouvre en deux touches, « Boire » ou « Ajouter » (`/partials/bouchon`, puis
+  `POST /vins/{id}/boire` ou `/ajouter`). Écrit dans `wine.quantite` et `movement`, annulable.
+- Fait : l'étoile « vin exceptionnel », colonne `wine.etoile` ajoutée par migration, `POST /vins/{id}/etoile`. Un vin
+  étoilé n'apparaît pas dans « À ouvrir en priorité » du bouchon ; la recherche le trouve toujours.
+- Fait : export `/cave.xlsx` (onglets Cave et Journal), fabriqué en mémoire. Colonne « Exceptionnel » lue et écrite.
+- Décision : bouchon de liège dans son goulot et étoile marquée au fer sur le liège, choisis par le porteur du projet
+  sur trois directions — deux couleurs de plus dans la charte, liège et brun brûlé, réservées à ces deux signes —
+  écarté : la voûte et la capsule. La voûte reste dans le logo et sur la porte.
+- Décision : sur téléphone, plus de filtres, de tableau ni de totaux dans la cave ; ils restent sur ordinateur. Le
+  verrouillage n'est plus que dans le profil. Écarts assumés au cahier des charges (§3.2 et liste alphabétique).
+- Attention : importer un tableur sans colonne « Exceptionnel » remplace la cave et efface donc les étoiles.
+- Pas vérifié : un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-23 — Étape 2 : la barre du bas (Claude)
 
 - Fait : barre Cave / Bouteille / Profil, proposition A choisie par le porteur du projet sur trois maquettes. Le bouton

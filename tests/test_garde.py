@@ -45,11 +45,11 @@ def test_jauge(debut, fin, jour, attendu):
     assert garde.jauge(debut, fin, jour) == attendu
 
 
-def test_garde_texte():
-    assert garde.garde_texte(2020, 2025, 2026) == "Garde 2020–2025, terminée depuis 1 an"
-    assert garde.garde_texte(None, 2029, 2026) == "Garde jusqu'en 2029, encore 3 ans"
-    assert garde.garde_texte(2020, 2026, 2026) == "Garde 2020–2026, dernière année"
-    assert garde.garde_texte(2020, None, 2026) == ""
+def test_phrase():
+    assert garde.phrase("Passé", 2020, 2025) == "Garde terminée en 2025"
+    assert garde.phrase("Trop jeune", 2030, 2040) == "Pas avant 2030"
+    assert garde.phrase("À point", None, 2031) == "À boire avant fin 2031"
+    assert garde.phrase(garde.SANS_STATUT, 2020, None) == "Garde à renseigner"
 
 
 def test_euros():

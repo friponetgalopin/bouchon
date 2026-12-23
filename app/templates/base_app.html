@@ -1,20 +1,18 @@
-{# Écrans d'une cave ouverte : en-tête, onglets, fenêtre partagée #}
+{# Écrans d'une cave ouverte : barre, feuille partagée #}
 {% extends "base.html" %}
-{% from "macros.html" import icone %}
+{% from "macros.html" import bouchon, bouchon_sorti, icone %}
 {% block body %}
 <header class="entete">
   <a class="logo" href="/"><img src="{{ static('icons/logo-nom.svg') }}" alt="Cave" width="104" height="40"></a>
   <nav class="onglets" aria-label="Pages">
     <a href="/"{% if onglet == "cave" %} aria-current="page"{% endif %}>{{ icone("bouteilles") }}<span>Cave</span></a>
-    <button class="onglet-bouteille" type="button" aria-haspopup="dialog" hx-get="/partials/bouteille" hx-target="#fenetre-contenu"><i>{{ icone("verre") }}</i><span>Bouteille</span></button>
+    <button class="onglet-bouchon" type="button" aria-haspopup="dialog" hx-get="/partials/bouchon" hx-target="#fenetre-contenu">{{ bouchon() }}<span>Bouchon</span></button>
     <a href="/profil"{% if onglet == "profil" %} aria-current="page"{% endif %}>{{ icone("profil") }}<span>Profil</span></a>
   </nav>
-  <form class="verrou" method="post" action="/verrouiller">
-    <button class="btn btn-icone" type="submit" aria-label="Verrouiller la cave" title="Verrouiller la cave">{{ icone("cadenas") }}</button>
-  </form>
 </header>
-<main class="page">{% block page %}{% endblock %}</main>
-<dialog class="fenetre" id="fenetre" aria-label="Vin" x-data="fenetre" x-on:click="fond" x-on:fermer-fenetre.window="fermer">
+{% block principal %}<main class="page">{% block page %}{% endblock %}</main>{% endblock %}
+<dialog class="fenetre" id="fenetre" aria-label="Bouchon" x-data="fenetre" x-on:click="fond" x-on:fermer-fenetre.window="fermer">
+  {{ bouchon_sorti() }}
   <div id="fenetre-contenu"></div>
 </dialog>
 {% endblock %}

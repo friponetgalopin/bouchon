@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}{{ config.TITLE }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ config.TITLE }}{% endblock %}">
-  <meta name="theme-color" content="#FAF6F0">
+  <meta name="theme-color" content="{% block teinte %}#FAF6F0{% endblock %}">
   {# HTMX sous CSP stricte : pas d'évaluation, pas de style injecté #}
   <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"selfRequestsOnly":true}'>
   <link rel="manifest" href="/manifest.webmanifest">
@@ -21,7 +21,7 @@
   <script src="{{ static('vendor/alpine-csp.min.js') }}" defer></script>
   {% block head %}{% endblock %}
 </head>
-<body hx-boost="false">
+<body class="{% block lieu %}{% endblock %}" hx-boost="false">
   {% block body %}{% endblock %}
   {# popover : s'affiche aussi par-dessus une fenêtre ouverte #}
   <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" x-data="toast" x-text="message" x-on:toast.window="show"></div>
