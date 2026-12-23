@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from app import garde, vins
+from app import appellations, garde, vins
 
 COLONNES = {
     "cave": {
@@ -24,6 +24,7 @@ COLONNES = {
         "garde_fin": "Garde (fin)",
         "notes": "Notes",
         "etoile": "Exceptionnel",
+        "couleur": "Couleur",
     },
     "journal": {
         "date": "Date",
@@ -42,6 +43,7 @@ VARIANTES = {
         "valeur": "valeur",
         "date achat": "date_achat",
         "garde debut": "garde_debut",
+        "type": "couleur",
         "garde fin": "garde_fin",
     },
     "journal": {"mouvement (entree/sortie)": "mouvement", "bouteilles": "nombre", "annee": "millesime"},
@@ -121,12 +123,20 @@ def _lire_mouvement(v) -> str:
     raise Illisible(f"mouvement inconnu « {v} »")
 
 
+def _lire_couleur(v) -> str:
+    s = lire_texte(v)
+    if s and not appellations.lire_type(s):
+        raise Illisible(f"type de vin inconnu « {s} »")
+    return appellations.lire_type(s) or ""
+
+
 def _lire_etoile(v) -> int:
     return int(garde.normaliser(lire_texte(v)) in ("oui", "x", "1", "vrai", "true"))
 
 
 LECTEURS = {
     "etoile": _lire_etoile,
+    "couleur": _lire_couleur,
     "millesime": lire_entier,
     "quantite": lire_entier,
     "garde_debut": lire_entier,

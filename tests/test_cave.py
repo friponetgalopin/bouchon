@@ -11,7 +11,14 @@ J = date(2026, 12, 1)
 
 
 def vin(conn, cave, **champs):
-    vide = dict.fromkeys(vins.CHAMPS) | {"cuvee": "", "appellation": "", "region": "", "notes": "", "quantite": 1}
+    vide = dict.fromkeys(vins.CHAMPS) | {
+        "cuvee": "",
+        "appellation": "",
+        "region": "",
+        "couleur": "",
+        "notes": "",
+        "quantite": 1,
+    }
     return vins.ajouter(conn, cave, vide | champs)
 
 

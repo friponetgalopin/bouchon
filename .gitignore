@@ -11,4 +11,5 @@ mobile/android/.gradle/
 *.csv
 *.xlsx
 !app/exemple.csv
+!app/profils.csv
 tests/local/

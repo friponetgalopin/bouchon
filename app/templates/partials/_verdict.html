@@ -1,6 +1,21 @@
 {% from "macros.html" import badge %}
-{% for c in ("domaine", "millesime", "quantite", "garde_debut", "garde_fin", "valeur", "prix_achat", "date_achat") %}<span class="field-error" id="err-{{ c }}" hx-swap-oob="true">{{ erreurs.get(c, "") }}</span>{% endfor %}
-{% if statut %}<p class="fiche-ligne">{{ badge({"classe": classe, "statut": statut}) }}<span class="muted small">Statut cette année</span></p>{% endif %}
+{% for c in ("domaine", "couleur", "millesime", "quantite", "garde_debut", "garde_fin", "valeur", "prix_achat", "date_achat") %}<span class="field-error" id="err-{{ c }}" hx-swap-oob="true">{{ erreurs.get(c, "") }}</span>{% endfor %}
+{% if w and w.connue %}
+<section class="rempli">
+  <h3>{{ "Rempli pour toi" if w.profil else w.connue }}</h3>
+  {% if w.types %}<p>Choisis le type de vin ci-dessus : cette appellation existe en {{ w.types|join(", ") }}.</p>
+  {% elif w.profil %}
+  <dl class="lignes">
+    <div><dt>Type</dt><dd>{{ w.couleur|capitalize }}, {{ w.region }}</dd></div>
+    <div><dt>Cépages</dt><dd>{{ w.profil.cepages|capitalize }}</dd></div>
+    {% if w.estimee %}<div><dt>À boire</dt><dd>{{ w.garde_debut }} à {{ w.garde_fin }}, estimation</dd></div>{% endif %}
+    <div><dt>Avec</dt><dd>{{ w.profil.avec }}</dd></div>
+  </dl>
+  {% if not w.millesime %}<p>Ajoute le millésime pour estimer la garde.</p>{% endif %}
+  {% else %}<p>{{ w.region }}. Pas de conseil pour un {{ w.connue }} {{ w.couleur }}.</p>{% endif %}
+</section>
+{% elif w and w.appellation %}<p class="muted small">Appellation inconnue ici : indique la garde toi-même si tu la connais.</p>{% endif %}
+{% if w and w.garde_fin and not w.estimee %}<p class="fiche-ligne">{{ badge(w) }}<span class="muted small">Statut cette année</span></p>{% endif %}
 {% if doublon %}
 <div class="bandeau bandeau-alerte">
   <p>Tu as déjà une ligne pour ce domaine, cette cuvée et ce millésime.</p>

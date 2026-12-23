@@ -29,6 +29,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 Étapes suivantes, validées une par une :
 
 - [ ] [M] Fichier des appellations : couleur, cépages, goût, garde et accords préremplis
+- [ ] [M] Faire relire par un connaisseur `app/profils.csv` et `app/appellations.txt` (accords, durées de garde)
 - [ ] [M] Écran « Ce soir » : un plat, un moment, une bouteille et la raison
 - [ ] [S] Prévenir quand un vin étoilé arrive en fin de garde
 - [ ] [XS] Export .csv, date du dernier export et rappel après 30 jours

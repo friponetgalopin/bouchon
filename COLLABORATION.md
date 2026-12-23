@@ -17,6 +17,19 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
+
+- Fait : 591 appellations (504 françaises, dont 70 IGP) dans `app/appellations.txt`, rattachées à 78 profils dans
+  `app/profils.csv` (cépages, goût, accords, service, garde). Le formulaire montre ce que l'appellation donne, la page
+  du vin l'affiche. Colonne ajoutée : `wine.couleur` (type de vin), lue et écrite aussi par l'import et l'export.
+- Décision : ces informations sont calculées à l'affichage, jamais écrites en base — corriger un fichier corrige toutes
+  les caves, et une estimation ne se confond pas avec une saisie — écarté : recopier les valeurs dans chaque vin.
+- Décision : une garde estimée porte le mot « estimation » et ne donne jamais « Passé », seulement « À boire vite ».
+- Décision : le contenu est rédigé de mémoire, sans source officielle recoupée — à faire relire (→ TODO.md).
+- Décision : l'application s'appelle « Bouchon » (demande du porteur) ; « Cave » ne désigne plus que la liste des
+  vins, et le titre en haut de cette page disparaît. L'onglet allumé dit où on est.
+- `.gitignore` ignore tous les .csv pour protéger les vraies caves : `app/profils.csv` y a son exception.
+
 ## 2026-12-23 — Se repérer et noter : quatre lieux, le bouchon et l'étoile (Claude)
 
 - Fait : quatre lieux qui se reconnaissent sans lire. La porte est le seul écran lie-de-vin plein ; la cave est rangée

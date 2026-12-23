@@ -9,15 +9,23 @@
 </div>
 <div class="vin-corps">
   <div class="vin-garde s-{{ w.classe }}">
-    <p><strong>{{ w.statut }}</strong>{% if w.garde_fin %}<span>{% if w.statut == "Trop jeune" %}à partir de {{ w.garde_debut }}{% elif w.statut == "Passé" %}depuis fin {{ w.garde_fin }}{% else %}jusqu'à fin {{ w.garde_fin }}{% endif %}</span>{% endif %}</p>
+    <p><strong>{{ w.statut }}</strong>{% if w.garde_fin %}<span>{% if w.statut == "Trop jeune" %}à partir de {{ w.garde_debut }}{% elif w.estimee and w.reste < 0 %}sans tarder{% elif w.statut == "Passé" %}depuis fin {{ w.garde_fin }}{% else %}jusqu'à fin {{ w.garde_fin }}{% endif %}{% if w.estimee %}, estimation{% endif %}</span>{% endif %}</p>
     {% if w.jauge is not none %}{{ jauge(w) }}<p class="vin-bornes"><span>{{ w.garde_debut }}</span><span>{{ w.garde_fin }}</span></p>{% endif %}
   </div>
   <dl class="lignes">
     <div><dt>En cave</dt><dd>{{ w.quantite }} bouteille{{ "s" if w.quantite > 1 }}</dd></div>
+    {% if w.types %}<div><dt>Type</dt><dd class="vin-types">{% for t in w.types %}<button class="btn" type="button" hx-post="/vins/{{ w.id }}/type" hx-vals='{"couleur": "{{ t }}"}' hx-target="#vin" hx-disabled-elt=".vin-types button">{{ t|capitalize }}</button>{% endfor %}</dd></div>{% elif w.couleur %}<div><dt>Type</dt><dd>{{ w.couleur|capitalize }}</dd></div>{% endif %}
+    {% if w.profil %}
+    <div><dt>Cépages</dt><dd>{{ w.profil.cepages|capitalize }}</dd></div>
+    <div><dt>Goût</dt><dd>{{ w.profil.gout }}</dd></div>
+    <div><dt>Avec</dt><dd>{{ w.profil.avec }}</dd></div>
+    <div><dt>Servir</dt><dd>{{ w.profil.servir }}</dd></div>
+    {% endif %}
     {% if w.valeur is not none %}<div><dt>Valeur</dt><dd>{{ w.valeur|euros(True) }} pièce{% if w.quantite > 1 %}, {{ w.total|euros }} en tout{% endif %}</dd></div>{% endif %}
     {% if w.prix_achat is not none or w.date_achat %}<div><dt>Achat</dt><dd>{{ w.prix_achat|euros(True) }}{% if w.date_achat %} le {{ w.date_achat|jjmmaaaa }}{% endif %}</dd></div>{% endif %}
     {% if w.notes %}<div><dt>Notes</dt><dd class="vin-notes">{{ w.notes }}</dd></div>{% endif %}
   </dl>
+  {% if w.profil %}<p class="muted small">Cépages, goût, accords et service : ce qui est courant en {{ w.connue }}, pas forcément pour cette bouteille.</p>{% endif %}
   <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
     <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
     <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>

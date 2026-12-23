@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS wine (
     garde_fin    INTEGER,
     notes        TEXT NOT NULL DEFAULT '',
     etoile       INTEGER NOT NULL DEFAULT 0,  -- 1 = vin exceptionnel
+    couleur      TEXT NOT NULL DEFAULT '',    -- rouge | blanc | rosé | bulles | doux, vide = d'après l'appellation
     created_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS wine_cellar ON wine(cellar_id);
@@ -109,6 +110,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
     """
     if "etoile" not in columns(conn, "wine"):
         conn.execute("ALTER TABLE wine ADD COLUMN etoile INTEGER NOT NULL DEFAULT 0")
+    if "couleur" not in columns(conn, "wine"):
+        conn.execute("ALTER TABLE wine ADD COLUMN couleur TEXT NOT NULL DEFAULT ''")
 
 
 def init() -> None:

@@ -3,13 +3,14 @@
 import sqlite3
 from datetime import date
 
-from app import db, garde
+from app import appellations, db, garde
 
 CHAMPS = (
     "domaine",
     "cuvee",
     "appellation",
     "region",
+    "couleur",
     "millesime",
     "quantite",
     "prix_achat",
@@ -19,9 +20,9 @@ CHAMPS = (
     "garde_fin",
     "notes",
 )
+CHERCHES = ("domaine", "cuvee", "appellation", "region", "couleur", "notes")
 REGIONS = ("Bordeaux", "Languedoc", "Roussillon")
 ENTREE, SORTIE = "entrée", "sortie"
-URGENTS = ("Passé", "À boire vite")
 
 
 class MouvementRefuse(ValueError):
@@ -31,12 +32,15 @@ class MouvementRefuse(ValueError):
 def enrichir(row: sqlite3.Row, jour: date) -> dict:
     """Ajoute à une ligne tout ce qui se calcule et ne se saisit jamais."""
     w = dict(row)
+    w |= appellations.completer(w)
     debut, fin = w["garde_debut"], w["garde_fin"]
     w["statut"] = garde.statut(debut, fin, jour.year)
+    if w["estimee"] and w["statut"] == "Passé":
+        w["statut"] = "À boire vite"  # une estimation ne déclare jamais un vin perdu
     w["classe"] = garde.STATUTS.get(w["statut"], "sans")
     w["reste"] = None if fin is None else fin - jour.year
     w["jauge"] = garde.jauge(debut, fin, jour)
-    w["phrase"] = garde.phrase(w["statut"], debut, fin)
+    w["phrase"] = garde.phrase(w["statut"], debut, fin, w["estimee"])
     w["total"] = w["quantite"] * (w["valeur"] or 0)
     return w
 
@@ -61,6 +65,7 @@ def filtrer(
     statuts=(),
     appellations=(),
     domaines=(),
+    couleurs=(),
     de: int | None = None,
     a: int | None = None,
     masquer: bool = True,
@@ -69,11 +74,12 @@ def filtrer(
     mots = garde.normaliser(q).split()
 
     def garder(w: dict) -> bool:
-        texte = garde.normaliser(f"{w['domaine']} {w['cuvee']} {w['appellation']} {w['notes']}")
+        texte = garde.normaliser(" ".join([*(w[c] for c in CHERCHES), (w["profil"] or {}).get("cepages", "")]))
         return (
             (not regions or w["region"] in regions)
             and (not statuts or w["statut"] in statuts)
             and (not appellations or w["appellation"] in appellations)
+            and (not couleurs or w["couleur"] in couleurs)
             and (not domaines or w["domaine"] in domaines)
             and (de is None or (w["millesime"] is not None and w["millesime"] >= de))
             and (a is None or (w["millesime"] is not None and w["millesime"] <= a))
@@ -86,14 +92,14 @@ def filtrer(
 
 def prioritaires(vins: list[dict]) -> list[dict]:
     """En stock et à ouvrir d'abord, la garde la plus ancienne en tête. Un vin étoilé n'est jamais proposé."""
-    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in URGENTS and not w["etoile"]]
+    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in garde.URGENTS and not w["etoile"]]
     return sorted(urgents, key=lambda w: w["garde_fin"])
 
 
 def par_urgence(vins: list[dict]) -> list[tuple[str, list[dict]]]:
     """La cave en groupes, du plus pressé au moins pressé. Les groupes vides sont omis."""
     groupes = {
-        "À ouvrir maintenant": URGENTS,
+        "À ouvrir maintenant": garde.URGENTS,
         "Prêtes à boire": ("Fin d'apogée", "À point"),
         "À laisser dormir": ("Peut attendre", "Trop jeune"),
         "Garde à renseigner": (garde.SANS_STATUT,),
@@ -154,6 +160,10 @@ def modifier(conn: sqlite3.Connection, cellar_id: int, wine_id: int, ligne: dict
 
 def etoiler(conn: sqlite3.Connection, cellar_id: int, wine_id: int, etoile: bool) -> None:
     conn.execute("UPDATE wine SET etoile = ? WHERE id = ? AND cellar_id = ?", (int(etoile), wine_id, cellar_id))
+
+
+def typer(conn: sqlite3.Connection, cellar_id: int, wine_id: int, couleur: str) -> None:
+    conn.execute("UPDATE wine SET couleur = ? WHERE id = ? AND cellar_id = ?", (couleur, wine_id, cellar_id))
 
 
 def supprimer(conn: sqlite3.Connection, cellar_id: int, wine_id: int) -> None:

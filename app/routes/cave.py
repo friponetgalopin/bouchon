@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import RedirectResponse, Response
 
-from app import db, garde, lecture, vins
+from app import appellations, db, garde, lecture, vins
 from app.acces import current_cellar
 from app.web import render
 
@@ -32,6 +32,7 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
         "statuts": p.getlist("statut"),
         "appellations": p.getlist("appellation"),
         "domaines": p.getlist("domaine"),
+        "couleurs": p.getlist("couleur"),
         "de": _annee(p.get("de", "")),
         "a": _annee(p.get("a", "")),
         # Une case décochée n'est pas envoyée : « f » distingue « décochée » de « première visite ».
@@ -42,7 +43,7 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
     epuises = len(vins.filtrer(tous, **filtres | {"masquer": False})) - len(choisis)
     sans_masque = [(k, v) for k, v in p.multi_items() if k not in ("f", "masquer")]
     presents = {w["statut"] for w in tous}
-    groupes = ("regions", "statuts", "appellations", "domaines")
+    groupes = ("regions", "statuts", "appellations", "domaines", "couleurs")
     return {
         "tous": tous,
         "vins": choisis,
@@ -59,6 +60,12 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
         + (not filtres["masquer"]),
         "choix": [
             ("Statut", "statut", [s for s in (*garde.STATUTS, garde.SANS_STATUT) if s in presents], filtres["statuts"]),
+            (
+                "Type",
+                "couleur",
+                [c for c in appellations.TYPES if c in {w["couleur"] for w in tous}],
+                filtres["couleurs"],
+            ),
             ("Région", "region", vins.valeurs(tous, "region"), filtres["regions"]),
             ("Appellation", "appellation", vins.valeurs(tous, "appellation"), filtres["appellations"]),
             ("Domaine", "domaine", vins.valeurs(tous, "domaine"), filtres["domaines"]),
@@ -161,6 +168,21 @@ def etoiler(
     return render(request, "partials/_vin.html", w=_vin(conn, cave, wine_id))
 
 
+@router.post("/vins/{wine_id:int}/type")
+def choisir_type(
+    request: Request,
+    wine_id: int,
+    couleur: str = Form(...),
+    conn=Depends(db.get_db),
+    cave: int = Depends(current_cellar),
+):
+    _vin(conn, cave, wine_id)
+    if couleur not in appellations.TYPES:
+        raise HTTPException(422, "Choisis un type de vin de la liste.")
+    vins.typer(conn, cave, wine_id, couleur)
+    return render(request, "partials/_vin.html", w=_vin(conn, cave, wine_id))
+
+
 @router.post("/vins/{wine_id:int}/{geste}")
 def bouger(
     request: Request,
@@ -206,10 +228,10 @@ def _formulaire(request: Request, conn: sqlite3.Connection, cave: int, w):
     tous = vins.tous(conn, cave, garde.today())
     listes = {
         "domaine": vins.valeurs(tous, "domaine"),
-        "appellation": vins.valeurs(tous, "appellation"),
+        "appellation": vins.valeurs(tous, "appellation", appellations.noms()),
         "region": vins.valeurs(tous, "region", vins.REGIONS),
     }
-    return render(request, "partials/_formulaire.html", w=w, listes=listes)
+    return render(request, "partials/_formulaire.html", w=w, listes=listes, types=appellations.TYPES)
 
 
 @router.get("/partials/vins/nouveau")
@@ -219,10 +241,11 @@ def formulaire_ajout(request: Request, conn=Depends(db.get_db), cave: int = Depe
 
 @router.get("/partials/vins/{wine_id:int}/modifier")
 def formulaire_modif(request: Request, wine_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return _formulaire(request, conn, cave, _vin(conn, cave, wine_id))
+    _vin(conn, cave, wine_id)
+    return _formulaire(request, conn, cave, vins.un(conn, cave, wine_id))  # brut : une estimation ne s'enregistre pas
 
 
-EXEMPLES = {"date_achat": "31/12/2024", "prix_achat": "12,50", "valeur": "12,50", "quantite": "6"}
+EXEMPLES = {"couleur": "rouge", "date_achat": "31/12/2024", "prix_achat": "12,50", "valeur": "12,50", "quantite": "6"}
 
 
 async def saisie(request: Request) -> dict:
@@ -244,15 +267,14 @@ async def saisie(request: Request) -> dict:
 def _verdict(request: Request, conn: sqlite3.Connection, cave: int, s: dict, wine_id: int | None, envoi: bool):
     """Messages sous les champs, statut calculé et avertissement de doublon."""
     ligne = s["ligne"]
-    statut = None
-    if ligne["garde_fin"] and not {"garde_debut", "garde_fin"} & set(s["erreurs"]):
-        statut = garde.statut(ligne["garde_debut"], ligne["garde_fin"], garde.today().year)
+    # Un champ en erreur ne doit pas passer pour un champ vide, que l'appellation compléterait.
+    garde_lue = not {"garde_debut", "garde_fin", "millesime"} & set(s["erreurs"])
+    w = vins.enrichir(ligne, garde.today()) if garde_lue else None
     return render(
         request,
         "partials/_verdict.html",
         erreurs=s["erreurs"],
-        statut=statut,
-        classe=garde.STATUTS.get(statut, "sans"),
+        w=w,
         doublon=bool(ligne["domaine"]) and vins.doublon(conn, cave, ligne, sauf=wine_id),
         force=s["force"],
         envoi=envoi,

@@ -23,15 +23,16 @@ def test_init_idempotent_sans_perte(tmp_path, monkeypatch):
     conn.close()
 
 
-def test_ajout_de_l_etoile(tmp_path, monkeypatch):
+def test_ajout_de_l_etoile_et_du_type(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "ancien.sqlite3")
     db.init()
     conn = db.connect()
     conn.execute("ALTER TABLE wine DROP COLUMN etoile")
+    conn.execute("ALTER TABLE wine DROP COLUMN couleur")
     conn.execute("INSERT INTO cellar(name, code) VALUES ('A', 'ABC123')")
     conn.execute("INSERT INTO wine(cellar_id, domaine, quantite) VALUES (1, 'Mas', 4)")
     db.init()
-    w = conn.execute("SELECT domaine, quantite, etoile FROM wine").fetchone()
-    assert tuple(w) == ("Mas", 4, 0)
+    w = conn.execute("SELECT domaine, quantite, etoile, couleur FROM wine").fetchone()
+    assert tuple(w) == ("Mas", 4, 0, "")
     conn.close()
