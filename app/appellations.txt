@@ -1,5 +1,6 @@
 # Une ligne par appellation : nom, autres écritures | profil: cépages propres | autre profil…
-# « == Région » ouvre une région. Les profils sont dans profils.csv. À faire relire par un connaisseur.
+# « == Région » ouvre une région. Les profils sont dans profils.csv.
+# sources.csv dit ce qui a été vérifié ; le reste est rédigé de mémoire.
 
 == Bordeaux
 Pauillac | medoc-grand
@@ -23,7 +24,7 @@ Pomerol | libournais-grand
 Lalande-de-Pomerol | libournais
 Fronsac | libournais
 Canon-Fronsac | libournais
-Côtes de Bordeaux | bordeaux-souple | bordeaux-blanc
+Côtes de Bordeaux | bordeaux-souple
 Blaye Côtes de Bordeaux, Premières Côtes de Blaye | bordeaux-souple | bordeaux-blanc
 Cadillac Côtes de Bordeaux | bordeaux-souple
 Castillon Côtes de Bordeaux, Côtes de Castillon | libournais
@@ -53,11 +54,11 @@ IGP Atlantique | igp-rouge: merlot, cabernet sauvignon | igp-blanc: sauvignon | 
 Bourgogne | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
 Bourgogne Aligoté | aligote
 Bourgogne Passe-Tout-Grains | bourgogne-souple: gamay, pinot noir | rose: gamay, pinot noir
-Coteaux Bourguignons | bourgogne-souple: gamay, pinot noir | bourgogne-blanc-souple
-Bourgogne Hautes-Côtes de Nuits, Hautes-Côtes de Nuits | bourgogne-souple | bourgogne-blanc-souple
-Bourgogne Hautes-Côtes de Beaune, Hautes-Côtes de Beaune | bourgogne-souple | bourgogne-blanc-souple
+Coteaux Bourguignons | bourgogne-souple: gamay, pinot noir | bourgogne-blanc-souple | rose: gamay, pinot noir
+Bourgogne Hautes-Côtes de Nuits, Hautes-Côtes de Nuits | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
+Bourgogne Hautes-Côtes de Beaune, Hautes-Côtes de Beaune | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
 Bourgogne Côte d'Or | bourgogne-souple | bourgogne-blanc-souple
-Bourgogne Côte Chalonnaise | bourgogne-souple | bourgogne-blanc-souple
+Bourgogne Côte Chalonnaise | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
 Bourgogne Côtes d'Auxerre | bourgogne-souple | bourgogne-blanc-souple
 Bourgogne Chitry | bourgogne-souple | bourgogne-blanc-souple
 Bourgogne Coulanges-la-Vineuse | bourgogne-souple | bourgogne-blanc-souple
@@ -187,7 +188,7 @@ Moselle | blanc-vif: auxerrois, müller-thurgau, pinot gris | loire-leger: pinot
 == Jura
 Arbois | jura-rouge | jura-blanc | rose-garde: poulsard, trousseau
 Arbois-Pupillin | jura-rouge | jura-blanc
-Côtes du Jura | jura-blanc | jura-rouge
+Côtes du Jura | jura-blanc | jura-rouge | rose-garde: poulsard, trousseau
 L'Étoile | jura-blanc
 Château-Chalon | vin-jaune
 Macvin du Jura | mute-ambre: savagnin, chardonnay
@@ -207,7 +208,7 @@ Bugey-Cerdon, Cerdon | bulles-douces: gamay, poulsard
 Roussette du Bugey | savoie-blanc: altesse
 
 == Vallée du Rhône
-Côte-Rôtie | rhone-nord-grand
+Côte-Rôtie | rhone-nord-grand: syrah, viognier
 Hermitage, Ermitage | rhone-nord-grand | rhone-blanc-grand
 Cornas | rhone-nord-grand
 Saint-Joseph | rhone-nord | rhone-blanc-grand
@@ -248,7 +249,7 @@ IGP Coteaux des Baronnies | igp-rouge: syrah, merlot | igp-blanc: viognier, char
 
 == Provence
 Bandol | bandol-rouge | provence-blanc: clairette, ugni blanc | rose-garde
-Cassis | provence-blanc: marsanne, clairette | provence-rouge | rose
+Cassis | provence-blanc: marsanne, clairette, ugni blanc | provence-rouge: grenache, mourvèdre, cinsault | rose: grenache, cinsault, mourvèdre
 Bellet | provence-rouge: braquet, folle noire | provence-blanc: vermentino | rose: braquet
 Palette | bandol-rouge: grenache, mourvèdre, cinsault | rhone-blanc-grand: clairette | rose-garde
 Côtes de Provence | rose | provence-rouge | provence-blanc
@@ -278,15 +279,15 @@ Muscat du Cap Corse | muscat-mute
 IGP Île de Beauté, Île de Beauté | igp-rouge: niellucciu, merlot | igp-blanc: vermentino, chardonnay | rose
 
 == Languedoc
-Languedoc, Coteaux du Languedoc | languedoc-souple | languedoc-blanc | rose
+Languedoc, Coteaux du Languedoc | languedoc-souple | languedoc-blanc: grenache blanc, clairette, bourboulenc | rose
 Pic Saint-Loup | languedoc | rose
 Terrasses du Larzac | languedoc
 La Clape | languedoc | languedoc-blanc: bourboulenc, grenache blanc
-Faugères | languedoc | languedoc-blanc | rose
+Faugères | languedoc | languedoc-blanc: roussanne, marsanne | rose
 Saint-Chinian | languedoc | languedoc-blanc | rose
-Minervois | languedoc | languedoc-blanc | rose
+Minervois | languedoc | languedoc-blanc: roussanne, macabeu | rose
 Minervois-La Livinière, La Livinière | languedoc
-Corbières | languedoc: carignan, grenache, syrah | languedoc-blanc | rose
+Corbières | languedoc: carignan, grenache, syrah | languedoc-blanc: macabeu, roussanne, marsanne | rose
 Corbières-Boutenac | languedoc: carignan, grenache, syrah
 Fitou | languedoc: carignan, grenache, syrah
 Cabardès | languedoc: merlot, cabernet sauvignon, syrah | rose
