@@ -1,0 +1,37 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block title %}Bilan — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/bilan.css') }}">{% endblock %}
+{% block page %}
+<div class="bilan">
+  <h1 class="visually-hidden">Bilan</h1>
+  <nav class="vues" aria-label="Bilan">
+    {% for cle, nom, url in (("annee", "Année", "/bilan"), ("cave", "Cave", "/bilan/cave"), ("journal", "Journal", "/bilan/journal")) %}
+    <a href="{{ url }}"{% if vue == cle %} aria-current="page"{% endif %}>{{ nom }}</a>
+    {% endfor %}
+  </nav>
+  {% if vue == "journal" and not vide %}
+  <form id="filtres-journal" class="filtres-journal" action="/bilan/journal" method="get" hx-get="/partials/bilan/journal" hx-target="#journal" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
+    <label class="recherche">
+      <span class="visually-hidden">Chercher dans le journal</span>
+      {{ icone("loupe") }}
+      <input type="search" name="q" value="{{ filtres.q }}" placeholder="Un vin, un lieu, un commentaire" autocomplete="off">
+    </label>
+    <label class="field"><span class="field-label">Mouvement</span><select name="sens">
+      {% for valeur, nom in (("", "Tous"), ("sortie", "Bues"), ("entrée", "Rentrées")) %}<option value="{{ valeur }}"{% if filtres.sens == valeur %} selected{% endif %}>{{ nom }}</option>{% endfor %}
+    </select></label>
+    <label class="field"><span class="field-label">Mois</span><select name="mois">
+      <option value="">Tous</option>
+      {% for nom in mois %}<option value="{{ loop.index }}"{% if filtres.mois == loop.index %} selected{% endif %}>{{ nom|capitalize }}</option>{% endfor %}
+    </select></label>
+    <label class="field"><span class="field-label">Année</span><select name="annee">
+      <option value="">Toutes</option>
+      {% for a in annees %}<option value="{{ a }}"{% if filtres.annee == a|int %} selected{% endif %}>{{ a }}</option>{% endfor %}
+    </select></label>
+  </form>
+  {% endif %}
+  <div id="{{ vue }}" class="bilan-vue" hx-get="/partials/bilan/{{ vue }}{% if vue == 'annee' and annees %}?annee={{ annee }}{% endif %}" hx-trigger="cave-maj from:body" hx-target="this"{% if vue == "journal" %} hx-include="#filtres-journal"{% endif %}>
+    {% include "partials/_bilan_" ~ vue ~ ".html" %}
+  </div>
+</div>
+{% endblock %}

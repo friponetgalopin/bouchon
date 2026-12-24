@@ -36,6 +36,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
 - [ ] [M] Page Synthèse : chiffres clés, à ouvrir en priorité, statuts, décennies, top 10, appellations, régions
 - [ ] [S] Tout effacer (cave et journal)
+- [ ] [S] Garder la valeur du jour dans chaque mouvement — le bilan compte la valeur bue au prix d'aujourd'hui (raccourci)
 
 ## Améliorations
 

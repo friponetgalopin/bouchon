@@ -5,6 +5,7 @@
   <div><dt>Bouteilles</dt><dd>{{ bouteilles }}</dd></div>
   <div><dt>Valeur</dt><dd>{{ total|euros }}</dd></div>
 </dl>
+{% if actifs and vins %}<p><a href="/">Enlever les filtres et voir toute la cave</a></p>{% endif %}
 {% if not vins %}
 <div class="empty">
   {% if epuises %}<p>{{ epuises }} ligne{{ "s" if epuises > 1 }} à 0 bouteille {{ "correspondent" if epuises > 1 else "correspond" }}, mais tu les masques.</p><p><a href="{{ voir_epuises }}">Afficher les lignes à 0 bouteille</a></p>
