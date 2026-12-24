@@ -1,0 +1,7 @@
+{% extends "base_app.html" %}
+{% block title %}Horizon — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/horizon.css') }}">{% endblock %}
+{% block page %}
+<p id="horizon-annonce" class="visually-hidden" role="status"></p>
+<div id="horizon" hx-target="#horizon" hx-sync="this:replace">{% include "partials/_horizon.html" %}</div>
+{% endblock %}

@@ -40,6 +40,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Page Synthèse : chiffres clés, à ouvrir en priorité, statuts, décennies, top 10, appellations, régions
 - [ ] [S] Tout effacer (cave et journal)
 - [ ] [S] Garder la valeur du jour dans chaque mouvement — le bilan compte la valeur bue au prix d'aujourd'hui (raccourci)
+- [ ] [XS] Horizon : relire la liste `REPERES` d'`app/horizon.py` (vins proposés à l'achat), écrite de mémoire comme les gardes
 
 ## Améliorations
 

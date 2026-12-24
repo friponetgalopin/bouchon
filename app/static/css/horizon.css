@@ -1,0 +1,96 @@
+/* Page Horizon : une étagère par année, un rond par bouteille vue de dos. Mêmes couches et tokens que app.css. */
+@layer tokens {
+  :root {
+    /* Types de vin : écarts vérifiés pour les daltonismes courants ; le contour sépare les teintes claires du blanc */
+    --vin-rouge: #8a2444;  --vin-rouge-bord: #5f1530;
+    --vin-blanc: #d9a514;  --vin-blanc-bord: #8f6a00;
+    --vin-rose: #ee8fa6;   --vin-rose-bord: #b04a66;
+    --vin-doux: #a65a12;   --vin-doux-bord: #6f3a07;
+    --rond: 0.8125rem;
+  }
+}
+
+@layer components {
+  .r-rouge { --plein: var(--vin-rouge); --bord: var(--vin-rouge-bord); }
+  .r-blanc, .r-bulles { --plein: var(--vin-blanc); --bord: var(--vin-blanc-bord); }
+  .r-rose { --plein: var(--vin-rose); --bord: var(--vin-rose-bord); }
+  .r-doux { --plein: var(--vin-doux); --bord: var(--vin-doux-bord); }
+  .r-sans { --plein: var(--sans); --bord: var(--color-mute); }
+  .rond { flex: none; width: var(--rond); height: var(--rond); border: 1.5px solid var(--bord); border-radius: 50%; background: var(--plein); }
+  .r-bulles.rond { background: radial-gradient(circle, var(--color-surface) 32%, var(--plein) 36%); }
+  .r-achat.rond { background: linear-gradient(to top, var(--plein) 50%, var(--color-surface) 50%); }  /* à moitié plein : pas encore en cave */
+  .r-creux.rond { border: 1.5px dashed var(--color-mute); background: none; }
+  .r-trop.rond { border: 1.5px solid var(--vite); background: linear-gradient(45deg, transparent 42%, var(--vite) 42% 58%, transparent 58%); }
+
+  #horizon {
+    display: grid; gap: var(--space-5);
+    & > *, & > form > * { min-width: 0; }
+    & small { display: block; color: var(--color-mute); font-size: var(--step--1); font-weight: 400; }
+    & .urgent { color: var(--vite-ink); }
+    & li { overflow-wrap: anywhere; }
+    & li a { color: inherit; text-decoration-color: var(--color-line); }
+    & :is(.hz-detail, .hz-cote) li { display: flex; gap: var(--space-3); padding-block: var(--space-2); line-height: 1.35; & > b { min-width: 1.5rem; text-align: right; } & a { display: block; } }
+  }
+  .hz-tete { display: grid; gap: var(--space-2); max-width: 44rem; }
+  .hz-corps { display: grid; gap: var(--space-5); align-items: start; }
+  .hz-cave { display: grid; gap: var(--space-3); }
+
+  .hz-rythme {
+    display: grid; grid-template-columns: 1fr auto 4rem auto; align-items: center; gap: var(--space-2);
+    & label { font-weight: 600; }
+    & input { width: 100%; min-height: var(--tap); text-align: center; font-size: var(--step-1); font-weight: 650; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); }
+    & p { grid-column: 1 / -1; }
+    & .lien { color: var(--color-accent); }
+  }
+  .hz-legende { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); & span { display: flex; align-items: center; gap: 0.4rem; } }
+
+  /* La planche de chaque étagère est le trait sous l'année */
+  .hz-etageres {
+    background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card);
+    & details + details { border-top: 1px solid var(--color-line); }
+    & summary { display: grid; grid-template-columns: 2.75rem 1fr auto; gap: var(--space-2); align-items: center; min-height: var(--tap); padding: var(--space-2) var(--space-3); cursor: pointer; border-radius: var(--radius-card); }
+    & summary::-webkit-details-marker { display: none; }
+    & summary:hover { background: var(--color-paper); }
+    & [open] > summary .hz-an { color: var(--color-accent); }
+  }
+  .hz-an { font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-brass); text-underline-offset: 3px; }
+  .hz-ronds { display: flex; flex-wrap: wrap; gap: 2px; }
+  .hz-compte { min-width: 4.5rem; text-align: right; font-weight: 600; line-height: 1.25; }
+  .hz-detail { padding: 0 var(--space-3) var(--space-3); & h3 { margin-top: var(--space-3); font-size: var(--step-0); } }
+
+  .hz-achats { display: grid; gap: var(--space-3); }
+  .hz-ok { color: var(--point-ink); font-weight: 600; }
+  .hz-periode {
+    & h3 { font-size: var(--step-0); }
+    & li { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); align-items: center; padding-block: 0.75rem; border-bottom: 1px solid var(--color-line); line-height: 1.35; }
+    & select { min-height: var(--tap); padding-inline: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); }
+  }
+
+  .hz-frise {
+    display: grid; gap: var(--space-2);
+    & li { display: grid; gap: var(--space-1); padding-block: var(--space-2); }
+    & svg { width: 100%; height: 0.75rem; }
+    & summary { min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 600; cursor: pointer; }
+  }
+  .hz-axe { display: flex; justify-content: space-between; }
+  .hz-reperes { stroke: var(--color-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .hz-garde { fill: var(--plein); opacity: 0.3; }
+  .hz-ouvre { fill: var(--plein); }
+
+  .hz-cote {
+    & details { border-bottom: 1px solid var(--color-line); }
+    & summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 3.75rem; font-weight: 500; cursor: pointer; }
+    & summary::-webkit-details-marker { display: none; }
+  }
+}
+
+@media (min-width: 48rem) {
+  @layer components {
+    :root { --rond: 1rem; }
+    .hz-rythme { grid-template-columns: auto auto 4rem auto; justify-content: start; }
+    .hz-frise { & li, & .hz-axe { grid-template-columns: 20rem 1fr; align-items: center; column-gap: var(--space-4); } & .hz-axe { margin-left: calc(20rem + var(--space-4)); } }
+  }
+}
+@media (min-width: 62rem) {
+  @layer components { .hz-corps:has(.hz-achats) { grid-template-columns: 1.5fr 1fr; } }
+}

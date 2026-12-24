@@ -69,6 +69,21 @@ Format d'une entrée :
 - Limite : la valeur bue est la valeur actuelle du vin, le journal ne garde pas celle du jour. Un vin supprimé, ou un
   import dont le nom ne correspond pas, donne « type inconnu » et sort de la valeur.
 - Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+## 2026-12-24 — Horizon : la cave projetée sur 15 ans (Claude)
+
+- Fait : page `/horizon`, ouverte depuis Profil. Une étagère par année, un rond par bouteille : à ouvrir, manquante, ou
+  pas bue à temps. Le rythme se règle, et des vins à racheter comblent les creux ; les choisir redessine les étagères.
+- Données : lit `wine` et `movement`, n'écrit rien en base, n'envoie rien. Rythme et achats envisagés sont dans
+  l'adresse ; le dernier rythme choisi est aussi gardé un an dans un cookie `rythme`.
+- Décision : chaque année on ouvre d'abord ce dont la garde finit le plus tôt — c'est l'ordre qui perd le moins de
+  bouteilles, donc un « de trop » l'est vraiment — écarté : compter chaque année tous les vins prêts, une même
+  bouteille y serait comptée dix fois.
+- Décision : le rythme vient du journal seulement s'il remonte à un an, sinon 12 par an — un journal de deux semaines
+  donnerait un chiffre faux. L'année en cours ne compte que les jours restants.
+- Décision : vins étoilés, garde terminée et garde inconnue sont listés à part, jamais placés.
+- Décision : les achats sont supposés faits aujourd'hui, au millésime en boutique (année − 2 en rouge et doux, − 1
+  sinon) ; hors des appellations déjà en cave, ils viennent d'une courte liste (`REPERES`), sans prix.
+- À savoir : gardes estimées de mémoire ; la projection ne vaut pas mieux qu'elles.
 
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 
