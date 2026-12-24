@@ -183,6 +183,7 @@ Arbois;rosé;jeune;poulsard, trousseau, pinot noir;poisson et viande blanche à 
 Côtes du Jura;blanc;3;chardonnay, savagnin;raclette, tartiflette, porc au curry;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/258/cotes-du-jura
 Côtes du Jura;rouge;3-5;poulsard, trousseau, pinot noir;raclette, tartiflette, porc au curry;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/258/cotes-du-jura
 Côtes du Jura;rosé;jeune;poulsard, trousseau, pinot noir;raclette, tartiflette, porc au curry;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/258/cotes-du-jura
+L'Étoile;blanc;5-10;chardonnay, savagnin, poulsard;canard, comté, curry de poulet, pintade, écrevisses, langouste;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/259/letoile
 Château-Chalon;blanc;50+;savagnin;homard, truite, coq au vin jaune, viande blanche, comté, gâteau aux noix;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/257/chateau-chalon
 Savoie;rouge;2-6;mondeuse, gamay, pinot noir;jambon persillé, volaille, chevreuil, époisses / quiche, sole, bar, comté;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/261/savoie-vin-de
 Savoie;blanc;2;jacquère, altesse, roussanne, chasselas;jambon persillé, volaille, chevreuil, époisses / quiche, sole, bar, comté;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/261/savoie-vin-de
@@ -195,6 +196,8 @@ Saint-Joseph;blanc;3-10;marsanne, roussanne;viande blanche ou rouge grillée, li
 Crozes-Hermitage;rouge;2-5;syrah;charcuterie, cuisine relevée / crudités, poisson d'eau douce;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/329/crozes-hermitage
 Crozes-Hermitage;blanc;2-5;marsanne, roussanne;charcuterie, cuisine relevée / crudités, poisson d'eau douce;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/329/crozes-hermitage
 Condrieu;blanc;1-5;viognier;grenouilles, poisson de rivière, quenelles, asperges, tarte aux abricots;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/326/condrieu
+Saint-Péray;blanc;2-10;marsanne, roussanne;saint-jacques, nems, porc au maïs, poulet créole;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/332/saint-peray
+Saint-Péray;bulles;jeune;marsanne, roussanne;saint-jacques, nems, porc au maïs, poulet créole;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/332/saint-peray
 Châteauneuf-du-Pape;rouge;5-20;grenache, syrah, mourvèdre, cinsault, vaccarèse;daube, steak au poivre, civet de lièvre / crustacés, saumon grillé, brandade;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/334/chateauneuf-du-pape
 Châteauneuf-du-Pape;blanc;1-10;clairette, roussanne, piquepoul;daube, steak au poivre, civet de lièvre / crustacés, saumon grillé, brandade;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/334/chateauneuf-du-pape
 Gigondas;rouge;8-10;grenache, syrah, mourvèdre, cinsault;gibier, canard, daube, charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/333/gigondas
@@ -202,9 +205,13 @@ Gigondas;rosé;1-3;grenache, syrah, mourvèdre, cinsault;gibier, canard, daube, 
 Vacqueyras;rouge;3-10;grenache, syrah, mourvèdre, cinsault;agneau, viande rouge grillée / poisson, charcuterie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/28/vacqueyras
 Vacqueyras;blanc;1-2;grenache blanc, clairette, roussanne;agneau, viande rouge grillée / poisson, charcuterie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/28/vacqueyras
 Vacqueyras;rosé;1-2;grenache, syrah, mourvèdre, cinsault;agneau, viande rouge grillée / poisson, charcuterie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/28/vacqueyras
+Beaumes-de-Venise;rouge;1-5;grenache;daube, civet de lapin, agneau au curry, brouillade aux truffes;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/1136/beaumes-de-venise
 Muscat de Beaumes-de-Venise;doux;2-10;muscat à petits grains;tajine, pastilla, tarte au citron, gâteau aux noix, crème brûlée;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/351/muscat-de-beaumes-de-venise
+Rasteau;doux;10+;grenache noir, grenache gris, grenache blanc;apéritif, bleus, tarte aux myrtilles, soupe de fruits rouges;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/355/rasteau
+Rasteau;rouge;3-6;grenache, syrah, mourvèdre;daube, bœuf bourguignon, civet de chevreuil, gâteau au chocolat;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/9001/rasteau-sec
 Cairanne;rouge;;grenache, syrah, mourvèdre, carignan;filet de bœuf en croûte;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/9308/cairanne
 Cairanne;blanc;;clairette, roussanne;filet de bœuf en croûte;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/9308/cairanne
+Vinsobres;rouge;1-5;grenache, syrah, mourvèdre;gigot, daube, bœuf mijoté, volaille rôtie, truffes;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/1137/vinsobres
 Lirac;rouge;2-8;grenache, syrah, mourvèdre, cinsault, carignan;viande rouge, daube, coq au vin, fromages / asperges, fruits de mer, poisson / charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/335/lirac
 Lirac;blanc;1-3;clairette, grenache blanc, roussanne, marsanne, viognier;viande rouge, daube, coq au vin, fromages / asperges, fruits de mer, poisson / charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/335/lirac
 Lirac;rosé;1-2;grenache, syrah, mourvèdre, cinsault, carignan;viande rouge, daube, coq au vin, fromages / asperges, fruits de mer, poisson / charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/335/lirac
@@ -215,12 +222,16 @@ Côtes du Rhône;rosé;jeune;grenache, syrah, mourvèdre, carignan, cinsault;gri
 Côtes du Rhône Villages;rouge;2-8;grenache, syrah, mourvèdre, carignan, cinsault;viande rouge grillée, agneau / poisson grillé, apéritif;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/324/cotes-du-rhone-villages
 Côtes du Rhône Villages;blanc;1-4;grenache blanc, clairette, marsanne, roussanne, viognier;viande rouge grillée, agneau / poisson grillé, apéritif;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/324/cotes-du-rhone-villages
 Côtes du Rhône Villages;rosé;jeune;grenache, syrah, mourvèdre, carignan, cinsault;viande rouge grillée, agneau / poisson grillé, apéritif;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/324/cotes-du-rhone-villages
+Costières de Nîmes;rouge;4-5;syrah, grenache, mourvèdre, carignan, cinsault;viande grillée, ratatouille, olives / fruits de mer, poisson grillé, salades, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/269/costieres-de-nimes
+Costières de Nîmes;blanc;jeune;roussanne, marsanne, grenache blanc, clairette, vermentino;viande grillée, ratatouille, olives / fruits de mer, poisson grillé, salades, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/269/costieres-de-nimes
+Costières de Nîmes;rosé;jeune;syrah, grenache, mourvèdre, carignan, cinsault;viande grillée, ratatouille, olives / fruits de mer, poisson grillé, salades, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/269/costieres-de-nimes
 Ventoux;rouge;3-5;grenache, syrah, mourvèdre, cinsault;charcuterie / apéritif, poisson grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/340/ventoux
 Ventoux;blanc;1-2;clairette, grenache blanc, roussanne;charcuterie / apéritif, poisson grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/340/ventoux
 Ventoux;rosé;1-2;grenache, syrah, mourvèdre, cinsault;charcuterie / apéritif, poisson grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/340/ventoux
 Luberon;rouge;5;syrah, grenache, mourvèdre, cinsault;agneau, daube, sanglier / coquillages, poisson au fenouil / charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/341/luberon
 Luberon;blanc;3;clairette, grenache blanc, roussanne;agneau, daube, sanglier / coquillages, poisson au fenouil / charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/341/luberon
 Luberon;rosé;2;syrah, grenache, mourvèdre, cinsault;agneau, daube, sanglier / coquillages, poisson au fenouil / charcuterie, grillades;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/341/luberon
+Clairette de Die;bulles;jeune;muscat à petits grains, clairette;apéritif, desserts;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/337/clairette-de-die
 Bandol;rouge;10-15+;mourvèdre, grenache, cinsault, syrah, carignan;rouge : gibier, daube, agneau, chocolat / rosé et blanc : bouillabaisse, gambas, rougets, tomates, olives;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/284/bandol
 Bandol;blanc;1-3;clairette, ugni blanc, sauvignon;rouge : gibier, daube, agneau, chocolat / rosé et blanc : bouillabaisse, gambas, rougets, tomates, olives;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/284/bandol
 Bandol;rosé;1-3;mourvèdre, grenache, cinsault, syrah, carignan;rouge : gibier, daube, agneau, chocolat / rosé et blanc : bouillabaisse, gambas, rougets, tomates, olives;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/284/bandol
@@ -236,6 +247,9 @@ Coteaux d'Aix-en-Provence;blanc;2-5;vermentino, clairette, sémillon, sauvignon;
 Patrimonio;rouge;5;niellucciu;daube, fromages corses / poisson en sauce / salades, poisson grillé, cuisine orientale;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/290/patrimonio
 Patrimonio;blanc;2-3;vermentino;daube, fromages corses / poisson en sauce / salades, poisson grillé, cuisine orientale;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/290/patrimonio
 Patrimonio;rosé;jeune;niellucciu;daube, fromages corses / poisson en sauce / salades, poisson grillé, cuisine orientale;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/290/patrimonio
+Corse;rouge;4-5;niellucciu, sciaccarellu, grenache, mourvèdre;civet, daube, viande grillée, brebis / poisson en sauce, chèvre, brocciu / salades, poisson grillé, cuisine orientale;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/288/corse-vin-de
+Corse;blanc;2;vermentino;civet, daube, viande grillée, brebis / poisson en sauce, chèvre, brocciu / salades, poisson grillé, cuisine orientale;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/288/corse-vin-de
+Corse;rosé;jeune;niellucciu, sciaccarellu, grenache, mourvèdre;civet, daube, viande grillée, brebis / poisson en sauce, chèvre, brocciu / salades, poisson grillé, cuisine orientale;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/288/corse-vin-de
 Languedoc;rouge;2-4;grenache, syrah, mourvèdre, carignan, cinsault;viande rouge ou blanche, charcuterie, cuisine nord-africaine / bouillabaisse, brandade;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/270/languedoc
 Languedoc;blanc;1-3;grenache blanc, clairette, bourboulenc;viande rouge ou blanche, charcuterie, cuisine nord-africaine / bouillabaisse, brandade;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/270/languedoc
 Languedoc;rosé;1-3;grenache, syrah, mourvèdre, carignan, cinsault;viande rouge ou blanche, charcuterie, cuisine nord-africaine / bouillabaisse, brandade;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/270/languedoc
@@ -256,32 +270,69 @@ Minervois;rosé;jeune;syrah, grenache, carignan, mourvèdre, cinsault;bœuf aux 
 Corbières;rouge;2-5;carignan, syrah, grenache, mourvèdre;grillades, cèpes, charcuterie, poisson grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/268/corbieres
 Corbières;blanc;1-3;macabeu, roussanne, marsanne;grillades, cèpes, charcuterie, poisson grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/268/corbieres
 Corbières;rosé;jeune;carignan, syrah, grenache, mourvèdre;grillades, cèpes, charcuterie, poisson grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/268/corbieres
+Fitou;rouge;3-10;carignan, grenache, syrah, mourvèdre;charcuterie, viande rouge, gibier;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/272/fitou
+Limoux;blanc;3-6;chardonnay, chenin, mauzac;viande rouge ou blanche / daurade, poulet au citron, chèvre frais;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/53/limoux
+Limoux;rouge;3-6;merlot, malbec, syrah, cabernet franc, carignan;viande rouge ou blanche / daurade, poulet au citron, chèvre frais;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/53/limoux
 Picpoul de Pinet;blanc;3;piquepoul;huîtres;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/9055/picpoul-de-pinet
 Côtes du Roussillon;rouge;1-5;grenache, carignan, syrah, mourvèdre;gibier à plumes, viande grillée, charcuterie / coquillages, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/278/cotes-du-roussillon
 Côtes du Roussillon;blanc;jeune;macabeu, marsanne, roussanne;gibier à plumes, viande grillée, charcuterie / coquillages, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/278/cotes-du-roussillon
 Côtes du Roussillon;rosé;jeune;grenache, carignan, syrah, mourvèdre;gibier à plumes, viande grillée, charcuterie / coquillages, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/278/cotes-du-roussillon
+Côtes du Roussillon Villages;rouge;3-8;grenache, carignan, syrah, mourvèdre;gibier, bœuf grillé, selle d'agneau;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/279/cotes-du-roussillon-villages
 Collioure;rouge;5+;grenache, mourvèdre, syrah, carignan;viande grillée, gibier / charcuterie catalane, paella / poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/280/collioure
 Collioure;blanc;5+;grenache blanc, grenache gris, roussanne, marsanne;viande grillée, gibier / charcuterie catalane, paella / poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/280/collioure
 Collioure;rosé;2;grenache, mourvèdre, syrah, carignan;viande grillée, gibier / charcuterie catalane, paella / poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/280/collioure
 Maury;doux;30+;grenache noir, grenache gris, grenache blanc, macabeu;chocolat, fruits rouges, foie gras, roquefort;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/348/maury
 Banyuls;doux;20+;grenache noir, grenache gris, grenache blanc, carignan;apéritif, chocolat, foie gras, bleus;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/345/banyuls
+Rivesaltes;doux;30+;grenache, macabeu, malvoisie, muscat;foie gras chaud, soupe de fruits rouges, apéritif;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/347/rivesaltes
+Muscat de Rivesaltes;doux;2-10;muscat à petits grains, muscat d'Alexandrie;apéritif, foie gras, tarte au citron, fraises, pêches;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/349/muscat-de-rivesaltes
 Madiran;rouge;5-10;tannat, cabernet franc, cabernet sauvignon, fer servadou;cassoulet, confit, magret, gibier, brebis;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/307/madiran
+Pacherenc du Vic-Bilh Sec;blanc;jeune;gros manseng, petit manseng, courbu, arrufiac;langoustines, sole, calamars, dinde, porc;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/308/pacherenc-du-vic-bilh
+Pacherenc du Vic-Bilh;doux;5-10;petit manseng, gros manseng, courbu, arrufiac;foie gras, ris de veau, mousse aux fruits;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/308/pacherenc-du-vic-bilh
+Irouléguy;rouge;3-6;tannat, cabernet franc, cabernet sauvignon;confit de canard, jambon de Bayonne, thon à la basquaise, brebis / piperade, charcuterie, soupe de poisson / poisson à la béarnaise;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/303/irouleguy
+Irouléguy;blanc;1-3;gros manseng, petit manseng, courbu;confit de canard, jambon de Bayonne, thon à la basquaise, brebis / piperade, charcuterie, soupe de poisson / poisson à la béarnaise;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/303/irouleguy
+Irouléguy;rosé;jeune;tannat, cabernet franc, cabernet sauvignon;confit de canard, jambon de Bayonne, thon à la basquaise, brebis / piperade, charcuterie, soupe de poisson / poisson à la béarnaise;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/303/irouleguy
 Jurançon Sec;blanc;5;gros manseng, petit manseng, courbu;cassolette de moules, colombo de porc;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/304/jurancon
 Jurançon;doux;20;petit manseng, gros manseng, courbu;cassolette de moules, colombo de porc, mousse aux fruits;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/304/jurancon
 Cahors;rouge;4-8;malbec, merlot, tannat;charcuterie, confit, gibier, cassoulet, champignons, bleus;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/291/cahors
+Gaillac;rouge;4-5;duras, fer servadou, syrah, gamay, cabernet franc, merlot;viande rôtie, daube, bleu d'Auvergne / poisson de rivière, écrevisses;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/292/gaillac
+Gaillac;blanc;jeune;mauzac, loin de l'œil, sauvignon, ondenc, muscadelle;viande rôtie, daube, bleu d'Auvergne / poisson de rivière, écrevisses;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/292/gaillac
+Gaillac;rosé;jeune;duras, fer servadou, syrah, gamay, cabernet franc, merlot;viande rôtie, daube, bleu d'Auvergne / poisson de rivière, écrevisses;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/292/gaillac
+Fronton;rouge;4-5;négrette, syrah, cabernet franc, cabernet sauvignon, malbec, fer servadou;grillades, volaille, gibier, fromages / charcuterie, poisson, viande blanche;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/294/fronton
+Fronton;rosé;jeune;négrette, syrah, cabernet franc, cabernet sauvignon, malbec, fer servadou;grillades, volaille, gibier, fromages / charcuterie, poisson, viande blanche;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/294/fronton
+Buzet;rouge;5+;merlot, cabernet franc, cabernet sauvignon;gibier, agneau rôti, canard, osso buco / charcuterie / fruits de mer, homard grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/293/buzet
+Buzet;blanc;1-3;sauvignon, sémillon;gibier, agneau rôti, canard, osso buco / charcuterie / fruits de mer, homard grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/293/buzet
+Buzet;rosé;1-3;merlot, cabernet franc, cabernet sauvignon;gibier, agneau rôti, canard, osso buco / charcuterie / fruits de mer, homard grillé;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/293/buzet
+Côtes de Duras;rouge;5-10;merlot, cabernet franc, cabernet sauvignon, malbec;confit de canard, veau aux cèpes, lamproie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/322/cotes-de-duras
+Côtes de Duras;blanc;1-3;sauvignon, sémillon, muscadelle, chenin;confit de canard, veau aux cèpes, lamproie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/322/cotes-de-duras
+Côtes de Duras;rosé;1-3;merlot, cabernet franc, cabernet sauvignon, malbec;confit de canard, veau aux cèpes, lamproie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/322/cotes-de-duras
+Côtes de Duras;doux;5;sémillon, sauvignon, muscadelle, chenin;confit de canard, veau aux cèpes, lamproie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/322/cotes-de-duras
+Marcillac;rouge;1-3;fer servadou, cabernet franc, cabernet sauvignon, merlot;charcuterie, porc grillé, tripoux, aligot, bleus, laguiole;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/301/marcillac
+Marcillac;rosé;1-3;fer servadou, cabernet franc, cabernet sauvignon, merlot;charcuterie, porc grillé, tripoux, aligot, bleus, laguiole;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/301/marcillac
+Bergerac;rouge;2-5;merlot, cabernet franc, cabernet sauvignon, malbec;grillades, volaille rôtie / entrées, charcuterie / fruits de mer, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/311/bergerac
+Bergerac;blanc;3;sauvignon, sémillon, muscadelle, ugni blanc;grillades, volaille rôtie / entrées, charcuterie / fruits de mer, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/311/bergerac
+Bergerac;rosé;2;merlot, cabernet franc, cabernet sauvignon, malbec;grillades, volaille rôtie / entrées, charcuterie / fruits de mer, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/311/bergerac
+Côtes de Bergerac;rouge;3-7;merlot, cabernet franc, cabernet sauvignon, malbec;grillades, volaille rôtie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/313/cotes-de-bergerac
+Côtes de Bergerac;doux;5;sémillon, sauvignon, muscadelle;grillades, volaille rôtie;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/313/cotes-de-bergerac
+Pécharmant;rouge;6-7;merlot, cabernet franc, cabernet sauvignon, malbec;lièvre à la royale, confit de canard, lapin;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/319/pecharmant
 Monbazillac;doux;3-10;sémillon, sauvignon, muscadelle;foie gras, volaille à la crème, fraises, melon;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/315/monbazillac
+Muscadet;blanc;2-5;melon de Bourgogne;fruits de mer, poisson, chèvre, cuisine asiatique, viande blanche;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/402/muscadet
 Muscadet Sèvre et Maine;blanc;2-5;melon de Bourgogne;langoustines, poisson au beurre blanc, volaille en sauce, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/462/muscadet-sevre-et-maine
 Anjou;rouge;3;cabernet franc, cabernet sauvignon;viande rouge ou blanche, civet / sandre, brochet, asperges;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/466/anjou
 Anjou;blanc;3;chenin, chardonnay, sauvignon;viande rouge ou blanche, civet / sandre, brochet, asperges;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/466/anjou
 Anjou;rosé;jeune;cabernet franc, cabernet sauvignon;viande rouge ou blanche, civet / sandre, brochet, asperges;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/466/anjou
+Rosé d'Anjou;rosé;jeune;grolleau, cabernet franc, cabernet sauvignon, gamay, malbec, pineau d'aunis;terrine, quiche, soupe de fruits rouges;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/469/rose-d-anjou
 Cabernet d'Anjou;rosé;1-2;cabernet franc, cabernet sauvignon;charcuterie, melon, canard à l'orange, plats exotiques, charlotte aux fraises, tarte aux framboises;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/470/cabernet-d-anjou
 Savennières;blanc;10-20;chenin;apéritif, andouillette, lotte, poulet à l'angevine;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/473/savennieres
 Coteaux du Layon;doux;;chenin;crème brûlée, tarte aux pommes, bleus, volaille;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/477/coteaux-du-layon
+Coteaux de l'Aubance;doux;5-20+;chenin;foie gras, bleus, desserts aux fruits, plats exotiques;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/471/coteaux-de-l-aubance
+Bonnezeaux;doux;5-20+;chenin;apéritif, foie gras, poisson, viande blanche en sauce, tarte aux fruits;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/478/bonnezeaux
+Quarts de Chaume;doux;5-20+;chenin;foie gras, volaille à la crème, tarte aux fruits, sorbets;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/479/quarts-de-chaume
 Saumur;rouge;3-5;cabernet franc, cabernet sauvignon;grillades de bœuf, veau, cantal / saint-jacques, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/480/saumur
 Saumur;blanc;2;chenin, chardonnay;grillades de bœuf, veau, cantal / saint-jacques, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/480/saumur
 Saumur;bulles;2;chenin, chardonnay;grillades de bœuf, veau, cantal / saint-jacques, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/480/saumur
 Saumur;rosé;;cabernet franc, cabernet sauvignon;grillades de bœuf, veau, cantal / saint-jacques, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/480/saumur
 Saumur-Champigny;rouge;10;cabernet franc, cabernet sauvignon;andouillette, agneau, bœuf bourguignon, baeckeoffe;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/483/saumur-champigny
+Crémant de Loire;bulles;jeune;chenin, chardonnay, cabernet franc, cabernet sauvignon, pinot noir, grolleau;apéritif, poisson, viande blanche, crumble, tarte aux framboises;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/460/cremant-de-loire
 Touraine;rouge;2-4;gamay, cabernet franc, malbec;viande rouge ou blanche, coq au vin, rillettes, charcuterie / asperges à la crème, fruits de mer, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/486/touraine
 Touraine;blanc;1-3;sauvignon, chenin;viande rouge ou blanche, coq au vin, rillettes, charcuterie / asperges à la crème, fruits de mer, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/486/touraine
 Touraine;rosé;jeune;gamay, cabernet franc, malbec;viande rouge ou blanche, coq au vin, rillettes, charcuterie / asperges à la crème, fruits de mer, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/486/touraine
@@ -299,6 +350,9 @@ Vouvray;bulles;jeune;chenin;volaille, porc aux pommes, poisson cru, galette des 
 Montlouis-sur-Loire;blanc;5;chenin;sec : apéritif, charcuterie, viande blanche, chèvre / moelleux : foie gras / bulles : apéritif, huîtres chaudes, volaille;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/495/montlouis-sur-loire
 Montlouis-sur-Loire;doux;10+;chenin;sec : apéritif, charcuterie, viande blanche, chèvre / moelleux : foie gras / bulles : apéritif, huîtres chaudes, volaille;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/495/montlouis-sur-loire
 Montlouis-sur-Loire;bulles;jeune;chenin;sec : apéritif, charcuterie, viande blanche, chèvre / moelleux : foie gras / bulles : apéritif, huîtres chaudes, volaille;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/495/montlouis-sur-loire
+Cheverny;blanc;2-4;sauvignon, chardonnay;viande rouge ou blanche, fromages / charcuterie, cuisine nord-africaine / quiche, saumon, andouillette, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/497/cheverny
+Cheverny;rouge;2-8;pinot noir, gamay, cabernet franc, malbec;viande rouge ou blanche, fromages / charcuterie, cuisine nord-africaine / quiche, saumon, andouillette, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/497/cheverny
+Cheverny;rosé;2-4;pinot noir, gamay, cabernet franc, malbec;viande rouge ou blanche, fromages / charcuterie, cuisine nord-africaine / quiche, saumon, andouillette, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/497/cheverny
 Sancerre;blanc;1-5;sauvignon;volaille, charcuterie, fruits de mer, poisson en sauce, crottin de Chavignol;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/513/sancerre
 Sancerre;rouge;1-5;pinot noir;volaille, charcuterie, fruits de mer, poisson en sauce, crottin de Chavignol;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/513/sancerre
 Sancerre;rosé;;pinot noir;volaille, charcuterie, fruits de mer, poisson en sauce, crottin de Chavignol;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/513/sancerre
@@ -306,3 +360,10 @@ Pouilly-Fumé;blanc;1-5;sauvignon;fruits de mer, poisson fumé ou en sauce, vola
 Menetou-Salon;blanc;1-3;sauvignon;volaille, viande rouge, grillades, asperges, poisson, fromages;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/507/menetou-salon
 Menetou-Salon;rouge;1-5;pinot noir;volaille, viande rouge, grillades, asperges, poisson, fromages;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/507/menetou-salon
 Menetou-Salon;rosé;jeune;pinot noir;volaille, viande rouge, grillades, asperges, poisson, fromages;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/507/menetou-salon
+Quincy;blanc;2;sauvignon;fruits de mer, sole grillée, saumon à l'oseille, chèvre;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/511/quincy
+Reuilly;blanc;2;sauvignon;charcuterie, volaille, chèvre, poisson, fricassée de veau, lapin;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/512/reuilly
+Reuilly;rouge;4;pinot noir;charcuterie, volaille, chèvre, poisson, fricassée de veau, lapin;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/512/reuilly
+Reuilly;rosé;2;pinot gris, pinot noir;charcuterie, volaille, chèvre, poisson, fricassée de veau, lapin;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/512/reuilly
+Saint-Pourçain;rouge;2-3;gamay, pinot noir;charcuterie, barbecue, fromages / apéritif, salades, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/504/saint-pourcain
+Saint-Pourçain;blanc;jeune;chardonnay, tressallier, sauvignon;charcuterie, barbecue, fromages / apéritif, salades, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/504/saint-pourcain
+Saint-Pourçain;rosé;jeune;gamay, pinot noir;charcuterie, barbecue, fromages / apéritif, salades, poisson;https://www.hachette-vins.com/tout-sur-le-vin/appellations-vins/504/saint-pourcain
