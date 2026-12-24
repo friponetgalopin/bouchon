@@ -1,0 +1,101 @@
+{# L'écran courant d'une partie. ecran : question, passage, devoiler, revele ou bilan #}
+{% from "macros.html" import icone %}
+{% from "partials/_bouteille.html" import bouteille %}
+{% macro complete(m) %}
+<p class="etiquette-nom">{{ m.domaine }}</p>
+{% if m.cuvee %}<p>{{ m.cuvee }}</p>{% endif %}
+<p>{{ m.appellation }}</p>
+{% if m.millesime %}<p class="etiquette-annee">{{ m.millesime }}</p>{% endif %}
+{% endmacro %}
+
+{% if ecran == "question" %}
+<div class="jeu">
+  <p class="jeu-ou"><a href="/aveugle">{{ icone("retour") }}Quitter</a><span>{% if a_table %}{{ p.joueurs[joueur] }}{% else %}Bouteille {{ numero }} sur {{ p.manches|length }}{% endif %}</span></p>
+  {% if a_table %}
+  {% call bouteille("papier") %}<p class="etiquette-nom">?</p>{% endcall %}
+  {% else %}
+  {% call bouteille(m.type) %}
+  <dl class="indices">
+    <div{% if corrige and q.theme == "cepage" %} class="neuf"{% endif %}><dt>Cépages</dt><dd>{% if "cepage" in connus %}{{ (m.cepages|join(", ") or "variés")|capitalize }}{% endif %}</dd></div>
+    <div{% if corrige and q.theme == "region" %} class="neuf"{% endif %}><dt>Région</dt><dd>{% if "region" in connus %}{{ m.region }}{% endif %}</dd></div>
+    <div{% if corrige and q.theme == "bouteille" %} class="neuf"{% endif %}><dt>Domaine</dt><dd>{% if "bouteille" in connus %}{{ m.domaine }}{% if m.cuvee %}, {{ m.cuvee }}{% endif %}{% endif %}</dd></div>
+    <div{% if corrige and q.theme == "millesime" %} class="neuf"{% endif %}><dt>Millésime</dt><dd>{% if "millesime" in connus %}{{ m.millesime or "Non renseigné" }}{% endif %}</dd></div>
+  </dl>
+  {% endcall %}
+  {% endif %}
+  <div class="jeu-question">
+    {% if not a_table %}<p class="jeu-gout"><span class="muted">{{ "Des bulles" if m.type == "bulles" else "Un vin doux" if m.type == "doux" else "Un " ~ m.type }}</span> {{ m.gout }}</p>{% endif %}
+    <form method="post" action="/aveugle/{{ p.id }}/reponse" hx-post="/aveugle/{{ p.id }}/reponse" hx-target="#partie" hx-disabled-elt="find fieldset">
+      <input type="hidden" name="joueur" value="{{ joueur }}"><input type="hidden" name="rang" value="{{ rang }}">
+      <fieldset class="reponses"{% if corrige %} disabled{% endif %}>
+        <legend>{{ titre }}</legend>
+        {% for c in q.choix %}
+        <button name="choix" value="{{ loop.index0 }}" type="submit"{% if corrige and loop.index0 == q.juste %} class="juste"{% elif corrige and loop.index0 == choisi %} class="faux"{% endif %}>{{ c if q.theme in ("bouteille", "millesime") else c[0]|upper ~ c[1:] }}</button>
+        {% endfor %}
+      </fieldset>
+    </form>
+    {% if corrige %}
+    <div class="jeu-suite">
+      <p class="bandeau {{ 'bandeau-ok' if choisi == q.juste else 'bandeau-erreur' }}" role="status"><span>{% if choisi == q.juste %}Bien vu{% else %}Raté<span class="visually-hidden">. La réponse : {{ q.choix[q.juste] }}</span>{% endif %}</span></p>
+      <a class="btn btn-primary" href="/aveugle/{{ p.id }}" hx-get="/partials/aveugle/{{ p.id }}" hx-target="#partie" hx-swap="innerHTML show:window:top" autofocus>{{ suite }}</a>
+    </div>
+    {% elif a_table and rang %}
+    <form method="post" action="/aveugle/{{ p.id }}/revenir" hx-post="/aveugle/{{ p.id }}/revenir" hx-target="#partie">
+      <input type="hidden" name="joueur" value="{{ joueur }}"><input type="hidden" name="rang" value="{{ rang }}">
+      <button class="lien" type="submit">Changer ma réponse précédente</button>
+    </form>
+    {% endif %}
+    <progress class="jauge s-point" max="{{ total }}" value="{{ rang + (1 if corrige else 0) }}" aria-label="Question {{ rang + 1 }} sur {{ total }}"></progress>
+  </div>
+</div>
+
+{% elif ecran in ("passage", "devoiler") %}
+<div class="jeu">
+  <p class="jeu-ou"><a href="/aveugle">{{ icone("retour") }}Quitter</a></p>
+  {% call bouteille("papier") %}<p class="etiquette-nom">{% if ecran == "devoiler" %}Verdict{% else %}{{ nom or "?" }}{% endif %}</p>{% endcall %}
+  <div class="jeu-question">
+    {% if ecran == "devoiler" %}
+    <h1>{{ "Tout le monde a répondu" if p.joueurs|length > 1 else "Tu as répondu" }}</h1>
+    <a class="btn btn-primary" href="/aveugle/{{ p.id }}?devoiler=1">Dévoiler la bouteille</a>
+    {% else %}
+    <h1>{% if nom %}Passe le téléphone à {{ nom }}{% else %}Passe le téléphone{% endif %}</h1>
+    <p>{{ total }} question{{ "s" if total > 1 }}, un verre à la main.</p>
+    <a class="btn btn-primary" href="/aveugle/{{ p.id }}?pret={{ joueur }}">{{ "Je suis " ~ nom if nom else "Goûter" }}</a>
+    {% endif %}
+  </div>
+</div>
+
+{% elif ecran == "revele" %}
+<div class="jeu">
+  <p class="jeu-ou"><a href="/aveugle">{{ icone("retour") }}À l'aveugle</a></p>
+  <div class="devoile">{% call bouteille(m.type) %}{{ complete(m) }}{% endcall %}<div class="chaussette" aria-hidden="true">{% call bouteille("papier") %}{% endcall %}</div></div>
+  <div class="jeu-question">
+    <h1 class="visually-hidden">La bouteille</h1>
+    <p>{{ m.region }}{% if m.cepages %}, {{ m.cepages|join(", ") }}{% endif %}. <span class="muted">Cépages courants pour l'appellation, pas forcément dans cette bouteille.</span></p>
+    <ol class="classement">
+      {% for j in classement %}
+      <li><p><strong>{{ j.nom or "Ton score" }}</strong><b>{{ j.points }} sur {{ total }}</b></p>
+        <ul>{% for x in j.lignes %}<li class="{{ 'trouve' if x.juste else 'rate' }}">{{ icone("coche" if x.juste else "fermer") }}<span><span class="visually-hidden">{{ "Trouvé :" if x.juste else "Raté :" }}</span> {{ x.dit }}</span></li>{% endfor %}</ul></li>
+      {% endfor %}
+    </ol>
+    {% if m.wine_id in encore %}<a class="btn btn-primary" href="/vins/{{ m.wine_id }}">Voir la bouteille</a>{% endif %}
+    <a class="btn" href="/aveugle/table">Cacher une autre bouteille</a>
+  </div>
+</div>
+
+{% else %}
+<div class="bilan">
+  <p class="jeu-ou"><a href="/aveugle">{{ icone("retour") }}À l'aveugle</a></p>
+  <h1><span class="bilan-note">{{ points }}</span> sur {{ total }}</h1>
+  <p>{% if pire %}Ce qui t'a le plus échappé : les {{ pire|lower }}.{% else %}Rien ne t'a échappé.{% endif %}</p>
+  <ol class="classement">
+    {% for b in bilan %}
+    <li><p>{% if b.vin.wine_id in encore %}<a href="/vins/{{ b.vin.wine_id }}">{{ b.vin.domaine }}</a>{% else %}<strong>{{ b.vin.domaine }}</strong>{% endif %}<b>{{ b.points }} sur {{ b.lignes|length }}</b></p>
+      <p class="muted small">{{ [b.vin.cuvee, b.vin.appellation, b.vin.millesime]|select|join(", ") }}</p>
+      {% if b.points < b.lignes|length %}<ul>{% for x in b.lignes if not x.juste %}<li class="rate">{{ icone("fermer") }}<span>{{ x.vrai }}, <span class="muted">tu as dit {{ x.dit }}</span></span></li>{% endfor %}</ul>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  <p class="muted small">Cépages et goût : ce qui est courant pour chaque appellation, pas forcément pour ta bouteille.</p>
+  <form method="post" action="/aveugle"><button class="btn btn-primary large" type="submit">Rejouer</button></form>
+</div>
+{% endif %}

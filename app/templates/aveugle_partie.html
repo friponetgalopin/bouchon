@@ -1,0 +1,4 @@
+{% extends "base_app.html" %}
+{% block title %}À l'aveugle — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/aveugle.css') }}">{% endblock %}
+{% block page %}<div id="partie">{% include "partials/_aveugle.html" %}</div>{% endblock %}

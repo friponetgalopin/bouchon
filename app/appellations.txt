@@ -546,6 +546,8 @@ Wachau | riesling-allemand: grüner veltliner, riesling
 Kamptal | riesling-allemand: grüner veltliner, riesling
 Valais | savoie-blanc: chasselas, petite arvine | savoie-rouge: pinot noir, gamay, cornalin
 Lavaux | savoie-blanc: chasselas
+
+== Hongrie
 Tokaj, Tokaji | sauternes: furmint, hárslevelű | chenin-sec: furmint
 
 == Reste du monde
