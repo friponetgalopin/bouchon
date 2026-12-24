@@ -44,6 +44,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Carnet de dégustation : noter ce qu'on boit, en déduire ses goûts (`/carnet`)
 - [ ] [XS] Ajouter le carnet à l'export .xlsx : il n'est aujourd'hui que dans la base du serveur
 - [ ] [XS] Carte des vins : l'imprimer pour de vrai et la faire scanner par un invité, puis fusionner la branche
+- [ ] [XS] À l'aveugle : jouer une vraie soirée à table, puis fusionner la branche
 
 ## Améliorations
 

@@ -162,6 +162,20 @@ Format d'une entrée :
   devient un trait dans la marge.
 - Attention : une bouteille ajoutée à la cave entre d'elle-même sur la carte partagée si elle est bonne à boire.
 - Pas vérifié : une vraie imprimante, un QR code scanné par un vrai téléphone, Safari et Firefox.
+## 2026-12-24 — À l'aveugle : deviner ses propres bouteilles (Claude)
+
+- Fait : `/aveugle`, ouvert par une ligne du Profil. Seul, cinq bouteilles de sa cave et jusqu'à quatre questions
+  chacune (cépage, région, bouteille, millésime) ; l'étiquette se remplit à chaque réponse. À table, on cache une vraie
+  bouteille, le téléphone passe de main en main, et rien n'est dévoilé avant la dernière réponse.
+- Données : lit `wine` et les fichiers d'appellations ; écrit la table `partie` (questions, réponses et prénoms en
+  JSON), effaçable depuis la page. La cave n'est jamais modifiée. Aucune tâche de fond, rien ne part à l'extérieur.
+- Décision : cépages et goût sont rédigés de mémoire et valent pour l'appellation. Un choix qui irait aussi avec le
+  goût affiché n'est jamais proposé comme faux, et la question est sautée s'il n'en reste pas (la plupart des rosés
+  n'ont pas de question de cépage). Accords et gardes ne sont pas demandés — écarté : un barème nuancé.
+- Décision : les vins jamais vus ou ratés la dernière fois sortent plus souvent.
+- Décision : une partie non finie est remplacée quand on en commence une autre du même mode.
+- Corrigé : Tokaj était rangé en « Allemagne, Autriche et Suisse » dans `appellations.txt`, il passe en Hongrie.
+- Pas vérifié : un vrai téléphone, Safari et Firefox. L'export .xlsx ne contient pas les parties.
 
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 

@@ -26,6 +26,17 @@ CREATE TABLE IF NOT EXISTS attempt (
     at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- À l'aveugle : une partie, ses questions et ses réponses. Le nom des vins y est recopié, elle leur survit.
+CREATE TABLE IF NOT EXISTS partie (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    mode      TEXT NOT NULL,  -- seul | table
+    date      TEXT NOT NULL,
+    finie     INTEGER NOT NULL DEFAULT 0,
+    donnees   TEXT NOT NULL   -- JSON : joueurs, manches (vin et questions), reponses
+);
+CREATE INDEX IF NOT EXISTS partie_cellar ON partie(cellar_id);
+
 CREATE TABLE IF NOT EXISTS wine (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     cellar_id    INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,

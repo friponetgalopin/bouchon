@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app import acces, config, db
-from app.routes import bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas
+from app.routes import aveugle, bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas
 from app.web import STATIC, is_htmx, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
@@ -41,7 +41,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-for zone in (acces, bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas):
+for zone in (acces, aveugle, bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas):
     app.include_router(zone.router)
 
 app.middleware("http")(acces.gate)  # déclaré avant headers() : les refus reçoivent aussi les en-têtes de sécurité
