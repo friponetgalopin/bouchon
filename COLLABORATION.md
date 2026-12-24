@@ -17,6 +17,29 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — La cave sans réseau (Claude)
+
+- Fait : au fond de la cave sans réseau, la cave s'ouvre quand même (liste, recherche, fiche). Boire, Ajouter et rentrer
+  un vin nouveau sont notés sur l'appareil, puis envoyés au retour du réseau. Profil : date de la copie, installation.
+- Flux de lecture : page ouverte → `GET /api/hors-ligne` (lit `wine`, sans prix ni valeur) → IndexedDB. Réseau absent, ou
+  muet pendant 5 s → le service worker sert `/hors-ligne`, page sans donnée → remplie avec la copie.
+- Flux d'écriture : geste → IndexedDB → `POST /api/gestes`, un par un, dans l'ordre → `wine.quantite` + `movement` +
+  `geste`, dans la même transaction → le geste quitte l'appareil. Le journal porte le jour du geste, pas celui de l'envoi.
+- Décision : une clé tirée au hasard par geste, gardée dans la table `geste` (ajoutée) — une réponse perdue fait renvoyer
+  le geste, il ne doit compter qu'une fois ; les Boire et Ajouter faits en ligne la portent aussi (en-tête `X-Geste`) —
+  écarté : comparer les dates et les quantités.
+- Décision : un geste refusé (bouteille déjà bue ailleurs, vin supprimé) reste affiché avec sa raison, jusqu'à ce qu'on le
+  retire — écarté : l'oublier en silence.
+- Décision : une seule page de secours, sans donnée — écarté : garder les pages déjà ouvertes, qui montreraient la cave
+  d'un autre après un changement de code.
+- Décision : la copie est effacée au verrouillage et sur l'écran du code. Un geste porte le numéro de sa cave : il n'est
+  ni montré ni envoyé dans une autre, il attend qu'elle soit rouverte.
+- À savoir : modifier, étoiler et supprimer demandent du réseau. Un geste d'une cave fermée avant l'envoi reste dans le
+  stockage du navigateur, avec le nom du vin, sans être affiché.
+- Pas vérifié : un vrai téléphone, Safari et Firefox. Sur iPhone, l'envoi attend qu'on rouvre l'application ; sur Android,
+  Chrome peut le faire seul.
+- À suivre : → TODO.md
+
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 
 - Fait : 591 appellations (504 françaises, dont 70 IGP) dans `app/appellations.txt`, rattachées à 78 profils dans

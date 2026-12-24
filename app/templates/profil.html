@@ -12,8 +12,9 @@
       {% include "partials/_import.html" %}
     </details>
     <a href="/cave.xlsx" download>{{ icone("telecharger") }}<span>Exporter ma cave<small>Fichier .xlsx, lisible sans code : range-le en lieu sûr</small></span></a>
+    {% include "partials/_telephone.html" %}
     <form method="post" action="/verrouiller"><button type="submit">{{ icone("cadenas") }}<span>Verrouiller la cave</span></button></form>
   </div>
-  <p class="muted small">Ta cave est enregistrée sur le serveur de l'application. Ton code n'ouvre que celle-ci, et aucun autre code ne peut l'ouvrir. La personne qui administre le serveur peut techniquement la lire.</p>
+  <p class="muted small">Ta cave est enregistrée sur le serveur de l'application. Ton code n'ouvre que celle-ci, et aucun autre code ne peut l'ouvrir. La personne qui administre le serveur peut techniquement la lire. Cet appareil en garde une copie pour les moments sans réseau, sans les prix ; verrouiller la cave l'efface.</p>
 </div>
 {% endblock %}

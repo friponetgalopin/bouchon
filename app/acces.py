@@ -16,6 +16,7 @@ MAX_ATTEMPTS = 5
 BLOCK_MINUTES = 15
 MAX_CELLARS = 50  # raccourci : création ouverte à tous, plafonnée ; à revoir si le public s'élargit
 OPEN_PATHS = {"/code", "/nouvelle-cave", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js"}
+OPEN_PATHS |= {"/hors-ligne"}  # une page vide : le téléphone la garde d'avance et la remplit avec ses propres données
 
 router = APIRouter()
 

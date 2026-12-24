@@ -39,6 +39,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [S] Essayer la cave sans réseau sur un iPhone et un Android : installer, mode avion, boire, rentrer un vin, revenir
 - [ ] [XS] Mesurer le temps d'ouverture sur un vrai téléphone
 
 ## Pistes long terme

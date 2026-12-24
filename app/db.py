@@ -62,6 +62,16 @@ CREATE TABLE IF NOT EXISTS movement (
 );
 CREATE INDEX IF NOT EXISTS movement_cellar ON movement(cellar_id);
 CREATE INDEX IF NOT EXISTS movement_wine ON movement(wine_id);
+
+-- Une clé tirée par le téléphone pour chaque geste : le même geste renvoyé après une coupure ne compte qu'une fois.
+-- Pas de clé étrangère vers movement ni wine : la trace doit survivre à une annulation ou à un import.
+CREATE TABLE IF NOT EXISTS geste (
+    cellar_id   INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    cle         TEXT NOT NULL,
+    movement_id INTEGER,  -- la bouteille bue ou ajoutée
+    wine_id     INTEGER,  -- le vin créé
+    PRIMARY KEY (cellar_id, cle)
+);
 """
 
 
