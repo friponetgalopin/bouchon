@@ -1,0 +1,86 @@
+cle;nom;mots;parent;force;traits;couleurs;question;preciser
+viande-rouge;la viande rouge;viande rouge, viande, viande saignante;;4;saignant;rouge;Quelle viande ?;boeuf, agneau, canard, gibier
+boeuf;le bœuf;boeuf, rosbif, roti de boeuf, filet de boeuf, rumsteck, bavette, onglet, faux filet, tournedos;viande-rouge;4;;;;
+cote-de-boeuf;la côte de bœuf;cote de boeuf, entrecote, tomahawk, steak, steak frites, steack, picanha;boeuf;4;saignant gras;;;
+boeuf-mijote;le bœuf mijoté;boeuf bourguignon, bourguignon, boeuf braise, daube, boeuf carottes, carbonade, paleron, joue de boeuf, joues de boeuf, goulash, estouffade;plats-mijotes;4;;;;
+pot-au-feu;le pot-au-feu;pot au feu, potee, garbure;plats-mijotes;3;;;;
+tartare-boeuf;le tartare de bœuf;tartare, tartare de boeuf, steak tartare, carpaccio, carpaccio de boeuf;;3;;rouge > rosé;;
+burger;le burger;burger, hamburger, cheeseburger;grillades;3;gras;;;
+agneau;l'agneau;agneau, epaule d'agneau, carre d'agneau, souris d'agneau, cotelettes d'agneau, mouton, mechoui;viande-rouge;4;saignant gras;;;
+gigot;le gigot;gigot, gigot d'agneau, gigot de sept heures;agneau;4;;;;
+navarin;le navarin;navarin, agneau printanier;agneau;3;;;;
+canard;le canard;canard, magret, magret de canard, confit de canard, confit, canette, parmentier de canard, aiguillettes de canard;;4;saignant gras;rouge;;
+canard-orange;le canard à l'orange;canard a l'orange, canard laque;canard;3;gras sucre-sale;rouge > blanc;;
+gibier;le gibier;gibier, chevreuil, sanglier, biche, cerf, civet, lievre, venaison, civet de sanglier, civet de lievre;viande-rouge;5;;;;
+gibier-plumes;le gibier à plumes;gibier a plumes, faisan, perdreau, perdrix, caille, cailles, pigeon, becasse, pintade aux choux;gibier;4;;;;
+veau;le veau;veau, roti de veau, escalope de veau, cote de veau, osso buco, saltimbocca, paupiette, paupiettes, ris de veau;viande-blanche;3;;rouge > blanc;;
+blanquette;la blanquette;blanquette, blanquette de veau, veau a la creme;veau;3;creme;blanc > rouge;;
+viande-blanche;la viande blanche;viande blanche, lapin, lapin a la moutarde;;3;;rouge > blanc > rosé;;
+porc;le porc;porc, roti de porc, filet mignon, cote de porc, echine, cochon, cochon de lait, porchetta, travers de porc, ribs;viande-blanche;3;gras;;;
+volaille;la volaille;volaille, poulet, pintade, coquelet, blanc de poulet;viande-blanche;3;;rouge > blanc > rosé;Elle est préparée comment ?;volaille-rotie, volaille-creme, poulet-curry, poulet-basquaise
+volaille-rotie;la volaille rôtie;volaille rotie, poulet roti, poulet du dimanche, poulet frites;volaille;3;;rouge > blanc > rosé;;
+volaille-creme;la volaille à la crème;volaille a la creme, poulet a la creme, boudin blanc, poulet aux champignons, poularde a la creme, poulet a l'estragon, fricassee;volaille;3;creme;blanc > rouge;;
+volaille-truffee;la volaille truffée;volaille truffee, poularde truffee, poularde demi deuil;volaille-fete;4;;;;
+volaille-fete;la volaille de fête;dinde, dinde aux marrons, chapon, poularde, oie, oie rotie, dinde de noel, volaille de fete;volaille;4;;rouge > blanc;;
+poulet-basquaise;le poulet basquaise;poulet basquaise, basquaise, axoa, piperade;volaille;3;;rouge > rosé;;
+poularde-vin-jaune;la poularde au vin jaune;poularde au vin jaune, poulet au vin jaune, coq au vin jaune;volaille-creme;4;creme;blanc;;
+coq-au-vin;le coq au vin;coq au vin;plats-mijotes;4;;;;
+grillades;les grillades;grillades, grillade, barbecue, bbq, brochettes, viande grillee, merguez, plancha, churrasco, brochette;;3;gras;rouge > rosé;Qu'est-ce que tu grilles ?;cote-de-boeuf, agneau, volaille-rotie, poisson-grille
+charcuterie;la charcuterie;charcuterie, saucisson, jambon, jambon cru, terrine, pate de campagne, rillettes, planche, planche de charcuterie, andouillette, boudin, boudin noir, pate en croute, coppa, charcuterie corse;;2;gras;rouge > blanc > rosé > bulles;;
+jambon-iberique;le jambon ibérique;jambon iberique, pata negra, bellota, chorizo, charcuterie iberique, tapas;charcuterie;3;;rouge > blanc > bulles;;
+plats-mijotes;le plat mijoté;plats mijotes, plat mijote, ragout, mijote, tajine d'agneau;;4;saignant;rouge;;
+cassoulet;le cassoulet;cassoulet, saucisse lentilles, petit sale, petit sale aux lentilles, haricots tarbais;plats-mijotes;4;gras;;;
+choucroute;la choucroute;choucroute, choucroute garnie, baeckeoffe, flammekueche, tarte flambee;;3;gras acide;blanc > rouge;;
+hachis;le hachis parmentier;hachis parmentier, hachis, parmentier, tomates farcies, moussaka, chili con carne, chili;plats-quotidien;3;;rouge;;
+plats-quotidien;le plat du quotidien;plats du quotidien, plat du jour, repas simple, gratin, gratin dauphinois, quiche, quiche lorraine;;2;;rouge > blanc > rosé;;
+poisson;le poisson;poisson, cabillaud, lieu jaune, lieu noir, merlu, colin, filet de poisson, dos de cabillaud;;2;;blanc > rosé;Il est préparé comment ?;poisson-grille, poisson-sauce, poisson-cru
+poisson-grille;le poisson grillé;poisson grille, poisson au four, dorade, daurade, bar, loup, sole, sole meuniere, sardines, sardine, maquereau, rouget, rougets, truite, poisson vapeur;poisson;2;iode;blanc > rosé;;
+poisson-sauce;le poisson en sauce;poisson en sauce, poisson a la creme, beurre blanc, poisson au beurre blanc, blanquette de poisson, waterzooi, brandade, parmentier de poisson, lotte, quenelles, quenelle;poisson;3;creme;blanc;;
+turbot;le turbot;turbot, saint pierre, bar en croute;poisson-sauce;3;;;;
+poisson-cru;le poisson cru;poisson cru, sushi, sushis, sashimi, maki, makis, ceviche, tartare de saumon, tartare de thon, poke bowl, poke, carpaccio de poisson;poisson;1;iode acide;blanc > bulles > rosé;;
+poisson-lac;le poisson de lac;poisson de lac, perche, filets de perche, omble, feras, brochet, sandre;poisson;2;;;;
+saumon;le saumon;saumon, pave de saumon, saumon grille;poisson;3;gras;blanc > rosé > rouge;;
+saumon-fume;le saumon fumé;saumon fume, truite fumee, gravlax, blinis, tarama;poisson;2;iode gras;blanc > bulles;;
+thon;le thon;thon, thon grille, espadon;poisson;3;;blanc > rosé > rouge;;
+fruits-de-mer;les fruits de mer;fruits de mer, plateau de fruits de mer, crevettes, gambas, crabe, langoustines, langoustine, bulots, moules, moules frites, palourdes, coques, calamars, poulpe, encornets;;2;iode;blanc > bulles > rosé;;
+huitres;les huîtres;huitres, huitre;fruits-de-mer;1;iode acide;blanc > bulles;;
+homard;le homard;homard, langouste, homard thermidor;fruits-de-mer;3;creme gras;blanc > bulles;;
+saint-jacques;les Saint-Jacques;coquilles saint jacques, saint jacques, noix de saint jacques, coquilles;fruits-de-mer;3;creme;blanc > bulles;;
+bouillabaisse;la bouillabaisse;bouillabaisse, soupe de poisson, bourride, paella, zarzuela;fruits-de-mer;3;;blanc > rosé;;
+caviar;le caviar;caviar;fruits-de-mer;2;iode;bulles > blanc;;
+escargots;les escargots;escargots, escargot, cuisses de grenouille, grenouilles;;2;gras;blanc > rouge;;
+foie-gras;le foie gras;foie gras, foie gras poele, terrine de foie gras, toasts de foie gras;;4;gras doux-possible;doux > bulles > blanc;;
+truffe;la truffe;truffe, truffes, pates a la truffe, risotto a la truffe, oeufs a la truffe;;4;;rouge > blanc;;
+champignons;les champignons;champignons, cepes, poelee de champignons, girolles, omelette aux cepes, champignon;;3;;rouge > blanc;;
+morilles;les morilles;morilles, croute aux morilles;champignons;4;creme;blanc > rouge;;
+risotto;le risotto;risotto, risotto aux champignons, risotto aux asperges, gnocchi;;3;creme;blanc > rouge;;
+pates;les pâtes en sauce;pates en sauce, pates, pasta, spaghetti, bolognaise, pates bolognaise, lasagnes, lasagne, amatriciana, arrabiata;;3;acide;rouge > rosé;Quelle sauce ?;pates-tomate, pates-creme, pates-mer
+pates-tomate;les pâtes à la tomate;pates a la tomate, pates tomate, sauce tomate, spaghetti bolognaise;pates;3;acide;rouge > rosé;;
+pates-creme;les pâtes à la crème;pates a la creme, carbonara, pates carbonara, pates au fromage, cacio e pepe, mac and cheese;;3;creme gras;blanc > rouge;;
+pates-mer;les pâtes aux fruits de mer;pates aux fruits de mer, vongole, spaghetti vongole, linguine aux palourdes, pates au saumon;fruits-de-mer;2;iode;blanc > rosé;;
+pizza;la pizza;pizza, calzone, focaccia;pates;2;acide;rouge > rosé;;
+legumes;les légumes;legumes, vegetarien, vegetarienne, vegan, plat vegetarien, gratin de legumes, tian, lentilles, buddha bowl, curry de legumes;;2;;blanc > rosé > rouge;;
+legumes-soleil;les légumes du soleil;legumes du soleil, cuisine du soleil, ratatouille, aubergine, aubergines, courgettes, aubergines a la parmigiana, parmigiana, poivrons, legumes grilles, tapenade;legumes;2;;rosé > rouge > blanc;;
+asperges;les asperges;asperges, asperge, artichaut, artichauts, poireaux vinaigrette;legumes;2;amer;blanc > rosé;;
+salade;la salade;salades, salade, salade cesar, salade nicoise, taboule, crudites, salade composee, tomates mozzarella, gaspacho;legumes;1;acide;blanc > rosé;;
+oeufs;les œufs;oeufs, oeuf, omelette, oeufs mimosa, oeufs cocotte, tortilla, brunch;;2;amer;blanc > bulles > rosé;;
+soupe;la soupe;soupe, veloute, potage, soupe a l'oignon, soupe de legumes;legumes;2;;blanc > rosé;;
+cuisine-epicee;le plat épicé;cuisine epicee, plat epice, epice, piment, plat pimente, curry, cuisine indienne, indien, thai, cuisine thai, tikka masala, mexicain, tacos, fajitas, coreen, wok, cuisine asiatique;;3;epice;blanc > rosé > rouge;;
+poulet-curry;le poulet au curry;poulet au curry, curry de poulet, colombo, poulet tikka, poulet yassa, butter chicken;cuisine-epicee;3;epice creme;blanc > rosé;;
+couscous;le couscous;couscous, tajine, tagine, pastilla, chakchouka;;3;epice;rouge > rosé > blanc;;
+cuisine-chinoise;le plat asiatique;cuisine chinoise, chinois, nems, dim sum, rouleaux de printemps, bo bun, pad thai, ramen, porc au caramel, vietnamien, japonais;cuisine-epicee;2;epice sucre-sale;blanc > rosé > bulles;;
+fromages;le fromage;fromages, fromage, plateau de fromages, plateau de fromage;;3;;blanc > rouge;Lequel domine ?;fromages-chevre, fromages-dure, fromages-bleus, fromages-mous
+fromages-chevre;le fromage de chèvre;fromages de chevre, fromage de chevre, chevre, crottin, chevre chaud, salade de chevre chaud, feta;fromages;2;acide;blanc > rosé;;
+fromages-brebis;le fromage de brebis;fromages de brebis, brebis, ossau iraty, manchego, pecorino, brocciu;fromages;3;doux-possible;blanc > rouge > doux;;
+fromages-dure;le fromage à pâte dure;fromages a pate dure, fromages secs, beaufort, gruyere, emmental, cantal, parmesan, salers, cheddar, gouda, mimolette, abondance;fromages;3;;blanc > rouge;;
+comte;le comté;comte;fromages-dure;4;;blanc > rouge;;
+fromages-bleus;le bleu;fromages bleus, bleu, roquefort, gorgonzola, fourme d'ambert, stilton, bleu d'auvergne;fromages;4;sel;doux > blanc;;
+fromages-mous;le fromage à pâte molle;fromages doux, fromages a pate molle, camembert, brie, munster, epoisses, saint nectaire, reblochon, pont l'eveque, maroilles, livarot, coulommiers, mont d'or, vacherin, camembert roti;fromages;3;creme;blanc > rouge > bulles;;
+fondue;la fondue;fondue, fondue savoyarde, raclette, tartiflette, truffade, aligot, croziflette;fromages;2;gras creme;blanc > rouge;;
+aperitif;l'apéritif;aperitif, apero, aperitif dinatoire, aperos, gougeres, olives, amuse bouche, cocktail;;1;;bulles > blanc > rosé > rouge;;
+desserts;le dessert;dessert, desserts, gateau, patisserie, gateau d'anniversaire, creme brulee, ile flottante, glace;;3;sucre;doux > bulles;Quel dessert ?;desserts-fruits, chocolat, tarte-noix
+desserts-fruits;le dessert aux fruits;desserts aux fruits, tarte aux fruits, tarte aux pommes, tarte tatin, tatin, crumble, salade de fruits, tarte au citron, tarte aux abricots, clafoutis, galette des rois, melon, pavlova;desserts;2;;;;
+desserts-rouges;le dessert aux fruits rouges;desserts aux fruits rouges, fruits rouges, fraises, fraisier, tarte aux fraises, framboises, foret noire;desserts-fruits;2;;;;
+chocolat;le chocolat;chocolat, fondant au chocolat, mousse au chocolat, gateau au chocolat, moelleux au chocolat, buche au chocolat, brownie, truffes au chocolat;desserts;5;sucre cacao;;;
+tarte-noix;la tarte aux noix;tarte aux noix, fruits secs, noix, tiramisu, dessert au cafe, caramel, gateau aux noix, paris brest, opera, pecan;desserts;4;;;;
+buche;la bûche de Noël;buche, buche de noel, panettone, pain d'epices, treize desserts;desserts;3;;;;

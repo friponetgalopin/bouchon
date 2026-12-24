@@ -1,0 +1,59 @@
+/* Page Conseil. Le verre de la bouteille prend la teinte du vin ; tout le reste reprend app.css et cave.css. */
+@layer tokens {
+  :root {
+    --verre-rouge: #33402c;     /* vert bouteille */
+    --verre-blanc: #c3c48c;     /* feuille morte */
+    --verre-rose: #eab5a2;
+    --verre-bulles: #1f4436;    /* vert champenois */
+    --verre-doux: #d39a35;      /* or */
+    --verre-sans: #c9bfb2;
+  }
+}
+
+@layer components {
+  .conseil { display: grid; gap: var(--space-5); max-width: 60rem; & > * { min-width: 0; } }
+
+  .demande { display: grid; gap: var(--space-2); }
+  .demande-ligne {
+    display: grid; grid-template-columns: 1fr auto; gap: var(--space-2);
+    & input { min-width: 0; min-height: 3.25rem; padding-inline: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); }
+  }
+  .compris { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); }
+  .compris-mot {
+    display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--tap); color: var(--color-ink); font-weight: 550; text-decoration-color: var(--color-brass);
+    & .icone { width: 0.875rem; height: 0.875rem; color: var(--color-mute); }
+  }
+  .idees { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+  .f-rouge { --verre: var(--verre-rouge); }
+  .f-blanc { --verre: var(--verre-blanc); }
+  .f-rose { --verre: var(--verre-rose); }
+  .f-bulles { --verre: var(--verre-bulles); }
+  .f-doux { --verre: var(--verre-doux); }
+  .f-sans { --verre: var(--verre-sans); }
+
+  .reponse { display: grid; gap: var(--space-4); }
+  .reponse-titre { color: var(--color-accent); }
+  .flacon { justify-self: center; display: block; width: min(100%, 15rem); padding-bottom: var(--space-4); color: inherit; text-decoration: none; background: linear-gradient(var(--verre), var(--verre)) 0 5.5rem / 100% 100% no-repeat; border-radius: 0 0 var(--radius) var(--radius); animation: poser 0.45s var(--ease); }
+  .flacon-epaules { display: block; width: 100%; height: auto; fill: var(--verre); }
+  .etiquette {
+    display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 10rem; margin-inline: 0.5rem; padding: var(--space-3); text-align: center; line-height: 1.3; overflow-wrap: anywhere;
+    background: var(--color-surface); border-block: 2px solid var(--color-brass);
+    & strong { font: 600 var(--step-1) / 1.2 var(--font-title); }
+  }
+  .etiquette-an { font-size: 3.25rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1; color: var(--color-accent); }
+  @keyframes poser { from { translate: 0 -1.5rem; opacity: 0; } }
+
+  .raisons { display: grid; gap: var(--space-2); }
+  .titre-section { font: 600 1.0625rem var(--font-sans); letter-spacing: 0; }
+  .autre-libelle { color: var(--color-ink); font-weight: 600; }
+  .ecartees summary { min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 600; cursor: pointer; }
+  .ecartees dt { flex-basis: 9rem; }
+}
+
+@media (min-width: 48rem) {
+  @layer components {
+    .reponse { grid-template-columns: 15rem 1fr; gap: var(--space-4) var(--space-5); align-items: start; }
+    .reponse-titre { grid-column: 1 / -1; }
+  }
+}

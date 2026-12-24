@@ -25,6 +25,7 @@
     {% if w.prix_achat is not none or w.date_achat %}<div><dt>Achat</dt><dd>{{ w.prix_achat|euros(True) }}{% if w.date_achat %} le {{ w.date_achat|jjmmaaaa }}{% endif %}</dd></div>{% endif %}
     {% if w.notes %}<div><dt>Notes</dt><dd class="vin-notes">{{ w.notes }}</dd></div>{% endif %}
   </dl>
+  {% if w.couleur %}<a class="btn large" href="/conseil?vin={{ w.id }}">Trouver un plat pour ce vin</a>{% endif %}
   {% if w.profil %}<p class="muted small">Cépages, goût, accords et service : ce qui est courant en {{ w.connue }}, pas forcément pour cette bouteille.</p>{% endif %}
   <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
     <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">

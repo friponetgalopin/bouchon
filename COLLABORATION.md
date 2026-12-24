@@ -17,6 +17,43 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Le repas complet (Claude)
+
+- Fait : page `/repas`, ouverte depuis Conseil. On écrit un menu (un plat par ligne, ou une phrase) et le nombre de
+  convives ; elle donne un vin de la cave par plat, dans l'ordre du service, avec ses raisons, le nombre de bouteilles et
+  quoi mettre au frigo ou en carafe. On peut changer un verre sans toucher aux autres, ou demander moins de vins.
+- Flux : menu → `menu.lire` (vocabulaire de `phrase.py`) → `conseil.classer` pour chaque plat (lit `wine` et `movement`)
+  → `repas.composer` → `repas.html`. Rien ne sort du serveur. Seul « Sortir ces bouteilles » écrit : `wine.quantite` et
+  une ligne de `movement` par vin, ensemble ou pas du tout ; « Annuler » défait tout.
+- Décision : les vins sont choisis ensemble, pas plat par plat. À la note du conseiller s'ajoutent des pénalités (sec
+  après doux, blanc après rouge, plus léger après plus puissant, doublon, stock insuffisant). Quand le meilleur vin d'un
+  plat est écarté pour ça, la page le dit — écarté : prendre le premier conseil de chaque plat.
+- Décision : recherche par faisceau (`FAISCEAU`), donc sans garantie absolue. Comparée à toutes les combinaisons dans un
+  test sur une petite cave, mêmes résultats ; environ une demi-seconde pour 400 vins et 8 plats.
+- Décision : un verre par plat et par personne, deux sur le plat principal, 6 verres par bouteille (8 pour un vin doux).
+- Fait : `db.transaction` se joint à une transaction déjà ouverte, pour sortir plusieurs vins d'un coup.
+- Attention : pénalités et temps au frigo (cave supposée vers 14 °C) sont fixés de mémoire, comme les accords.
+- Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+
+## 2026-12-24 — Le conseiller (Claude)
+
+- Fait : page `/conseil`, dans la barre et dans la feuille du bouchon (« Quoi ouvrir ? »). On écrit une phrase (« Un
+  gigot pour 8, moins de 30 € »), elle donne une bouteille de la cave, ses raisons, le service, deux autres pistes, et
+  pourquoi les autres sont écartées. Rien ne convient : elle dit quoi demander à un caviste. Depuis une bouteille,
+  « Trouver un plat pour ce vin » fait l'inverse.
+- Flux : phrase → `phrase.comprendre` (listes de mots de `plats.csv` et `appellations.txt`) → `Demande` →
+  `conseil.classer` (lit `wine` et `movement`) → `conseil.html`. Rien n'est écrit, rien ne sort du serveur. « Boire »
+  passe par la route existante et range le plat dans `movement.commentaire`, que le conseiller relit ensuite.
+- Décision : des règles et des points, aucun modèle de langue ni service externe (demande du porteur). Chaque règle porte
+  sa phrase : la raison affichée est toujours celle qui a compté.
+- Décision : tout l'état est dans l'URL, sans JavaScript ni table — « retour » annule un choix — écarté : une
+  conversation enregistrée.
+- Décision : l'étoile reste « jamais proposée d'elle-même » ; il faut écrire « exceptionnel » ou toucher le bouton.
+- Fait : `profils.csv` gagne force, tanin, acidité, sucre et une appellation d'exemple ; riesling, gewurztraminer et pinot
+  gris d'Alsace ont chacun leur profil (la garde estimée du riesling et des deux autres change un peu).
+- Attention : plats, accords et notes de structure sont rédigés de mémoire, sans source — à faire relire.
+- Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 
 - Fait : 591 appellations (504 françaises, dont 70 IGP) dans `app/appellations.txt`, rattachées à 78 profils dans

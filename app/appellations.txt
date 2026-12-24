@@ -170,9 +170,9 @@ Rosé des Riceys | rose-garde: pinot noir
 
 == Alsace
 Alsace, Vin d'Alsace | alsace-blanc | alsace-rouge | rose: pinot noir
-Alsace Riesling, Riesling d'Alsace | alsace-blanc: riesling
-Alsace Gewurztraminer, Gewurztraminer d'Alsace | alsace-blanc: gewurztraminer
-Alsace Pinot Gris, Pinot Gris d'Alsace | alsace-blanc: pinot gris
+Alsace Riesling, Riesling d'Alsace | alsace-riesling
+Alsace Gewurztraminer, Gewurztraminer d'Alsace | alsace-gewurz
+Alsace Pinot Gris, Pinot Gris d'Alsace | alsace-pinot-gris
 Alsace Pinot Blanc, Pinot Blanc d'Alsace | alsace-blanc: pinot blanc, auxerrois
 Alsace Sylvaner, Sylvaner d'Alsace | alsace-blanc: sylvaner
 Alsace Muscat, Muscat d'Alsace | alsace-blanc: muscat

@@ -1,0 +1,70 @@
+/* Page Repas : une carte de menu, et la rangée de verres telle qu'on la dresse à table. */
+@layer tokens {
+  :root {
+    --vin-rouge: #6e1e3a;
+    --vin-blanc: #e0cd74;
+    --vin-rose: #eaa793;
+    --vin-bulles: #ecdca0;
+    --vin-doux: #d39a35;
+  }
+}
+
+@layer components {
+  .repas { display: grid; gap: var(--space-5); max-width: 52rem; & > * { min-width: 0; } }
+  .repas h2 { color: var(--color-accent); }
+  .repas summary { width: fit-content; min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 550; cursor: pointer; }
+
+  .repas-demande {
+    display: grid; gap: var(--space-3);
+    & textarea { width: 100%; padding: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); line-height: 1.7; resize: vertical; field-sizing: content; }
+  }
+  .repas-ligne { display: flex; align-items: end; gap: var(--space-3); & .btn { flex: 1; } }
+  .repas-convives { width: 5.5rem; }
+  .repas-choix { display: flex; flex-wrap: wrap; gap: var(--space-2); & [aria-current] { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-surface); } }
+  .repas-exemples {
+    display: grid; gap: var(--space-2);
+    & a { display: grid; padding-block: var(--space-3); border-top: 1px solid var(--color-line); color: inherit; text-decoration: none; }
+    & strong { font: 600 var(--step-1) / 1.3 var(--font-title); color: var(--color-accent); }
+    & a:hover strong { text-decoration: underline; }
+  }
+
+  .rangee {
+    display: flex; justify-content: center; border-bottom: 2px solid var(--color-brass);
+    & a { flex: 0 1 5.5rem; min-width: 0; min-height: var(--tap); border-radius: var(--radius); }
+    & a:hover .cristal { stroke: var(--color-accent); }
+  }
+  .verre {
+    width: 100%; height: auto;
+    & .vin { fill: var(--teinte); }
+    & .cristal { fill: none; stroke: var(--color-mute); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+  }
+  .v-rouge { --teinte: var(--vin-rouge); }
+  .v-blanc { --teinte: var(--vin-blanc); }
+  .v-rose { --teinte: var(--vin-rose); }
+  .v-bulles { --teinte: var(--vin-bulles); }
+  .v-doux { --teinte: var(--vin-doux); }
+  .v-vide { opacity: 0.45; }
+
+  .services { list-style: none; }
+  .service { display: grid; gap: var(--space-2) var(--space-5); padding-block: var(--space-4); border-bottom: 1px solid var(--color-line); scroll-margin-top: var(--space-6); overflow-wrap: anywhere; }
+  .service:first-child { padding-top: 0; }
+  .service:target .service-vin { text-decoration: underline; }
+  .service-vin { display: block; color: var(--color-ink); font-size: var(--step-1); line-height: 1.35; text-decoration: none; & small { display: block; color: var(--color-mute); font-size: var(--step-0); } }
+  .service-vin:hover { text-decoration: underline; }
+  .service-raisons { display: grid; gap: var(--space-1); }
+  .service-autres a { display: block; min-height: var(--tap); padding-block: var(--space-2); & small { display: block; color: var(--color-mute); } }
+
+  .repas-nombre { display: grid; gap: var(--space-2); }
+  .preparer {
+    display: grid; gap: var(--space-3);
+    & li { display: grid; grid-template-columns: 2rem 1fr; }
+  }
+  .preparer-n { font: 600 var(--step-2) / 1.1 var(--font-title); color: var(--color-accent); }
+}
+
+@media (min-width: 48rem) {
+  @layer components {
+    .service { grid-template-columns: 2fr 3fr; }
+    .repas-ligne .btn { flex: none; }
+  }
+}

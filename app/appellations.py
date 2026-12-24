@@ -46,9 +46,13 @@ def _cle(nom: str) -> str:
 
 
 @cache
-def _index() -> dict[str, Appellation]:
+def profils() -> dict[str, dict]:
     with (ICI / "profils.csv").open(encoding="utf-8") as f:
-        profils = {p["cle"]: p for p in csv.DictReader(f, delimiter=";")}
+        return {p["cle"]: p for p in csv.DictReader(f, delimiter=";")}
+
+
+@cache
+def _index() -> dict[str, Appellation]:
     index, region = {}, ""
     for brute in (ICI / "appellations.txt").read_text(encoding="utf-8").splitlines():
         ligne = brute.strip()
@@ -60,15 +64,20 @@ def _index() -> dict[str, Appellation]:
             par_type = {}
             for c in choix:
                 cle, _, cepages = c.partition(":")
-                profil = profils[cle.strip()]
+                profil = profils()[cle.strip()]
                 par_type[profil["type"]] = profil | {"cepages": cepages.strip() or profil["cepages"]}
             for nom in noms:
                 index[_cle(nom)] = Appellation(noms[0], region, par_type)
     return index
 
 
+def toutes() -> list[Appellation]:
+    """Dans l'ordre du fichier."""
+    return list(dict.fromkeys(_index().values()))
+
+
 def noms() -> list[str]:
-    return sorted({a.nom for a in _index().values()}, key=normaliser)
+    return sorted((a.nom for a in toutes()), key=normaliser)
 
 
 @lru_cache(maxsize=2000)
