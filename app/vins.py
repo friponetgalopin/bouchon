@@ -173,6 +173,17 @@ def supprimer(conn: sqlite3.Connection, cellar_id: int, wine_id: int) -> None:
     conn.execute("DELETE FROM wine WHERE id = ? AND cellar_id = ?", (wine_id, cellar_id))
 
 
+def geste_recu(conn: sqlite3.Connection, cellar_id: int, cle: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM geste WHERE cellar_id = ? AND cle = ?", (cellar_id, cle)).fetchone()
+
+
+def noter_geste(
+    conn: sqlite3.Connection, cellar_id: int, cle: str, movement_id: int | None = None, wine_id: int | None = None
+) -> None:
+    """Dans la transaction qui applique le geste, sinon une coupure entre les deux le ferait compter deux fois."""
+    conn.execute("INSERT INTO geste VALUES (?, ?, ?, ?)", (cellar_id, cle, movement_id, wine_id))
+
+
 def mouvement(
     conn: sqlite3.Connection,
     cellar_id: int,
@@ -182,13 +193,19 @@ def mouvement(
     jour: date,
     commentaire: str = "",
     place: int | None = None,
-) -> int:
-    """Change le stock, le plan des casiers et le journal, ensemble ou pas du tout. Renvoie l'id du mouvement."""
+    cle: str = "",
+) -> int | None:
+    """Change le stock, le plan des casiers et le journal, ensemble ou pas du tout. Renvoie l'id du mouvement.
+
+    Une clé déjà reçue ne change plus rien : c'est le même geste, renvoyé par un téléphone qui a perdu la réponse.
+    """
     if sens not in (ENTREE, SORTIE):
         raise MouvementRefuse("Choisis une entrée ou une sortie.")
     if nombre < 1:
         raise MouvementRefuse("Indique au moins 1 bouteille.")
     with db.transaction(conn):
+        if cle and (recu := geste_recu(conn, cellar_id, cle)):
+            return recu["movement_id"]
         w = un(conn, cellar_id, wine_id)
         if not w:
             raise MouvementRefuse("Ce vin n'est plus dans ta cave.")
@@ -213,6 +230,8 @@ def mouvement(
             ),
         ).lastrowid
         casiers.ajuster(conn, wine_id, fait if sens == SORTIE else None, place)
+        if cle:
+            noter_geste(conn, cellar_id, cle, movement_id=fait)
         return fait
 
 

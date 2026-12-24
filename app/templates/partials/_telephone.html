@@ -1,0 +1,7 @@
+{# Profil : la cave gardée sur cet appareil, et l'icône sur l'écran d'accueil #}
+{% from "macros.html" import icone %}
+<div class="telephone" x-data="telephone" x-show="utile" x-cloak x-on:installable.window="proposer" x-on:cave-gardee.window="dater">
+  <a href="/hors-ligne" x-show="date" x-cloak>{{ icone("telephone") }}<span>Ouvrir la cave sans réseau<small x-text="date"></small></span></a>
+  <button class="btn" type="button" x-show="bouton" x-on:click="installer" x-cloak>Installer sur l'écran d'accueil</button>
+  <p class="muted small" x-show="ios" x-cloak>Pour installer Bouchon sur ton écran d'accueil : dans Safari, touche Partager, puis « Sur l'écran d'accueil ».</p>
+</div>

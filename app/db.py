@@ -112,6 +112,16 @@ CREATE INDEX IF NOT EXISTS slot_cellar ON slot(cellar_id);
 CREATE INDEX IF NOT EXISTS slot_rack ON slot(rack_id);
 CREATE INDEX IF NOT EXISTS slot_wine ON slot(wine_id);
 CREATE INDEX IF NOT EXISTS slot_movement ON slot(movement_id);
+
+-- Une clé tirée par le téléphone pour chaque geste : le même geste renvoyé après une coupure ne compte qu'une fois.
+-- Pas de clé étrangère vers movement ni wine : la trace doit survivre à une annulation ou à un import.
+CREATE TABLE IF NOT EXISTS geste (
+    cellar_id   INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    cle         TEXT NOT NULL,
+    movement_id INTEGER,  -- la bouteille bue ou ajoutée
+    wine_id     INTEGER,  -- le vin créé
+    PRIMARY KEY (cellar_id, cle)
+);
 """
 
 

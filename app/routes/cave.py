@@ -5,7 +5,7 @@ import sqlite3
 from pathlib import Path
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, Header, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import RedirectResponse, Response
 
@@ -190,6 +190,7 @@ def bouger(
     wine_id: int,
     geste: str,
     commentaire: str = Form(""),
+    cle: str = Header("", alias="X-Geste", max_length=64),
     conn=Depends(db.get_db),
     cave: int = Depends(current_cellar),
 ):
@@ -198,7 +199,7 @@ def bouger(
     if geste not in GESTES:
         raise HTTPException(404, "Choisis Boire ou Ajouter.")
     try:
-        fait = vins.mouvement(conn, cave, wine_id, GESTES[geste], 1, garde.today(), commentaire)
+        fait = vins.mouvement(conn, cave, wine_id, GESTES[geste], 1, garde.today(), commentaire, cle=cle)
     except vins.MouvementRefuse as e:
         return _retour(request, _vin(conn, cave, wine_id), erreur=str(e), commentaire=commentaire)
     message = "Une bouteille bue" if geste == "boire" else "Une bouteille ajoutée"
@@ -250,9 +251,8 @@ def formulaire_modif(request: Request, wine_id: int, conn=Depends(db.get_db), ca
 EXEMPLES = {"couleur": "rouge", "date_achat": "31/12/2024", "prix_achat": "12,50", "valeur": "12,50", "quantite": "6"}
 
 
-async def saisie(request: Request) -> dict:
-    """Dépendance : les champs du formulaire, lus et validés."""
-    form = await request.form()
+def lire_saisie(form) -> tuple[dict, dict]:
+    """Les champs d'un vin, lus et validés : la ligne, puis les erreurs par champ."""
     ligne, erreurs = {}, {}
     for champ in vins.CHAMPS:
         brut = str(form.get(champ, ""))
@@ -263,6 +263,13 @@ async def saisie(request: Request) -> dict:
             erreurs[champ] = f"« {brut[:20]} » n'est pas lisible. Écris par exemple {EXEMPLES.get(champ, '2019')}."
     erreurs = vins.valider(ligne, garde.today()) | erreurs
     ligne["quantite"] = ligne["quantite"] or 0
+    return ligne, erreurs
+
+
+async def saisie(request: Request) -> dict:
+    """Dépendance : le formulaire d'un vin."""
+    form = await request.form()
+    ligne, erreurs = lire_saisie(form)
     return {"ligne": ligne, "erreurs": erreurs, "force": "force" in form}
 
 

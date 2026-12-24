@@ -48,6 +48,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 - [ ] [S] Casiers : mettre la place de chaque bouteille dans l'export .xlsx et la relire à l'import
 - [ ] [S] Casiers : choisir l'ordre des casiers, et une orientation de rangement par colonne
+- [ ] [S] Essayer la cave sans réseau sur un iPhone et un Android : installer, mode avion, boire, rentrer un vin, revenir
 - [ ] [XS] Mesurer le temps d'ouverture sur un vrai téléphone
 
 ## Pistes long terme

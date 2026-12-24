@@ -50,5 +50,5 @@ document.addEventListener("htmx:sendError", () => toast("Pas de connexion. Véri
 
 // PWA : service worker (HTTPS ou localhost uniquement).
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {});
+  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
 }
