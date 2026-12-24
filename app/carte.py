@@ -64,6 +64,11 @@ def reglages(conn: sqlite3.Connection, cellar_id: int) -> dict:
     return dict(row) if row else {"titre": "", "sous_titre": "", "decrire": 1, "jeton": None}
 
 
+def personnalisee(conn: sqlite3.Connection, cellar_id: int) -> bool:
+    r = reglages(conn, cellar_id)
+    return bool(r["titre"] or r["sous_titre"] or not r["decrire"])
+
+
 def regler(conn: sqlite3.Connection, cellar_id: int, **champs) -> None:
     """regler(conn, cave, titre=…, jeton=…) : seulement les colonnes de la table carte."""
     conn.execute("INSERT OR IGNORE INTO carte(cellar_id) VALUES (?)", (cellar_id,))
@@ -124,6 +129,51 @@ def ecrire_mot(conn: sqlite3.Connection, cellar_id: int, w: dict, mot: str) -> N
 def tout_automatique(conn: sqlite3.Connection, cellar_id: int) -> None:
     """Oublie les choix faits à la main ; les mots restent."""
     conn.execute("UPDATE carte_vin SET choix = '' WHERE cellar_id = ?", (cellar_id,))
+
+
+def pour_export(conn: sqlite3.Connection, cellar_id: int) -> list[dict]:
+    """Les réglages, puis les vins choisis ou commentés à la main. Le lien des invités n'en sort pas."""
+    r = reglages(conn, cellar_id)
+    resultat = [{"titre": r["titre"], "sous_titre": r["sous_titre"], "decrire": "oui" if r["decrire"] else "non"}]
+    for v in conn.execute(
+        "SELECT v.cle, v.choix, v.mot, w.id, w.domaine, w.cuvee, w.millesime FROM carte_vin v"
+        " LEFT JOIN wine w ON w.id = v.wine_id WHERE v.cellar_id = ? AND (v.choix != '' OR v.mot != '') ORDER BY v.id",
+        (cellar_id,),
+    ):
+        vin = dict(v)
+        if v["id"] is None:  # plus en cave : il ne reste que sa clé
+            reste, millesime = v["cle"].rsplit("|", 1)
+            domaine, cuvee = reste.split("|", 1)
+            vin |= {"domaine": domaine, "cuvee": cuvee, "millesime": int(millesime) if millesime else None}
+        resultat.append(vin)
+    return resultat
+
+
+def remplacer(conn: sqlite3.Connection, cellar_id: int, lignes_: list[dict]) -> None:
+    """La carte d'un fichier importé. Un lien déjà donné aux invités reste le même."""
+    r = next((x for x in lignes_ if x["decrire"]), {"titre": "", "sous_titre": "", "decrire": "oui"})
+    regler(conn, cellar_id, titre=r["titre"], sous_titre=r["sous_titre"], decrire=int(r["decrire"] == "oui"))
+    conn.execute("DELETE FROM carte_vin WHERE cellar_id = ?", (cellar_id,))
+    choisis = [x for x in lignes_ if not x["decrire"] and (x["choix"] or x["mot"])]
+    # Deux lignes pour le même vin : « non » est écrit en dernier et l'emporte, un vin gardé pour soi le reste.
+    for x in sorted(choisis, key=lambda x: x["choix"] == "non"):
+        conn.execute(
+            "INSERT INTO carte_vin(cellar_id, cle, choix, mot) VALUES (?, ?, ?, ?)",
+            (cellar_id, _cle(x), x["choix"], x["mot"]),
+        )
+
+
+def relier(conn: sqlite3.Connection, cellar_id: int) -> None:
+    """Après un import, un choix retrouve son vin : sans ce lien, renommer le vin l'oublierait."""
+    par_cle: dict[str, list[int]] = {}
+    for w in conn.execute("SELECT * FROM wine WHERE cellar_id = ?", (cellar_id,)):
+        par_cle.setdefault(_cle(w), []).append(w["id"])
+    seuls = conn.execute(
+        "SELECT max(id) AS id, cle FROM carte_vin WHERE cellar_id = ? AND wine_id IS NULL GROUP BY cle", (cellar_id,)
+    ).fetchall()
+    for v in seuls:
+        if len(ids := par_cle.get(v["cle"], [])) == 1:
+            conn.execute("UPDATE OR IGNORE carte_vin SET wine_id = ? WHERE id = ?", (ids[0], v["id"]))
 
 
 def par_section(vins_: list[dict]) -> list[tuple[str, str, list[dict]]]:

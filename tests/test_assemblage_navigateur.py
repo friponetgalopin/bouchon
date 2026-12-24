@@ -45,7 +45,7 @@ def test_du_conseil_au_carnet_puis_sans_reseau(page, serveur, conn, cave):  # no
     serveur.couper()
     page.get_by_role("button", name="Boire").click()
     page.wait_for_url("**/hors-ligne#vin-*")
-    voir(page.locator(".vin dl").get_by_text("Mur A1, A2")).to_be_visible()
+    voir(page.locator(".vin dl").get_by_text("Mur A1", exact=True)).to_be_visible()  # une seule reste : une seule place
     page.get_by_role("link", name="Cave").click()
     voir(page.get_by_text("Boire : Domaine Joly 2023")).to_be_visible()  # le geste a gardé le nom du vin
     serveur.lancer()

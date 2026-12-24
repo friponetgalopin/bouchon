@@ -19,7 +19,8 @@ const horsLigne = {
     const copie = await Attente.copie();
     horsLigne.cave = copie?.cave ?? null;
     if (envoi.envoyes) {
-      horsLigne.toast(envoi.envoyes > 1 ? `${envoi.envoyes} gestes en attente enregistrés` : "Geste en attente enregistré");
+      const fait = envoi.envoyes > 1 ? `${envoi.envoyes} gestes en attente enregistrés` : "Geste en attente enregistré";
+      horsLigne.toast(fait + (envoi.perdues ? ". Une place choisie était déjà vide : vérifie tes casiers." : ""));
       document.body.dispatchEvent(new CustomEvent("cave-maj", { bubbles: true }));
     }
     window.dispatchEvent(new CustomEvent("cave-gardee", { detail: { ...envoi, copie } }));

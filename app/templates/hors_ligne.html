@@ -53,6 +53,9 @@
         <dl class="lignes">
           <template x-for="l in vin.lignes" x-bind:key="l.titre"><div><dt x-text="l.titre"></dt><dd class="vin-notes" x-text="l.texte"></dd></div></template>
         </dl>
+        <label class="field" x-show="vin.aChoisir"><span class="field-label">Bouteille à boire</span>
+          <select x-on:change="choisirPlace" autocomplete="off"><template x-for="p in vin.sorties" x-bind:key="p.id"><option x-bind:value="p.id" x-bind:selected="p.choisie" x-text="p.nom"></option></template></select>
+        </label>
         <label class="field"><span class="field-label">Commentaire</span><input x-model="commentaire" maxlength="500" autocomplete="off" placeholder="Bu sur un gigot, offert par un ami…"></label>
       </div>
       <div class="vin-actions">

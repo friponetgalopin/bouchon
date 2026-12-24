@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from app import acces, db
+from app import acces, casiers, db
 from app.tasks import _free_port
 from tests.test_cave import stock, vin
 
@@ -219,3 +219,41 @@ def test_changer_de_cave_ne_montre_ni_n_envoie_l_autre(page, serveur, conn, cave
     page.goto(serveur.url + "/")
     sync_api.expect(page.get_by_text("Cet appareil n'a pas de copie de ta cave.")).to_be_visible()
     capture(page, "verrouillee")
+
+
+def test_choisir_la_bouteille_sans_reseau(page, serveur, conn, cave):
+    a = vin(conn, cave, domaine="Mas Jullien", millesime=2019, quantite=4)
+    rack = casiers.creer(conn, cave, {"nom": "Mur", "rangees": 2, "colonnes": 6, "par_place": 1})
+    casiers.ranger(conn, cave, a, rack, 1, 1)
+    casiers.ranger(conn, cave, a, rack, 2, 2)
+    casiers.ranger(conn, cave, a, rack, 1, 5)
+    entrer(page, serveur, conn, cave)
+    serveur.couper()
+    page.goto(f"{serveur.url}/vins/{a}")
+    choix, fiche, boire = (
+        page.get_by_label("Bouteille à boire"),
+        page.locator(".vin dl"),
+        page.get_by_role("button", name="Boire"),
+    )
+    sync_api.expect(choix.locator("option")).to_have_text(["Pas rangée", "Mur A1", "Mur A5", "Mur B2"])
+    sync_api.expect(choix.locator("option:checked")).to_have_text("Pas rangée")
+    choix.select_option(label="Mur A1")
+    capture(page, "place")
+    boire.click()
+    sync_api.expect(page.get_by_text("prise en Mur A1")).to_be_visible()
+    sync_api.expect(fiche.get_by_text("Mur A5, B2")).to_be_visible()
+    boire.click()  # celle qui n'est pas rangée
+    sync_api.expect(page.get_by_text("Une bouteille bue, pas rangée")).to_be_visible()
+    sync_api.expect(choix.locator("option:checked")).to_have_text("Mur A5")  # la dernière rangée, comme le serveur
+    choix.select_option(label="Mur B2")
+    boire.click()
+    sync_api.expect(choix).to_be_hidden()  # plus qu'une bouteille : rien à choisir
+    page.get_by_role("button", name="Annuler").click()
+    sync_api.expect(fiche.get_by_text("Mur A5, B2")).to_be_visible()
+    page.reload()
+    sync_api.expect(fiche.get_by_text("Mur A5, B2")).to_be_visible()
+    serveur.lancer()
+    page.get_by_role("button", name="Réessayer").click()
+    attendre(page, FILE_VIDE)
+    assert stock(conn, a) == 2 and casiers.dire(casiers.places(conn, cave)[a]) == "Mur A5, B2"
+    sync_api.expect(fiche.get_by_text("Mur A5, B2")).to_be_visible()

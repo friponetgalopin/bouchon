@@ -5,6 +5,32 @@ const cle = (texte) => (texte ?? "").normalize("NFKD").replace(/\p{M}/gu, "").to
 const bouteilles = (n) => `${n} bouteille${n > 1 ? "s" : ""}`;
 const DELTA = { boire: -1, ajouter: 1 };
 
+// Les bouteilles encore en place après les gestes en attente. Même règle que casiers.ajuster : sans place choisie,
+// une bouteille à ranger part la première, sinon la dernière rangée (le plus grand id).
+function ranger(w, gestes) {
+  let places = w.places ?? [], libres = w.a_ranger ?? 0;
+  for (const g of gestes) {
+    if (g.vin !== w.id || g.refus) continue;
+    if (g.geste === "ajouter") libres += 1;
+    else if (places.some((p) => p.id === g.place)) places = places.filter((p) => p.id !== g.place);
+    else if (libres > 0) libres -= 1;
+    else places = places.filter((p) => p.id !== Math.max(...places.map((x) => x.id)));
+  }
+  return { places, libres };
+}
+
+// « Mur du fond B4, B5, Caisse (6) », comme casiers.dire.
+function dire(places) {
+  const comptes = new Map();
+  for (const p of places) comptes.set(p.place, { ...p, n: (comptes.get(p.place)?.n ?? 0) + 1 });
+  let precedent = null;
+  return [...comptes.values()].map((p) => {
+    const mot = p.nom === precedent ? p.place.replace(`${p.nom} `, "") : p.place;
+    precedent = p.nom;
+    return mot + (p.n > 1 ? ` (${p.n})` : "");
+  }).join(", ");
+}
+
 document.addEventListener("alpine:init", () => {
   Alpine.data("sansReseau", () => ({
     copie: null,
@@ -15,6 +41,7 @@ document.addEventListener("alpine:init", () => {
     lieu: "#cave",
     q: new URLSearchParams(location.search).get("q") ?? "",
     commentaire: "",
+    place: null, // choisie à l'écran ; null : celle que l'appli libérerait d'elle-même
     fait: "",
     erreurs: {},
     connu: "",
@@ -30,6 +57,7 @@ document.addEventListener("alpine:init", () => {
       this.lieu = location.hash || (vin ? `#vin-${vin[1]}` : "#cave");
       this.fait = this.commentaire = this.connu = "";
       this.erreurs = {};
+      this.place = null;
       window.scrollTo(0, 0);
     },
     async relire() {
@@ -141,24 +169,43 @@ document.addEventListener("alpine:init", () => {
     get vin() {
       const w = this.lieu.startsWith("#vin-") && this.vins.find((v) => v.id === Number(this.lieu.slice(5)));
       if (!w) return null;
+      const rang = ranger(w, this.gestes);
+      const sorties = this.sorties(rang);
       const lignes = [
-        ["En cave", bouteilles(w.stock)], ["Place", w.ou], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["Goût", w.gout], ["Avec", w.avec], ["Servir", w.servir], ["Notes", w.notes],
+        ["En cave", bouteilles(w.stock)], ["Place", dire(rang.places)], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["Goût", w.gout], ["Avec", w.avec], ["Servir", w.servir], ["Notes", w.notes],
       ];
       return {
         ...w,
         teinte: `s-${w.classe}`,
         vide: w.stock < 1,
+        sorties,
+        aChoisir: sorties.length > 1,
         lieu: [w.appellation, w.region].filter(Boolean).join(", "),
         lignes: lignes.filter(([, texte]) => texte).map(([titre, texte]) => ({ titre, texte })),
       };
     },
-    boire() { return this.bouger("boire", "Une bouteille bue"); },
+    // D'où peut venir la bouteille : une entrée par place, et les bouteilles à ranger. 0 = pas rangée.
+    sorties({ places, libres }) {
+      const parNom = new Map(places.map((p) => [p.place, p.id]));
+      const choix = [...parNom].map(([nom, id]) => ({ nom, id }));
+      if (libres > 0) choix.unshift({ nom: "Pas rangée", id: 0 });
+      const defaut = libres > 0 ? 0 : Math.max(...places.map((p) => p.id));
+      const voulue = choix.some((c) => c.id === this.place) ? this.place : parNom.get(places.find((p) => p.id === defaut)?.place) ?? 0;
+      return choix.map((c) => ({ ...c, choisie: c.id === voulue }));
+    },
+    choisirPlace(event) { this.place = Number(event.target.value); },
+    boire() {
+      const choisie = this.vin.aChoisir && this.vin.sorties.find((c) => c.choisie);
+      const place = (choisie && choisie.id) || null;
+      return this.bouger("boire", choisie ? `Une bouteille bue, ${choisie.id ? `prise en ${choisie.nom}` : "pas rangée"}` : "Une bouteille bue", place);
+    },
     ajouter() { return this.bouger("ajouter", "Une bouteille ajoutée"); },
-    async bouger(geste, message) {
+    async bouger(geste, message, place = null) {
       const w = this.vin;
       const nom = [w.domaine, w.suite, w.millesime].filter(Boolean).join(" ");
-      if (!(await this.noter({ geste, vin: w.id, nom, commentaire: this.commentaire }))) return;
+      if (!(await this.noter({ geste, vin: w.id, nom, place, commentaire: this.commentaire }))) return;
       this.commentaire = "";
+      this.place = null;
       this.fait = message;
     },
     async defaire() {

@@ -17,6 +17,25 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-25 — Export complet, et la place choisie sans réseau (Claude)
+
+- Fait : deux onglets de plus dans l'export .xlsx, relus par l'import. « Carte » : titre, réglage, vins écartés ou
+  ajoutés, mots pour les invités. « Parties » : date, joueurs, bouteilles, score, et une colonne « Détail » (JSON) qui
+  est la seule relue avec la date. Flux : `carte`, `carte_vin`, `partie` → `export.py` → .xlsx → `lecture.py` → aperçu
+  → les mêmes tables. Un onglet présent remplace le contenu ; absent, il n'y touche pas.
+- Fait : sans réseau, la page d'un vin demande quelle bouteille on prend quand il en occupe plusieurs. Flux : choix →
+  file du téléphone (IndexedDB) → `POST /api/gestes` avec `place` (`slot.id`) → `vins.mouvement` → place libérée.
+- Décision : le lien des invités n'est pas dans le fichier, il ouvre la carte sans code. À l'import, celui de la cave
+  reste.
+- Décision : une partie importée est vérifiée champ par champ (`parties.py`) ; illisible, elle est laissée de côté et
+  l'aperçu le dit. Une partie en cours ne montre pas ses bouteilles, sauf dans « Détail ».
+- Décision : si la place choisie s'est vidée avant le retour du réseau, la bouteille est comptée quand même et le
+  message invite à vérifier les casiers — écarté : refuser le geste, la bouteille est déjà bue.
+- Limite : une bouteille bue depuis Conseil au moment où le réseau tombe part sans place choisie. L'annuler et la
+  reprendre depuis sa page.
+- Limite : un vin renommé perd le lien avec ses parties passées à l'import suivant ; la partie reste lisible.
+- Vérifié : Chromium, Firefox et WebKitGTK au format téléphone, réseau coupé. Pas vérifié : un vrai téléphone.
+
 ## 2026-12-24 — Mise en ligne de l'ensemble (Claude)
 
 - Fait : PR 10 (les neuf pistes), 11 (vins connus) et 12 (gardes vérifiées) réunies et publiées, à la demande de Gaëtan.

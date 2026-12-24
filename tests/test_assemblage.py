@@ -65,13 +65,14 @@ def test_repas_renvoye_apres_une_coupure_ne_compte_qu_une_fois(logged, conn, cav
 def test_bue_sans_reseau_puis_annulee(logged, conn, cave, rangee):
     pauillac = rangee["Pradel"]
     copie = {v["id"]: v for v in logged.get("/api/hors-ligne").json()["vins"]}
-    assert copie[pauillac]["ou"] == "Mur A1, A2, A3"
+    assert casiers.dire(copie[pauillac]["places"]) == "Mur A1, A2, A3"
     geste = {"cave": cave, "cle": "cle-hors-ligne", "geste": "boire", "vin": pauillac, "jour": "2026-11-30"}
     for _ in range(2):  # renvoyé : ne libère pas une seconde place
-        assert logged.post("/api/gestes", json=geste).json()["vin"]["ou"] == "Mur A1, A2"
+        assert casiers.dire(logged.post("/api/gestes", json=geste).json()["vin"]["places"]) == "Mur A1, A2"
     assert etat(conn, cave, pauillac) == (2, 2, 1)
     assert "Sorti le 30 nov." in logged.get("/carnet").text
-    assert logged.post("/api/gestes", json=geste | {"annule": True}).json()["vin"]["ou"] == "Mur A1, A2, A3"
+    rendu = logged.post("/api/gestes", json=geste | {"annule": True}).json()["vin"]
+    assert casiers.dire(rendu["places"]) == "Mur A1, A2, A3"
     assert etat(conn, cave, pauillac) == (3, 3, 0)
 
 
