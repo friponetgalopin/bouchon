@@ -6,6 +6,7 @@ import pytest
 from test_cave import HTMX, vin
 
 from app import acces, casiers, config, db, vins
+from app.lecture import COLONNES
 from app.routes.donnees import enregistrer
 
 MUR = {"nom": "Mur", "rangees": 3, "colonnes": 4, "par_place": 1}
@@ -128,7 +129,7 @@ def test_import_garde_le_plan(conn, cave, mur):
     class Table:
         lignes = [dict(conn.execute("SELECT * FROM wine WHERE id = ?", (a,)).fetchone()) | {"quantite": 1}]
 
-    enregistrer(conn, cave, Table, None, "ajouter")
+    enregistrer(conn, cave, dict.fromkeys(COLONNES) | {"cave": Table}, "ajouter")
     neuf = conn.execute("SELECT id FROM wine").fetchone()["id"]
     assert neuf != a and {k: casiers.dire(v) for k, v in casiers.places(conn, cave).items()} == {neuf: "Mur A1"}
 

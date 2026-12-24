@@ -37,9 +37,12 @@ def un(conn: sqlite3.Connection, cellar_id: int, rack_id: int) -> sqlite3.Row:
 
 
 def valider(conn: sqlite3.Connection, cellar_id: int, champs: dict, sauf: int | None = None) -> dict[str, str]:
+    return refus(champs, {garde.normaliser(r["nom"]) for r in tous(conn, cellar_id) if r["id"] != sauf})
+
+
+def refus(champs: dict, autres: set[str]) -> dict[str, str]:
     """Erreurs bloquantes, par champ. Les dimensions illisibles arrivent à None."""
     erreurs = {}
-    autres = {garde.normaliser(r["nom"]) for r in tous(conn, cellar_id) if r["id"] != sauf}
     if not champs["nom"]:
         erreurs["nom"] = "Donne un nom au casier, par exemple « Mur du fond »."
     elif len(champs["nom"]) > 40:
