@@ -1,0 +1,84 @@
+{# La page de secours, sans aucune donnée : le téléphone la garde et la remplit avec sa copie de la cave #}
+{% extends "base.html" %}
+{% from "macros.html" import etoile, icone %}
+{% block vendor %}<script src="{{ static('js/cave_sans_reseau.js') }}" defer></script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/hors_ligne.css') }}">{% endblock %}
+{% block body %}
+<div x-data="sansReseau" x-on:hashchange.window="situer" x-on:cave-gardee.window="actualiser" x-cloak>
+  <p class="reseau" x-bind:class="classeReseau" role="status"><span x-text="etatReseau"></span><a x-bind:href="retour" x-show="enLigne">Revenir à la cave</a><button class="lien" type="button" x-show="horsReseau" x-on:click="essayer" x-bind:disabled="essai">Réessayer</button></p>
+
+  <main class="page stack-m" x-show="surListe">
+    <h1 class="visually-hidden">Cave</h1>
+    <div class="empty" x-show="sansCopie">
+      <p>Cet appareil n'a pas de copie de ta cave.</p>
+      <p>Elle se fait toute seule dès que tu ouvres ta cave avec du réseau.</p>
+    </div>
+    <section class="groupe" x-show="aFile">
+      <header><h2 x-text="titreFile"></h2><span x-text="compteFile"></span></header>
+      <ul class="liste">
+        <template x-for="g in file" x-bind:key="g.n">
+          <li><p class="liste-nom"><span x-text="g.titre"></span><small x-bind:class="g.classe" x-text="g.detail"></small></p>
+            <button class="btn" type="button" x-bind:data-n="g.n" x-on:click="retirer" x-text="g.bouton" x-bind:aria-label="g.libelle"></button></li>
+        </template>
+      </ul>
+    </section>
+    <div class="recherche-ligne" x-show="aCopie">
+      <label class="recherche"><span class="visually-hidden">Chercher un vin</span>{{ icone("loupe") }}<input type="search" x-model="q" placeholder="Chercher un vin" autocomplete="off"></label>
+      <a class="btn" href="#nouveau">{{ icone("plus") }}Nouveau</a>
+    </div>
+    <template x-for="groupe in groupes" x-bind:key="groupe.titre">
+      <section class="groupe">
+        <header><h2 x-text="groupe.titre"></h2><span x-text="groupe.compte"></span></header>
+        <ul class="liste liste-vins">
+          <template x-for="w in groupe.vins" x-bind:key="w.id">
+            <li><a x-bind:href="w.lien"><span class="liste-nom"><span><strong x-text="w.domaine"></strong> <span class="cuvee" x-text="w.suite"></span> <span class="millesime" x-text="w.millesime"></span></span><small x-bind:class="w.urgence" x-text="w.phrase"></small></span><span x-show="w.etoile">{{ etoile() }}</span><b><span x-text="w.stock"></span><span class="visually-hidden"> en cave</span></b></a></li>
+          </template>
+        </ul>
+      </section>
+    </template>
+    <div class="empty" x-show="rienTrouve"><p>Aucun vin ne correspond à ta recherche.</p></div>
+  </main>
+
+  <template x-if="vin">
+    <main class="vin">
+      <div class="vin-tete" x-bind:class="vin.teinte">
+        <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
+        <p class="vin-millesime" x-show="vin.millesime" x-text="vin.millesime"></p>
+        <h1 x-text="vin.domaine"></h1>
+        <p x-text="vin.cuvee"></p>
+        <p x-text="vin.lieu"></p>
+      </div>
+      <div class="vin-corps">
+        <p><strong x-text="vin.statut"></strong><br><span class="muted" x-text="vin.phrase"></span></p>
+        <dl class="lignes">
+          <template x-for="l in vin.lignes" x-bind:key="l.titre"><div><dt x-text="l.titre"></dt><dd class="vin-notes" x-text="l.texte"></dd></div></template>
+        </dl>
+        <label class="field"><span class="field-label">Commentaire</span><input x-model="commentaire" maxlength="500" autocomplete="off" placeholder="Bu sur un gigot, offert par un ami…"></label>
+      </div>
+      <div class="vin-actions">
+        <div role="status"><p class="bandeau bandeau-ok" x-show="fait"><span x-text="fait"></span><button class="lien" type="button" x-on:click="defaire">Annuler</button></p></div>
+        <button class="btn btn-primary" type="button" x-on:click="boire" x-bind:disabled="vin.vide">{{ icone("verre") }}Boire</button>
+        <button class="btn" type="button" x-on:click="ajouter">{{ icone("plus") }}Ajouter</button>
+      </div>
+    </main>
+  </template>
+
+  <main class="page stack-m" x-show="surNouveau">
+    <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
+    <h1>Ajouter un vin</h1>
+    <form class="saisie-champs" x-on:submit.prevent="rentrer" x-on:input="reconnaitre" novalidate>
+      <label class="field"><span class="field-label">Domaine (obligatoire)</span><input name="domaine" list="domaines" autocomplete="off" aria-describedby="err-domaine"><span class="field-error" id="err-domaine" x-text="erreurs.domaine"></span></label>
+      <label class="field"><span class="field-label">Appellation</span><input name="appellation" list="appellations" autocomplete="off"></label>
+      <div class="trio">
+        <label class="field"><span class="field-label">Millésime</span><input name="millesime" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2019" aria-describedby="err-millesime"><span class="field-error" id="err-millesime" x-text="erreurs.millesime"></span></label>
+        <label class="field"><span class="field-label">Bouteilles</span><input name="quantite" inputmode="numeric" maxlength="4" autocomplete="off" value="1" aria-describedby="err-quantite"><span class="field-error" id="err-quantite" x-text="erreurs.quantite"></span></label>
+      </div>
+      <label class="field"><span class="field-label">Cuvée</span><input name="cuvee" autocomplete="off" placeholder="Vide pour le grand vin"></label>
+      <p class="bandeau bandeau-alerte" x-show="connu" x-text="connu" role="status"></p>
+      <button class="btn btn-primary large" type="submit">Enregistrer</button>
+    </form>
+    <datalist id="domaines"><template x-for="d in domaines" x-bind:key="d"><option x-bind:value="d"></option></template></datalist>
+    <datalist id="appellations"><template x-for="a in appellations" x-bind:key="a"><option x-bind:value="a"></option></template></datalist>
+  </main>
+</div>
+{% endblock %}

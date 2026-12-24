@@ -1,0 +1,7 @@
+{# La bouteille du jeu. contenu : ce qui est écrit sur l'étiquette (caller). classe : la robe, ou « papier » si elle est cachée #}
+{% macro bouteille(classe) %}
+<div class="flacon robe-{{ classe }}">
+  <svg viewBox="0 0 300 150" aria-hidden="true"><path d="M118 0h64v66c0 36 118 18 118 84H0c0-66 118-48 118-84z"/><path class="bague" d="M113 6h74v14h-74z"/></svg>
+  <div class="flacon-corps"><div class="etiquette">{{ caller() }}</div></div>
+</div>
+{% endmacro %}

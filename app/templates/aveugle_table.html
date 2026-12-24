@@ -1,0 +1,26 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block title %}À table — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/aveugle.css') }}">{% endblock %}
+{% block vues %}{% endblock %}
+{% block page %}
+<div class="bilan">
+  <p class="jeu-ou"><a href="/aveugle">{{ icone("retour") }}À l'aveugle</a></p>
+  <h1>À table</h1>
+  {% if fiches %}
+  <form class="stack-3" method="post" action="/aveugle/table" autocomplete="off">
+    {% if erreur %}<p class="bandeau bandeau-erreur" role="alert">{{ erreur }}</p>{% endif %}
+    <label class="field"><span class="field-label">La bouteille à cacher</span>
+      <select name="vin" required>
+        <option value="">Choisir dans ma cave</option>
+        {% for type, groupe in fiches|groupby("type") %}<optgroup label="{{ type|capitalize }}">{% for f in groupe %}<option value="{{ f.wine_id }}"{% if f.wine_id == choisi %} selected{% endif %}>{{ [f.domaine, f.cuvee, f.appellation, f.millesime]|select|join(", ") }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select></label>
+    <label class="field"><span class="field-label">Qui goûte (prénoms séparés par des virgules)</span>
+      <input name="joueurs" value="{{ joueurs }}" maxlength="200" placeholder="Léa, Karim, Jo"></label>
+    <button class="btn btn-primary" type="submit">Cacher la bouteille</button>
+  </form>
+  {% else %}
+  <div class="empty"><p>Aucune bouteille à cacher : il en faut une en stock, avec une appellation reconnue.</p><a class="btn" href="/">Aller à ma cave</a></div>
+  {% endif %}
+</div>
+{% endblock %}

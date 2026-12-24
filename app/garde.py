@@ -19,6 +19,7 @@ STATUTS = {
     "Trop jeune": "jeune",
 }
 SANS_STATUT = "Garde non renseignée"
+URGENTS = ("Passé", "À boire vite")
 
 
 def today() -> date:
@@ -56,8 +57,11 @@ def jauge(debut: int | None, fin: int | None, jour: date) -> int | None:
     return math.floor(ratio * 10 + 0.5 + 1e-9)
 
 
-def phrase(statut: str, debut: int | None, fin: int | None) -> str:
+def phrase(statut: str, debut: int | None, fin: int | None, estimee: bool = False) -> str:
     """La ligne de la liste : jusqu'à quand boire ce vin."""
+    if estimee:
+        dite = "À boire sans tarder" if statut in URGENTS else phrase(statut, debut, fin)
+        return f"{dite}, estimation"
     if fin is None:
         return "Garde à renseigner"
     if statut == "Trop jeune":

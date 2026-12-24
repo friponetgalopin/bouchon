@@ -9,8 +9,8 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import acces, config, db
-from app.routes import cave, donnees
+from app import acces, config, connus, db
+from app.routes import aveugle, bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas
 from app.web import STATIC, is_htmx, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
@@ -36,12 +36,13 @@ CSP = "; ".join(
 async def lifespan(_app: FastAPI):
     db.init()
     acces.init()
+    connus.tous()  # une seconde de lecture, faite avant la première saisie
     yield
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
-for zone in (acces, cave, donnees):
+for zone in (acces, aveugle, bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas):
     app.include_router(zone.router)
 
 app.middleware("http")(acces.gate)  # déclaré avant headers() : les refus reçoivent aussi les en-têtes de sécurité
@@ -110,6 +111,7 @@ def manifest():
         {"src": "/static/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
     ]
     data = {
+        "id": "/",
         "name": config.TITLE,
         "short_name": config.TITLE,
         "lang": "fr",

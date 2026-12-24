@@ -1,0 +1,23 @@
+{% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
+{% if vide %}
+<div class="empty"><p>Rien dans le journal. Chaque bouteille bue ou ajoutée avec le bouchon s'y inscrit.</p></div>
+{% elif not groupes %}
+<div class="empty"><p>Aucun mouvement ne correspond.</p><p><a href="/bilan/journal">Voir tout le journal</a></p></div>
+{% else %}
+<p class="muted" role="status">{{ bues or "Aucune" }} bue{{ s(bues) }}, {{ rentrees or "aucune" }} rentrée{{ s(rentrees) }}</p>
+{% for titre, lignes in groupes %}
+<section>
+  <h2>{{ titre }}</h2>
+  <ul class="journal">
+    {% for m in lignes %}
+    <li>
+      <span class="jour">{{ m.date[8:]|int if m.date }}</span>
+      <span class="quoi">{% if m.w %}<a href="/vins/{{ m.w.id }}">{{ m.vin }}</a>{% else %}{{ m.vin }}{% endif %}{% if m.millesime %} <span class="millesime">{{ m.millesime }}</span>{% endif %}{% if m.commentaire %}<small>{{ m.commentaire }}</small>{% endif %}</span>
+      <b>{% if not m.nombre %}<small>nombre inconnu</small>{% elif m.mouvement == "sortie" %}{{ m.nombre }} bue{{ s(m.nombre) }}{% elif m.mouvement %}{{ m.nombre }} rentrée{{ s(m.nombre) }}{% else %}{{ m.nombre }}{% endif %}</b>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endfor %}
+{% if reste %}<button class="btn" type="button" hx-get="/partials/bilan/journal?n={{ suite }}" hx-include="#filtres-journal" hx-target="#journal" hx-disabled-elt="this">Voir la suite ({{ reste }})</button>{% endif %}
+{% endif %}

@@ -1,0 +1,2 @@
+{% from "partials/_casier.html" import casier %}
+{% if apercu %}<p class="muted small">{{ apercu.total }} bouteille{{ "s" if apercu.total > 1 }} au plus</p>{{ casier(apercu, inerte=True) }}{% endif %}

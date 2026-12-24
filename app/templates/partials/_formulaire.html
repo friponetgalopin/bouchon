@@ -6,26 +6,40 @@
 </div>
 <form class="saisie" data-saisie hx-post="{{ '/vins/%d'|format(w.id) if w else '/vins' }}" hx-target="#verdict" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt" novalidate>
   <div class="saisie-champs" hx-post="/partials/vins/verifier{{ '?id=%d'|format(w.id) if w else '' }}" hx-trigger="input delay:400ms" hx-include="closest form" hx-target="#verdict" hx-sync="closest form:drop">
-    {{ champ("domaine", "Domaine (obligatoire)", w.domaine if w, liste=listes.domaine) }}
-    {{ champ("cuvee", "Cuvée", w.cuvee if w, exemple="Vide pour le grand vin") }}
+    {% if w %}{{ champ("domaine", "Domaine (obligatoire)", w.domaine, liste=listes.domaine) }}
+    {% else %}{{ champ("domaine", "Domaine (obligatoire)", exemple="Tape un château, un domaine, une cuvée", connus=True) }}
+    <div id="connus" aria-live="polite"></div>
+    <template id="connu-choisi"><p class="connu-choisi">Fiche remplie. <button class="lien" type="button">Annuler</button></p></template>{% endif %}
+    {{ champ("appellation", "Appellation", w.appellation if w, liste=listes.appellation, exemple="Pic Saint-Loup") }}
     <div class="trio">
       {{ champ("millesime", "Millésime", w.millesime if w, mode="numeric", exemple="2019") }}
       {{ champ("quantite", "Bouteilles", w.quantite if w else 1, mode="numeric", exemple="0") }}
     </div>
-    <div class="duo">
-      {{ champ("appellation", "Appellation", w.appellation if w, liste=listes.appellation) }}
-      {{ champ("region", "Région", w.region if w, liste=listes.region) }}
-    </div>
-    <div class="trio">
-      {{ champ("garde_debut", "Garde, début", w.garde_debut if w, mode="numeric", exemple="2024") }}
-      {{ champ("garde_fin", "Garde, fin", w.garde_fin if w, mode="numeric", exemple="2032") }}
-    </div>
-    <div class="trio">
-      {{ champ("valeur", "Valeur, € par bout.", montant(w.valeur) if w, mode="decimal") }}
-      {{ champ("prix_achat", "Prix d'achat, €", montant(w.prix_achat) if w, mode="decimal") }}
-    </div>
-    {{ champ("date_achat", "Date d'achat", w.date_achat if w, type="date") }}
-    <label class="field"><span class="field-label">Notes</span><textarea name="notes" rows="3">{{ w.notes if w }}</textarea></label>
+    <label class="field">
+      <span class="field-label">Type de vin</span>
+      <select name="couleur" aria-describedby="err-couleur" autocomplete="off">
+        <option value="">D'après l'appellation</option>
+        {% for t in types %}<option value="{{ t }}"{% if w and w.couleur == t %} selected{% endif %}>{{ t|capitalize }}</option>{% endfor %}
+      </select>
+      <span class="field-error" id="err-couleur"></span>
+    </label>
+    {{ champ("cuvee", "Cuvée", w.cuvee if w, exemple="Vide pour le grand vin") }}
+    <details class="commentaire"{% if w %} open{% endif %}>
+      <summary>Garde, prix, notes</summary>
+      <div class="saisie-champs">
+        <div class="trio">
+          {{ champ("garde_debut", "Garde, début", w.garde_debut if w, mode="numeric", exemple="2024") }}
+          {{ champ("garde_fin", "Garde, fin", w.garde_fin if w, mode="numeric", exemple="2032") }}
+        </div>
+        <div class="trio">
+          {{ champ("valeur", "Valeur, € par bout.", montant(w.valeur) if w, mode="decimal") }}
+          {{ champ("prix_achat", "Prix d'achat, €", montant(w.prix_achat) if w, mode="decimal") }}
+        </div>
+        {{ champ("date_achat", "Date d'achat", w.date_achat if w, type="date") }}
+        {{ champ("region", "Région", w.region if w, liste=listes.region) }}
+        <label class="field"><span class="field-label">Notes</span><textarea name="notes" rows="3">{{ w.notes if w }}</textarea></label>
+      </div>
+    </details>
   </div>
   <div id="verdict" aria-live="polite"></div>
   <button class="btn btn-primary large" type="submit">Enregistrer</button>

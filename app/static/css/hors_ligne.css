@@ -1,0 +1,11 @@
+/* La cave sans réseau : les composants de cave.css, plus la ligne d'état en haut. */
+@layer components {
+  .reseau {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+    min-height: var(--tap); padding-inline: var(--space-3); background: var(--color-ink); color: var(--color-paper); font-size: var(--step--1);
+    & a { color: inherit; font-weight: 600; align-content: center; min-height: var(--tap); }
+    & .lien { color: inherit; }
+    &.revenu { background: var(--point-bg); color: var(--point-ink); }
+  }
+  .recherche-ligne { display: grid; gap: var(--space-2); grid-template-columns: 1fr auto; & .recherche { grid-column: 1; } & .btn { min-height: 3rem; } }
+}

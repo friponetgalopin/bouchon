@@ -1,0 +1,33 @@
+{% extends "base_app.html" %}
+{% from "partials/_bouteille.html" import bouteille %}
+{% block title %}À l'aveugle — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/aveugle.css') }}">{% endblock %}
+{% block page %}
+<div class="jeu">
+  {% call bouteille("rouge") %}<h1>À l'aveugle</h1>{% endcall %}
+  <div class="jeu-question">
+    {% if erreur %}<p class="bandeau bandeau-erreur" role="alert">{{ erreur }}</p>{% endif %}
+    {% if jouables < minimum %}
+    <div class="empty"><p>Il faut {{ minimum }} vins en stock dont l'appellation est reconnue. Tu en as {{ jouables }}.</p><a class="btn" href="/">Compléter ma cave</a></div>
+    {% else %}
+    {% if en_cours.seul %}<a class="btn btn-primary" href="/aveugle/{{ en_cours.seul[0].id }}">Reprendre ma partie</a>{% endif %}
+    <form method="post" action="/aveugle"><button class="btn large{{ '' if en_cours.seul else ' btn-primary' }}" type="submit">{{ "Abandonner et recommencer" if en_cours.seul else "Jouer seul" }}</button></form>
+    {% endif %}
+    {% if en_cours.table %}<a class="btn" href="/aveugle/{{ en_cours.table[0].id }}">Reprendre la partie à table</a>{% endif %}
+    {% if jouables %}<a class="btn" href="/aveugle/table">Cacher une vraie bouteille à table</a>{% endif %}
+    {% if themes %}
+    <section><h2>Ce que tu reconnais</h2>
+      <dl class="lignes">{% for titre, justes, faits in themes %}<div><dt>{{ titre }}</dt><dd>{{ justes }} sur {{ faits }}</dd></div>{% endfor %}</dl></section>
+    {% endif %}
+    {% if dernieres %}
+    <section><h2>Parties seul</h2>
+      <ul class="liste-parties">{% for p, points, total in dernieres %}<li><a href="/aveugle/{{ p.id }}"><span>{{ p.date|date_fr }}</span><b>{{ points }} sur {{ total }}</b></a></li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if tables %}
+    <section><h2>Parties à table</h2>
+      <ul class="liste-parties">{% for p, places, total in tables %}<li><a href="/aveugle/{{ p.id }}?devoiler=1"><span>{{ p.manches[0].domaine }}<small>{{ p.date|date_fr }}</small></span><b>{{ places|selectattr("points", "equalto", places[0].points)|map(attribute="nom")|join(", ") }} {{ places[0].points }} sur {{ total }}</b></a></li>{% endfor %}</ul></section>
+    {% endif %}
+    {% if themes or tables %}<button class="lien danger" type="button" hx-post="/aveugle/effacer" hx-swap="none" hx-confirm="Effacer toutes tes parties, seul et à table ? Ta cave ne change pas.">Effacer mes parties</button>{% endif %}
+  </div>
+</div>
+{% endblock %}

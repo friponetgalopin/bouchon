@@ -1,0 +1,84 @@
+/* La page Casiers. Mêmes couches et mêmes tokens que app.css ; chargé par casiers.html seulement. */
+@layer components {
+  .chercher { display: grid; gap: var(--space-2); margin-block: var(--space-3); }
+  .page:has(.consigne .btn):has(.place[hx-post]) .chercher { display: none; }
+
+  /* Légende et filtre à la fois : la couleur d'un statut, et un toucher pour ne montrer que lui */
+  .montrer {
+    display: flex; gap: var(--space-2); min-width: 0; border: 0; overflow-x: auto; scrollbar-width: none; padding-block: 2px;
+    & label { position: relative; flex: none; cursor: pointer; }
+    & input { position: absolute; opacity: 0; pointer-events: none; }
+    & span { display: grid; place-content: center; min-height: var(--tap); padding-inline: var(--space-3); border: 2px solid transparent; border-radius: var(--radius); background: var(--bg); color: var(--fg); font-size: var(--step--1); font-weight: 600; }
+    & :checked + span { border-color: currentColor; }
+    & :focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: -4px; }
+  }
+
+  .page:has(.depart-casiers) .chercher { display: none; }
+
+  #plan { margin-top: var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); & > * { min-width: 0; } }
+  .reponse { display: grid; gap: var(--space-1); & a:not(.liste-nom) { display: inline-flex; align-items: center; min-height: var(--tap); } }
+  .casier-bloc { width: fit-content; min-width: min(100%, 24rem); max-width: 100%; }
+  .casier-bloc:has(.casier-lots) { width: min(100%, 40rem); }
+  .casier-bloc header { display: flex; align-items: baseline; gap: var(--space-3); & h2 { font-size: var(--step-1); overflow-wrap: anywhere; } & .lien { margin-left: auto; color: var(--color-accent); } & span { white-space: nowrap; } }
+
+  /* Le casier vu de face : des culs de bouteille dans leurs trous */
+  .casier {
+    overflow-x: auto; overscroll-behavior-x: contain; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); padding: 0 var(--space-2) var(--space-2) 0;
+    & table { border-collapse: collapse; margin-inline: auto; }
+    & th, & thead td { font-size: var(--step--1); font-weight: 600; color: var(--color-mute); }
+    & thead th { height: 1.75rem; }
+    & tbody th, & thead td { position: sticky; left: 0; z-index: 1; width: 1.75rem; min-width: 1.75rem; background: var(--color-surface); }
+    &:not(:has(thead)) { padding: var(--space-2) var(--space-2); }
+  }
+  .place { display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; background: none; border-radius: 50%; }
+  button.place { cursor: pointer; }
+  .cul { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 2px solid var(--bar); border-radius: 50%; background: var(--bg); color: var(--fg); font-size: 0.9375rem; font-weight: 650; }
+  .cul.vide { width: 2.25rem; height: 2.25rem; border: 0; background: var(--color-input); }
+
+  .casier-lots {
+    & td { padding: 2px; }
+    & .place { place-items: stretch; align-content: space-between; gap: var(--space-1); min-width: 5.75rem; width: 100%; height: auto; min-height: 5.5rem; padding: var(--space-1); border-radius: var(--radius); background: var(--color-input); text-align: left; }
+    & table { width: 100%; }
+  }
+  .lot { display: grid; gap: 2px; align-content: start; & .small { padding-inline: var(--space-1); } }
+  .pile { display: flex; justify-content: space-between; padding: 0 var(--space-2); border-left: 4px solid var(--bar); border-radius: 4px; background: var(--bg); color: var(--fg); font-size: 0.9375rem; font-weight: 650; & b { font-weight: 500; } }
+  .compte { justify-self: end; color: var(--color-mute); font-size: var(--step--1); }
+
+  /* Recherche : ce qui ne répond pas s'efface, ce qui répond est cerclé */
+  .cherche .place:not(.trouve) { opacity: 0.3; }
+  .cherche .place[hx-post]:not(.trouve) { opacity: 1; }
+  .place.trouve, .place.depart { box-shadow: inset 0 0 0 3px var(--color-accent); }
+  .place:target { scroll-margin-block: 40vh; animation: appeler 0.6s var(--ease) 2; }
+  @keyframes appeler { 50% { scale: 1.25; } }
+
+  .a-ranger summary { min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 600; cursor: pointer; }
+  .formes {
+    display: grid; gap: var(--space-2); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+    & button { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 4.5rem; padding: var(--space-2) var(--space-3); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius); text-align: left; font-weight: 600; cursor: pointer; }
+    & button:hover { border-color: var(--color-accent); }
+    & small { display: block; color: var(--color-mute); font-size: var(--step--1); font-weight: 400; }
+    & svg { flex: none; width: 3.5rem; fill: none; stroke: var(--color-accent); stroke-width: 2; stroke-linejoin: round; }
+  }
+
+  /* Ce qu'il faut toucher, ce qui vient d'être fait : à la place de la barre, sous le pouce */
+  .consigne {
+    position: fixed; z-index: 11; inset: auto 0 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-3) var(--space-3) calc(var(--space-3) + env(safe-area-inset-bottom));
+    background: var(--color-surface); border-top: 1px solid var(--color-line);
+    & > [role="status"] { grid-column: 1 / -1; display: grid; gap: var(--space-2); }
+    & > .btn { grid-column: 2; }
+  }
+  .page:has(.consigne) { padding-bottom: 16rem; }
+
+  .ici { display: grid; grid-template-columns: 1fr auto; gap: var(--space-3); & + .ici { border-top: 1px solid var(--color-line); padding-top: var(--space-3); } }
+  .ici-nom { color: inherit; text-decoration: none; & small { display: block; color: var(--color-mute); font-size: var(--step--1); } & .urgent { color: var(--vite-ink); } }
+  .ici-actions { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); & .btn-primary { grid-column: 1 / -1; min-height: 3.25rem; } }
+  .dimensions { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  #apercu { display: grid; gap: var(--space-2); min-width: 0; }
+  .saisie > * { min-width: 0; }
+}
+
+@media (min-width: 48rem) {
+  @layer components {
+    .consigne { inset: auto 0 var(--space-3); width: min(100% - 2 * var(--space-3), 36rem); margin-inline: auto; border: 1px solid var(--color-line); border-radius: var(--radius-card); }
+  }
+}

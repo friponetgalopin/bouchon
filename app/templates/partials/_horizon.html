@@ -1,0 +1,115 @@
+{% from "macros.html" import icone, nom %}
+{% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
+{% macro lot_nom(lot) %}{% if lot.vin %}<a href="/vins/{{ lot.vin.id }}">{{ nom(lot.vin) }}</a>{% else %}<span><strong>{{ lot.achat.nom }}</strong> <span class="millesime">{{ lot.achat.millesime }}</span></span>{% endif %}{% endmacro %}
+{% macro liste(titre, paires, fin="") %}
+<h3>{{ titre }}</h3>
+<ul>{% for lot, n in paires %}<li><b>{{ n }}</b><span>{{ lot_nom(lot) }}<small>{{ lot.type|capitalize ~ ", " if lot.type }}{% if lot.achat %}à acheter{% else %}jusqu'à fin {{ lot.fin }}{% if lot.vin.estimee %}, estimation{% endif %}{% endif %}</small></span></li>{% endfor %}</ul>
+{% endmacro %}
+{% macro a_cote_liste(titre, raison, vins) %}
+{% set n = vins|sum(attribute="quantite") %}
+{% if vins %}<details><summary><span>{{ titre }}<small>{{ raison }}</small></span><b>{{ n }}</b></summary>
+<ul>{% for w in vins %}<li><b>{{ w.quantite }}</b><span><a href="/vins/{{ w.id }}">{{ nom(w) }}</a><small>{{ w.phrase }}</small></span></li>{% endfor %}</ul></details>{% endif %}
+{% endmacro %}
+{% macro bande(f) %}
+    <li>
+      <span>{{ lot_nom(f.lot) }}<small>{{ f.lot.nombre }} bouteille{{ s(f.lot.nombre) }}, de {{ f.lot.debut }} à {{ f.lot.fin }}{% if f.lot.achat or f.lot.vin.estimee %}, estimation{% endif %}</small></span>
+      <svg class="{{ f.classe }}" viewBox="0 0 150 10" preserveAspectRatio="none" aria-hidden="true"><path class="hz-reperes" d="M0 5H150"/><rect class="hz-garde" x="{{ f.x * 10 }}" y="0" width="{{ f.large * 10 }}" height="10"/>{% for x in f.ouvert %}<rect class="hz-ouvre" x="{{ x * 10 }}" y="0" width="10" height="10"/>{% endfor %}</svg>
+    </li>
+{% endmacro %}
+{% if partiel %}<p id="horizon-annonce" class="visually-hidden" role="status" hx-swap-oob="true">{{ titre }}. {{ constats|join(" ") }}</p>{% endif %}
+{% if vide %}
+<h1>Horizon</h1>
+<div class="empty"><p>Ta cave est vide. Ajoute des bouteilles pour voir quand les ouvrir.</p><p><a href="/">Aller à la cave</a></p></div>
+{% else %}
+<header class="hz-tete">
+  {% if lots or nb_achats %}
+  <h1>{{ titre }}</h1>
+  {% for c in constats %}<p>{{ c }}</p>{% endfor %}
+  {% else %}
+  <h1>Aucune bouteille à placer</h1>
+  <p>Une bouteille prend sa place quand sa garde est connue. Renseigne l'appellation et le millésime, ou les années de garde.</p>
+  {% endif %}
+</header>
+<form class="hz-corps" action="/horizon" method="get" hx-get="/partials/horizon" hx-trigger="change, submit">
+  <div class="hz-cave">
+    <div class="hz-rythme">
+      <label for="rythme">Bouteilles par an</label>
+      <button id="rythme-moins" class="btn btn-icone" type="button" aria-label="Une de moins par an" hx-get="/partials/horizon{{ moins }}"{% if rythme <= 1 %} disabled{% endif %}>{{ icone("moins") }}</button>
+      <input id="rythme" name="rythme" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="{{ rythme }}">
+      <button id="rythme-plus" class="btn btn-icone" type="button" aria-label="Une de plus par an" hx-get="/partials/horizon{{ plus }}"{% if rythme >= 365 %} disabled{% endif %}>{{ icone("plus") }}</button>
+      <p class="muted small">{% if reglage == "journal" %}Ce que tu as bu sur les 12 derniers mois.{% elif journal %}Tu en as bu {{ journal }} sur les 12 derniers mois. <button id="rythme-journal" class="lien" type="button" hx-get="/partials/horizon{{ au_journal }}">Reprendre ce rythme</button>{% elif reglage == "depart" %}Une par mois pour commencer : règle-le sur le tien.{% endif %}</p>
+    </div>
+    <p class="hz-legende small">
+      {% for t in legende %}<span><i class="rond r-{{ classes.get(t, 'sans') }}"></i>{{ t|capitalize or "Type à préciser" }}</span>{% endfor %}
+      {% if nb_achats %}<span><i class="rond r-rouge r-achat"></i>À acheter</span>{% endif %}
+      <span><i class="rond r-creux"></i>Manque</span>
+      <span><i class="rond r-trop"></i>Pas bue à temps</span>
+      {% if unite > 1 %}<span>Un rond pour {{ unite }} bouteilles</span>{% endif %}
+    </p>
+    <div class="hz-etageres">
+      {% for a, ronds in annees %}
+      <details>
+        <summary>
+          <span class="hz-an">{{ a.an }}</span>
+          <span class="hz-ronds" aria-hidden="true">{% for r in ronds %}<i class="rond {{ r }}"></i>{% endfor %}</span>
+          <span class="hz-compte">{{ a.ouvertes }}<span class="visually-hidden"> à ouvrir</span>{% if a.manque %}<small>manque {{ a.manque }}</small>{% endif %}{% if a.perdues %}<small class="urgent">{{ a.perdues }} de trop</small>{% endif %}</span>
+        </summary>
+        <div class="hz-detail">
+          <p class="muted small">{% if loop.first %}D'ici le 31 décembre. {% endif %}{{ a.pretes }} bouteille{{ s(a.pretes) }} prête{{ s(a.pretes) }} à boire, {{ a.dorment }} encore trop jeune{{ s(a.dorment) }}.</p>
+          {% if a.ouvrir %}{{ liste("À ouvrir", a.ouvrir) }}{% endif %}
+          {% if a.perdre %}{{ liste("Garde finie avant d'être bues", a.perdre) }}{% endif %}
+          {% if a.arrivent %}<h3>Arrivent à maturité</h3><ul>{% for lot in a.arrivent %}<li><b>{{ lot.nombre }}</b><span>{{ lot_nom(lot) }}<small>jusqu'à fin {{ lot.fin }}{% if lot.vin.estimee %}, estimation{% endif %}</small></span></li>{% endfor %}</ul>{% endif %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+    {% if apres %}<p class="muted small">{{ apres }} bouteille{{ s(apres) }} rester{{ "ont" if apres > 1 else "a" }} en cave après {{ annees[-1][0].an }}.</p>{% endif %}
+    {% if estimes %}<p class="muted small">Garde estimée d'après l'appellation pour {{ estimes }} vin{{ s(estimes) }} sur {{ lots|length }}. Les années que tu saisis sur la page d'un vin passent toujours avant.</p>{% endif %}
+  </div>
+  {% if periodes %}
+  <section class="hz-achats" aria-labelledby="hz-achats-titre">
+    <h2 id="hz-achats-titre">Quoi racheter</h2>
+    <p class="muted small">Des vins à acheter maintenant, choisis d'après ta cave. Leur garde est une estimation.</p>
+    {% if nb_remplis %}
+    {% if remplir == adresse %}<button id="hz-remplir" class="btn large" type="button" hx-get="/partials/horizon{{ retirer }}">Retirer les {{ nb_achats }} bouteilles</button>
+    {% else %}<button id="hz-remplir" class="btn btn-primary large" type="button" hx-get="/partials/horizon{{ remplir }}">Combler les creux avec {{ nb_remplis }} bouteilles</button>{% endif %}
+    {% endif %}
+    {% for p in periodes %}
+    <div class="hz-periode">
+      <h3>{{ p.titre }}</h3>
+      <p class="small{{ ' muted' if p.reste else ' hz-ok' }}">{% if p.reste and p.reste < p.avant %}Il en manque encore {{ p.reste }} sur {{ p.avant }}.{% elif p.reste %}Il manque {{ p.reste }} bouteille{{ s(p.reste) }}.{% else %}Plus de creux.{% endif %}</p>
+      <ul>
+        {% for c, n in p.vins %}
+        {% set cle = c.achat.nom ~ "|" ~ c.type %}
+        <li>
+          <label for="achat-{{ loop.index }}-{{ p.titre[3:7] }}"><strong>{{ c.achat.nom }}</strong> <span class="millesime">{{ c.achat.millesime }}</span><small>{{ c.type|capitalize }}, à boire de {{ c.debut }} à {{ c.fin }}</small><small>{{ c.achat.region }}, {{ c.achat.raison }}</small></label>
+          <select id="achat-{{ loop.index }}-{{ p.titre[3:7] }}" name="achat" autocomplete="off">
+            <option value="">Aucune</option>
+            {% for q in quantites %}<option value="{{ cle }}|{{ q }}"{% if q == n %} selected{% endif %}>{{ q }} bout.</option>{% endfor %}
+          </select>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+</form>
+{% if frise %}
+<section class="hz-frise">
+  <h2>Vin par vin</h2>
+  <p class="muted small">La bande claire est la garde du vin, la partie pleine les années où l'ouvrir.</p>
+  <p class="hz-axe small muted" aria-hidden="true"><span>{{ annees[0][0].an }}</span><span>{{ annees[7][0].an }}</span><span>{{ annees[-1][0].an }}</span></p>
+  <ul>{% for f in frise[:12] %}{{ bande(f) }}{% endfor %}</ul>
+  {% if frise|length > 12 %}<details><summary>{{ "Voir les %d autres"|format(frise|length - 12) if frise|length > 13 else "Voir le dernier" }}</summary><ul>{% for f in frise[12:] %}{{ bande(f) }}{% endfor %}</ul></details>{% endif %}
+</section>
+{% endif %}
+{% if a_cote.passes or a_cote.etoiles or a_cote.sans_garde %}
+<section class="hz-cote">
+  <h2>Pas comptées dans la projection</h2>
+  {{ a_cote_liste("Exceptionnelles", "À toi de choisir le jour", a_cote.etoiles) }}
+  {{ a_cote_liste("Garde terminée", "Goûte-les sans attendre", a_cote.passes) }}
+  {{ a_cote_liste("Garde à renseigner", "Il manque l'appellation, le type ou le millésime", a_cote.sans_garde) }}
+</section>
+{% endif %}
+{% endif %}

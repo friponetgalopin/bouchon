@@ -3,13 +3,14 @@
 import sqlite3
 from datetime import date
 
-from app import db, garde
+from app import appellations, casiers, db, garde
 
 CHAMPS = (
     "domaine",
     "cuvee",
     "appellation",
     "region",
+    "couleur",
     "millesime",
     "quantite",
     "prix_achat",
@@ -19,9 +20,9 @@ CHAMPS = (
     "garde_fin",
     "notes",
 )
+CHERCHES = ("domaine", "cuvee", "appellation", "region", "couleur", "notes")
 REGIONS = ("Bordeaux", "Languedoc", "Roussillon")
 ENTREE, SORTIE = "entrée", "sortie"
-URGENTS = ("Passé", "À boire vite")
 
 
 class MouvementRefuse(ValueError):
@@ -31,12 +32,15 @@ class MouvementRefuse(ValueError):
 def enrichir(row: sqlite3.Row, jour: date) -> dict:
     """Ajoute à une ligne tout ce qui se calcule et ne se saisit jamais."""
     w = dict(row)
+    w |= appellations.completer(w)
     debut, fin = w["garde_debut"], w["garde_fin"]
     w["statut"] = garde.statut(debut, fin, jour.year)
+    if w["estimee"] and w["statut"] == "Passé":
+        w["statut"] = "À boire vite"  # une estimation ne déclare jamais un vin perdu
     w["classe"] = garde.STATUTS.get(w["statut"], "sans")
     w["reste"] = None if fin is None else fin - jour.year
     w["jauge"] = garde.jauge(debut, fin, jour)
-    w["phrase"] = garde.phrase(w["statut"], debut, fin)
+    w["phrase"] = garde.phrase(w["statut"], debut, fin, w["estimee"])
     w["total"] = w["quantite"] * (w["valeur"] or 0)
     return w
 
@@ -61,6 +65,7 @@ def filtrer(
     statuts=(),
     appellations=(),
     domaines=(),
+    couleurs=(),
     de: int | None = None,
     a: int | None = None,
     masquer: bool = True,
@@ -69,11 +74,12 @@ def filtrer(
     mots = garde.normaliser(q).split()
 
     def garder(w: dict) -> bool:
-        texte = garde.normaliser(f"{w['domaine']} {w['cuvee']} {w['appellation']} {w['notes']}")
+        texte = garde.normaliser(" ".join([*(w[c] for c in CHERCHES), (w["profil"] or {}).get("cepages", "")]))
         return (
             (not regions or w["region"] in regions)
             and (not statuts or w["statut"] in statuts)
             and (not appellations or w["appellation"] in appellations)
+            and (not couleurs or w["couleur"] in couleurs)
             and (not domaines or w["domaine"] in domaines)
             and (de is None or (w["millesime"] is not None and w["millesime"] >= de))
             and (a is None or (w["millesime"] is not None and w["millesime"] <= a))
@@ -86,14 +92,14 @@ def filtrer(
 
 def prioritaires(vins: list[dict]) -> list[dict]:
     """En stock et à ouvrir d'abord, la garde la plus ancienne en tête. Un vin étoilé n'est jamais proposé."""
-    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in URGENTS and not w["etoile"]]
+    urgents = [w for w in vins if w["quantite"] > 0 and w["statut"] in garde.URGENTS and not w["etoile"]]
     return sorted(urgents, key=lambda w: w["garde_fin"])
 
 
 def par_urgence(vins: list[dict]) -> list[tuple[str, list[dict]]]:
     """La cave en groupes, du plus pressé au moins pressé. Les groupes vides sont omis."""
     groupes = {
-        "À ouvrir maintenant": URGENTS,
+        "À ouvrir maintenant": garde.URGENTS,
         "Prêtes à boire": ("Fin d'apogée", "À point"),
         "À laisser dormir": ("Peut attendre", "Trop jeune"),
         "Garde à renseigner": (garde.SANS_STATUT,),
@@ -147,13 +153,19 @@ def ajouter(conn: sqlite3.Connection, cellar_id: int, ligne: dict) -> int:
 
 def modifier(conn: sqlite3.Connection, cellar_id: int, wine_id: int, ligne: dict) -> None:
     sets = ", ".join(f"{c} = ?" for c in CHAMPS)
-    conn.execute(
-        f"UPDATE wine SET {sets} WHERE id = ? AND cellar_id = ?", (*[ligne[c] for c in CHAMPS], wine_id, cellar_id)
-    )
+    with db.transaction(conn):
+        conn.execute(
+            f"UPDATE wine SET {sets} WHERE id = ? AND cellar_id = ?", (*[ligne[c] for c in CHAMPS], wine_id, cellar_id)
+        )
+        casiers.ajuster(conn, wine_id)
 
 
 def etoiler(conn: sqlite3.Connection, cellar_id: int, wine_id: int, etoile: bool) -> None:
     conn.execute("UPDATE wine SET etoile = ? WHERE id = ? AND cellar_id = ?", (int(etoile), wine_id, cellar_id))
+
+
+def typer(conn: sqlite3.Connection, cellar_id: int, wine_id: int, couleur: str) -> None:
+    conn.execute("UPDATE wine SET couleur = ? WHERE id = ? AND cellar_id = ?", (couleur, wine_id, cellar_id))
 
 
 def supprimer(conn: sqlite3.Connection, cellar_id: int, wine_id: int) -> None:
@@ -161,15 +173,39 @@ def supprimer(conn: sqlite3.Connection, cellar_id: int, wine_id: int) -> None:
     conn.execute("DELETE FROM wine WHERE id = ? AND cellar_id = ?", (wine_id, cellar_id))
 
 
+def geste_recu(conn: sqlite3.Connection, cellar_id: int, cle: str) -> sqlite3.Row | None:
+    return conn.execute("SELECT * FROM geste WHERE cellar_id = ? AND cle = ?", (cellar_id, cle)).fetchone()
+
+
+def noter_geste(
+    conn: sqlite3.Connection, cellar_id: int, cle: str, movement_id: int | None = None, wine_id: int | None = None
+) -> None:
+    """Dans la transaction qui applique le geste, sinon une coupure entre les deux le ferait compter deux fois."""
+    conn.execute("INSERT INTO geste VALUES (?, ?, ?, ?)", (cellar_id, cle, movement_id, wine_id))
+
+
 def mouvement(
-    conn: sqlite3.Connection, cellar_id: int, wine_id: int, sens: str, nombre: int, jour: date, commentaire: str = ""
-) -> int:
-    """Change le stock et écrit la ligne de journal, ensemble ou pas du tout. Renvoie l'id du mouvement."""
+    conn: sqlite3.Connection,
+    cellar_id: int,
+    wine_id: int,
+    sens: str,
+    nombre: int,
+    jour: date,
+    commentaire: str = "",
+    place: int | None = None,
+    cle: str = "",
+) -> int | None:
+    """Change le stock, le plan des casiers et le journal, ensemble ou pas du tout. Renvoie l'id du mouvement.
+
+    Une clé déjà reçue ne change plus rien : c'est le même geste, renvoyé par un téléphone qui a perdu la réponse.
+    """
     if sens not in (ENTREE, SORTIE):
         raise MouvementRefuse("Choisis une entrée ou une sortie.")
     if nombre < 1:
         raise MouvementRefuse("Indique au moins 1 bouteille.")
     with db.transaction(conn):
+        if cle and (recu := geste_recu(conn, cellar_id, cle)):
+            return recu["movement_id"]
         w = un(conn, cellar_id, wine_id)
         if not w:
             raise MouvementRefuse("Ce vin n'est plus dans ta cave.")
@@ -179,7 +215,7 @@ def mouvement(
                 f"Stock insuffisant : {w['quantite']} bouteille(s) en cave, sortie de {nombre} refusée."
             )
         conn.execute("UPDATE wine SET quantite = ? WHERE id = ?", (stock, wine_id))
-        return conn.execute(
+        fait = conn.execute(
             "INSERT INTO movement(cellar_id, wine_id, date, mouvement, vin, millesime, nombre, commentaire)"
             " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
@@ -193,6 +229,10 @@ def mouvement(
                 commentaire.strip(),
             ),
         ).lastrowid
+        casiers.ajuster(conn, wine_id, fait if sens == SORTIE else None, place)
+        if cle:
+            noter_geste(conn, cellar_id, cle, movement_id=fait)
+        return fait
 
 
 def annuler(conn: sqlite3.Connection, cellar_id: int, movement_id: int) -> int:
@@ -206,5 +246,7 @@ def annuler(conn: sqlite3.Connection, cellar_id: int, movement_id: int) -> int:
         if stock < 0:
             raise MouvementRefuse("Ces bouteilles sont déjà ressorties : l'entrée ne peut plus être annulée.")
         conn.execute("UPDATE wine SET quantite = ? WHERE id = ?", (stock, w["id"]))
+        casiers.rendre(conn, movement_id)
+        casiers.ajuster(conn, w["id"])
         conn.execute("DELETE FROM movement WHERE id = ?", (movement_id,))
         return w["id"]

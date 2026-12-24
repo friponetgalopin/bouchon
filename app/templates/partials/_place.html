@@ -1,0 +1,15 @@
+{# D'où venait la bouteille bue, ou ce qu'il reste à ranger. `cible` est posée par le gabarit qui inclut. #}
+{% if annulable and bue and not choisie and (quittee or w.places) %}
+<p>{% if quittee %}Prise en <strong>{{ quittee }}</strong>{% else %}Prise parmi les bouteilles à ranger{% endif %}</p>
+<details class="commentaire">
+  <summary>Elle était ailleurs</summary>
+  <p class="vin-types">
+    {% for p in w.places %}<button class="btn" type="button" hx-post="/casiers/sorties/{{ annulable }}" hx-vals='{"place": {{ p.id }}}' hx-target="{{ cible }}">{{ p.place }}</button>{% endfor %}
+    {% if quittee and w.a_ranger %}<button class="btn" type="button" hx-post="/casiers/sorties/{{ annulable }}" hx-vals='{"place": 0}' hx-target="{{ cible }}">Pas rangée</button>{% endif %}
+  </p>
+</details>
+{% elif annulable and quittee %}
+<p>Prise en <strong>{{ quittee }}</strong></p>
+{% elif (annulable or nouveau) and not bue and w.a_ranger %}
+<p><a href="/casiers?ranger={{ w.id }}">{{ "Ranger la bouteille" if w.a_ranger == 1 else "Ranger les %d bouteilles"|format(w.a_ranger) }} dans un casier</a></p>
+{% endif %}

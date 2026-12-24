@@ -41,14 +41,33 @@ document.addEventListener("alpine:init", () => {
   }));
 });
 
+// Un vin connu touché remplit la fiche ; « Annuler » est le même bouton, avec ce qui était écrit avant.
+document.addEventListener("click", (event) => {
+  const bouton = event.target.closest("[data-connu]");
+  if (!bouton) return;
+  const { elements } = bouton.form;
+  const vin = JSON.parse(bouton.dataset.connu);
+  const avant = {};
+  for (const [champ, valeur] of Object.entries(vin)) {
+    if (!elements[champ]) continue;
+    avant[champ] = elements[champ].value;
+    elements[champ].value = valeur;
+  }
+  const annulable = "choix" in bouton.dataset;
+  const zone = bouton.closest("#connus");
+  zone.replaceChildren();
+  if (annulable) {
+    const fait = document.getElementById("connu-choisi").content.cloneNode(true);
+    fait.querySelector("button").dataset.connu = JSON.stringify(avant);
+    zone.append(fait);
+  }
+  elements[annulable ? "millesime" : "domaine"].focus();
+  elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « Rempli pour toi »
+});
+
 // Erreurs HTMX → toast (le serveur renvoie un texte court pour les requêtes HTMX en erreur).
 const toast = (message) => window.dispatchEvent(new CustomEvent("toast", { detail: message }));
 document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || "Erreur"));
 // Message à montrer après un changement de page (en-tête HX-Trigger avec HX-Redirect).
 document.addEventListener("toast-suivant", (e) => sessionStorage.setItem("toast", e.detail.value));
 document.addEventListener("htmx:sendError", () => toast("Pas de connexion. Vérifie ton réseau, puis réessaie."));
-
-// PWA : service worker (HTTPS ou localhost uniquement).
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  navigator.serviceWorker.register("/sw.js").catch(() => {});
-}

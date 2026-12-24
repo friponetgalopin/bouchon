@@ -1,0 +1,27 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block title %}Carte des vins — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/carte.css') }}">{% endblock %}
+{% block vendor %}<script src="{{ static('js/carte.js') }}" defer></script>{% endblock %}
+{% block page %}
+{% if not choix %}
+<h1>Carte des vins</h1>
+<p class="empty">Aucune bouteille en cave pour l'instant. La carte se compose toute seule dès que tu en ranges une.<br><a href="/">Aller à la cave</a></p>
+{% else %}
+<div class="atelier">
+  <div class="atelier-choix">
+    <div class="titre"><h1>Carte des vins</h1><a class="btn btn-primary" href="/carte/apercu">{{ icone("carte") }}Voir la carte</a></div>
+    <form class="atelier-reglages" hx-post="/carte/reglages" hx-trigger="change, submit" hx-swap="none">
+      <label class="field"><span class="field-label">Titre</span><input name="titre" value="{{ reglages.titre }}" maxlength="{{ max.titre }}" placeholder="{{ defaut }}" autocomplete="off"></label>
+      <label class="field"><span class="field-label">Sous le titre</span><input name="sous_titre" value="{{ reglages.sous_titre }}" maxlength="{{ max.sous_titre }}" placeholder="Réveillon chez nous" autocomplete="off"></label>
+      <label class="case"><input type="checkbox" name="decrire" value="1"{% if reglages.decrire %} checked{% endif %}>Décrire le goût, d'après l'appellation</label>
+    </form>
+    {% include "partials/_carte_partage.html" %}
+    <div id="carte-choix">{% include "partials/_carte_choix.html" %}</div>
+  </div>
+  <div class="atelier-apercu carte" aria-label="Aperçu de la carte" role="region" tabindex="0" hx-get="/partials/carte" hx-trigger="carte-maj from:body">
+    {% with titre = affichee.titre, sous_titre = affichee.sous_titre, sections = affichee.sections, jour = affichee.jour %}{% include "partials/_carte.html" %}{% endwith %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

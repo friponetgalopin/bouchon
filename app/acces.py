@@ -16,6 +16,7 @@ MAX_ATTEMPTS = 5
 BLOCK_MINUTES = 15
 MAX_CELLARS = 50  # raccourci : création ouverte à tous, plafonnée ; à revoir si le public s'élargit
 OPEN_PATHS = {"/code", "/nouvelle-cave", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js"}
+OPEN_PATHS |= {"/hors-ligne"}  # une page vide : le téléphone la garde d'avance et la remplit avec ses propres données
 
 router = APIRouter()
 
@@ -73,7 +74,7 @@ def cellar_from_cookie(conn: sqlite3.Connection, value: str) -> int | None:
 
 
 async def gate(request: Request, call_next):
-    """Middleware : rien ne passe sans cookie valable, sauf OPEN_PATHS et /static."""
+    """Middleware : rien ne passe sans cookie valable, sauf OPEN_PATHS, /static et la carte des invités."""
     path = request.url.path
     if request.method not in ("GET", "HEAD"):
         # Les navigateurs annoncent l'origine : un formulaire posté depuis un autre site est refusé (CSRF).
@@ -82,7 +83,7 @@ async def gate(request: Request, call_next):
         length = request.headers.get("content-length", "0")
         if "transfer-encoding" in request.headers or not length.isdigit() or int(length) > config.MAX_BODY:
             return PlainTextResponse("Fichier trop lourd : 5 Mo au maximum.", status_code=413)
-    if path in OPEN_PATHS or path.startswith("/static/"):
+    if path in OPEN_PATHS or path.startswith(("/static/", "/invite/")):  # /invite/ : le jeton du lien fait foi
         return await call_next(request)
     conn = db.connect()
     try:

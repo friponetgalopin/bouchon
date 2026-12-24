@@ -8,6 +8,7 @@ from openpyxl import Workbook
 
 from app import garde, lecture
 from app.lecture import Illisible
+from app.rapprochement import rapprocher
 from tests.test_cave import vin
 
 J = date(2026, 12, 1)
@@ -71,7 +72,7 @@ def test_rapprochement():
     cave.append(w("Saint - Jean", "", 2018))
     essais = [("CHATEAU  alpha", 2015), ("Beta — les pierres", 2019), ("Beta - Les Pierres", 2019),
               ("Saint - Jean", 2018), ("Double", 2020), ("Alpha", 2015), ("Château Alpha", None)]  # fmt: skip
-    liens, sans = lecture.rapprocher([{"vin": v, "millesime": m, "numero": 9} for v, m in essais], cave)
+    liens, sans = rapprocher([{"vin": v, "millesime": m, "numero": 9} for v, m in essais], cave)
     assert liens == [0, 1, 1, 4, None, None, None]
     assert [motif for _, _, motif in sans] == ["ambigu", "introuvable", "introuvable"]
 

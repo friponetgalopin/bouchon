@@ -1,0 +1,28 @@
+{# La carte telle que la voient les invités. Reçoit titre, sous_titre, sections et jour, rien d'autre de la cave. #}
+<header class="carte-tete">
+  <h1>{{ titre }}</h1>
+  {% if sous_titre %}<p>{{ sous_titre }}</p>{% endif %}
+  {% if sections %}<p class="carte-jour">Carte du {{ jour|jjmmaaaa }}</p>{% endif %}
+</header>
+{% if sections|length > 1 %}<nav class="carte-sauts" aria-label="Types de vin">{% for s in sections %}<a class="robe-{{ s.classe }}" href="#carte-{{ s.classe }}">{{ s.titre }}</a>{% endfor %}</nav>{% endif %}
+{% for s in sections %}
+<section id="carte-{{ s.classe }}" class="carte-section robe-{{ s.classe }}">
+  <h2>{{ s.titre }}</h2>
+  {% for r in s.regions %}
+  <div class="carte-region">
+    {% if r.nom %}<h3>{{ r.nom }}</h3>{% endif %}
+    <ul>
+      {% for v in r.vins %}
+      <li>
+        <p class="carte-ligne"><span class="carte-nom"><strong>{{ v.nom }}</strong>{% if v.cuvee %}, {{ v.cuvee }}{% endif %}</span>{% if v.annees %}<span class="carte-points"></span><span class="carte-annees">{% for a in v.annees %}<span>{{ a }}</span> {% endfor %}</span>{% endif %}</p>
+        {% if v.appellation or v.derniere %}<p class="carte-origine">{{ [v.appellation, "dernière bouteille" if v.appellation else "Dernière bouteille"]|select|join(", ") if v.derniere else v.appellation }}</p>{% endif %}
+        {% for t in v.textes %}<p class="carte-texte">{{ t }}</p>{% endfor %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p class="carte-vide">Aucun vin sur la carte pour l'instant.</p>
+{% endfor %}

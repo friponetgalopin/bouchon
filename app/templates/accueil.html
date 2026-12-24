@@ -1,12 +1,13 @@
 {% extends "base_app.html" %}
 {% from "macros.html" import icone %}
+{% block vues %}{% endblock %}
 {% block page %}
 <h1>Ta cave est vide pour l'instant</h1>
 <p class="bandeau bandeau-ok bandeau-code"><span>Ton code : <strong class="code-donne">{{ code }}</strong></span><span>Note-le : c'est lui qui rouvre ta cave, ici ou sur un autre appareil.</span></p>
 <ul class="departs">
   <li>
     <h2>Importer ton tableur</h2>
-    <p>Un fichier .xlsx avec les onglets Cave et Journal, ou un .csv.</p>
+    <p>Un fichier .xlsx exporté d'ici ou de ton tableur, ou un .csv.</p>
     <a class="btn btn-primary" href="/profil#importer">Importer un fichier</a>
   </li>
   <li>

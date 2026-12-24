@@ -1,16 +1,30 @@
 {# Écrans d'une cave ouverte : barre, feuille partagée #}
 {% extends "base.html" %}
 {% from "macros.html" import bouchon, bouchon_sorti, icone %}
+{# Trois lieux, plus le profil : ce que j'ai, ce que j'ouvre, ce que j'ai bu. Une nouvelle page s'ajoute ici. #}
+{% set VUES = {
+  "cave": (("/", "Vins"), ("/casiers", "Casiers"), ("/horizon", "Horizon"), ("/bilan/cave", "Chiffres")),
+  "conseil": (("/conseil", "Un vin"), ("/repas", "Un repas"), ("/carte", "La carte"), ("/aveugle", "À l'aveugle")),
+  "carnet": (("/carnet", "Notes"), ("/bilan", "Année"), ("/bilan/journal", "Journal")),
+} %}
 {% block body %}
 <header class="entete">
-  <a class="logo" href="/"><img src="{{ static('icons/logo-nom.svg') }}" alt="Cave" width="104" height="40"></a>
+  <a class="logo" href="/"><img src="{{ static('icons/logo-nom.svg') }}" alt="Bouchon" width="141" height="40"></a>
   <nav class="onglets" aria-label="Pages">
     <a href="/"{% if onglet == "cave" %} aria-current="page"{% endif %}>{{ icone("bouteilles") }}<span>Cave</span></a>
+    <a href="/conseil"{% if onglet == "conseil" %} aria-current="page"{% endif %}>{{ icone("conseil") }}<span>Conseil</span></a>
     <button class="onglet-bouchon" type="button" aria-haspopup="dialog" hx-get="/partials/bouchon" hx-target="#fenetre-contenu">{{ bouchon() }}<span>Bouchon</span></button>
+    <a href="/carnet"{% if onglet == "carnet" %} aria-current="page"{% endif %}>{{ icone("carnet") }}<span>Carnet</span></a>
     <a href="/profil"{% if onglet == "profil" %} aria-current="page"{% endif %}>{{ icone("profil") }}<span>Profil</span></a>
   </nav>
 </header>
-{% block principal %}<main class="page">{% block page %}{% endblock %}</main>{% endblock %}
+{% block principal %}<main class="page">
+{% block vues %}{% if onglet in VUES %}
+<nav class="vues" aria-label="{{ onglet|capitalize }}">
+  {% for url, nom in VUES[onglet] %}<a href="{{ url }}"{% if request.url.path == url %} aria-current="page"{% endif %}>{{ nom }}</a>{% endfor %}
+</nav>
+{% endif %}{% endblock %}
+{% block page %}{% endblock %}</main>{% endblock %}
 <dialog class="fenetre" id="fenetre" aria-label="Bouchon" x-data="fenetre" x-on:click="fond" x-on:fermer-fenetre.window="fermer">
   {{ bouchon_sorti() }}
   <div id="fenetre-contenu"></div>

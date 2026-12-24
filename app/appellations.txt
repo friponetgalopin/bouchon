@@ -1,0 +1,569 @@
+# Une ligne par appellation : nom, autres écritures | profil: cépages propres | autre profil…
+# « == Région » ouvre une région. Les profils sont dans profils.csv.
+# sources.csv dit ce qui a été vérifié ; le reste est rédigé de mémoire.
+
+== Bordeaux
+Pauillac | medoc-grand
+Saint-Julien | medoc-grand
+Saint-Estèphe | medoc-grand
+Margaux | medoc-grand
+Moulis, Moulis-en-Médoc | medoc
+Listrac-Médoc, Listrac | medoc
+Haut-Médoc | medoc
+Médoc | medoc
+Pessac-Léognan | medoc-grand | graves-blanc
+Graves | medoc: merlot, cabernet sauvignon | graves-blanc
+Graves Supérieures | moelleux-bordeaux
+Saint-Émilion Grand Cru | libournais-grand
+Saint-Émilion | libournais
+Montagne-Saint-Émilion | libournais
+Lussac-Saint-Émilion | libournais
+Puisseguin-Saint-Émilion | libournais
+Saint-Georges-Saint-Émilion | libournais
+Pomerol | libournais-grand
+Lalande-de-Pomerol | libournais
+Fronsac | libournais
+Canon-Fronsac | libournais
+Côtes de Bordeaux | bordeaux-souple
+Blaye Côtes de Bordeaux, Premières Côtes de Blaye | bordeaux-souple | bordeaux-blanc
+Cadillac Côtes de Bordeaux | bordeaux-souple
+Castillon Côtes de Bordeaux, Côtes de Castillon | libournais
+Francs Côtes de Bordeaux, Côtes de Francs | libournais | bordeaux-blanc
+Sainte-Foy Côtes de Bordeaux, Sainte-Foy-Bordeaux | bordeaux-souple | bordeaux-blanc | moelleux-bordeaux
+Côtes de Bourg, Bourg, Bourgeais | bordeaux-souple: merlot, cabernet sauvignon, malbec | bordeaux-blanc
+Blaye | bordeaux-souple
+Côtes de Blaye | bordeaux-blanc: colombard, sauvignon
+Bordeaux Supérieur | bordeaux-souple | moelleux-bordeaux
+Bordeaux Clairet | rose: merlot, cabernet sauvignon
+Bordeaux Rosé | rose: merlot, cabernet sauvignon
+Bordeaux | bordeaux-souple | bordeaux-blanc | rose: merlot, cabernet sauvignon
+Crémant de Bordeaux | bulles: sémillon, merlot, cabernet franc
+Entre-Deux-Mers | bordeaux-blanc | bordeaux-souple
+Bordeaux Haut-Benauge | bordeaux-blanc
+Sauternes | sauternes
+Barsac | sauternes
+Cérons | moelleux-bordeaux
+Loupiac | moelleux-bordeaux
+Cadillac | moelleux-bordeaux
+Sainte-Croix-du-Mont | moelleux-bordeaux
+Premières Côtes de Bordeaux | moelleux-bordeaux
+Côtes de Bordeaux Saint-Macaire | moelleux-bordeaux
+IGP Atlantique | igp-rouge: merlot, cabernet sauvignon | igp-blanc: sauvignon | rose: merlot
+
+== Bourgogne
+Bourgogne | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
+Bourgogne Aligoté | aligote
+Bourgogne Passe-Tout-Grains | bourgogne-souple: gamay, pinot noir | rose: gamay, pinot noir
+Coteaux Bourguignons | bourgogne-souple: gamay, pinot noir | bourgogne-blanc-souple | rose: gamay, pinot noir
+Bourgogne Hautes-Côtes de Nuits, Hautes-Côtes de Nuits | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
+Bourgogne Hautes-Côtes de Beaune, Hautes-Côtes de Beaune | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
+Bourgogne Côte d'Or | bourgogne-souple | bourgogne-blanc-souple
+Bourgogne Côte Chalonnaise | bourgogne-souple | bourgogne-blanc-souple | rose: pinot noir
+Bourgogne Côtes d'Auxerre | bourgogne-souple | bourgogne-blanc-souple
+Bourgogne Chitry | bourgogne-souple | bourgogne-blanc-souple
+Bourgogne Coulanges-la-Vineuse | bourgogne-souple | bourgogne-blanc-souple
+Bourgogne Épineuil | bourgogne-souple
+Bourgogne Tonnerre | bourgogne-blanc-souple
+Bourgogne Côtes du Couchois | bourgogne-souple
+Bourgogne Côte Saint-Jacques | bourgogne-souple | rose: pinot noir, pinot gris
+Crémant de Bourgogne | bulles: chardonnay, pinot noir
+Bourgogne Mousseux | bulles: pinot noir
+Petit Chablis | bourgogne-blanc-souple
+Chablis | chablis
+Chablis Premier Cru | chablis-grand
+Chablis Grand Cru | chablis-grand
+Irancy | bourgogne-village: pinot noir, césar
+Saint-Bris | loire-sauvignon
+Vézelay | bourgogne-blanc-souple
+Marsannay | bourgogne-village | bourgogne-blanc-village | rose: pinot noir
+Fixin | bourgogne-village | bourgogne-blanc-village
+Gevrey-Chambertin | bourgogne-village
+Morey-Saint-Denis | bourgogne-village | bourgogne-blanc-village
+Chambolle-Musigny | bourgogne-village
+Vougeot | bourgogne-village | bourgogne-blanc-village
+Vosne-Romanée | bourgogne-village
+Nuits-Saint-Georges | bourgogne-village | bourgogne-blanc-village
+Côte de Nuits-Villages | bourgogne-village | bourgogne-blanc-village
+Chambertin | bourgogne-grand
+Chambertin-Clos de Bèze | bourgogne-grand
+Chapelle-Chambertin | bourgogne-grand
+Charmes-Chambertin | bourgogne-grand
+Griotte-Chambertin | bourgogne-grand
+Latricières-Chambertin | bourgogne-grand
+Mazis-Chambertin | bourgogne-grand
+Mazoyères-Chambertin | bourgogne-grand
+Ruchottes-Chambertin | bourgogne-grand
+Bonnes-Mares | bourgogne-grand
+Clos de la Roche | bourgogne-grand
+Clos des Lambrays | bourgogne-grand
+Clos de Tart | bourgogne-grand
+Clos Saint-Denis | bourgogne-grand
+Musigny | bourgogne-grand | bourgogne-blanc-grand
+Clos de Vougeot, Clos Vougeot | bourgogne-grand
+Échezeaux | bourgogne-grand
+Grands Échezeaux | bourgogne-grand
+La Grande Rue | bourgogne-grand
+La Romanée | bourgogne-grand
+La Tâche | bourgogne-grand
+Richebourg | bourgogne-grand
+Romanée-Conti | bourgogne-grand
+Romanée-Saint-Vivant | bourgogne-grand
+Corton | bourgogne-grand | bourgogne-blanc-grand
+Corton-Charlemagne | bourgogne-blanc-grand
+Charlemagne | bourgogne-blanc-grand
+Montrachet | bourgogne-blanc-grand
+Bâtard-Montrachet | bourgogne-blanc-grand
+Bienvenues-Bâtard-Montrachet | bourgogne-blanc-grand
+Chevalier-Montrachet | bourgogne-blanc-grand
+Criots-Bâtard-Montrachet | bourgogne-blanc-grand
+Ladoix | bourgogne-village | bourgogne-blanc-village
+Aloxe-Corton | bourgogne-village | bourgogne-blanc-village
+Pernand-Vergelesses | bourgogne-village | bourgogne-blanc-village
+Savigny-lès-Beaune | bourgogne-village | bourgogne-blanc-village
+Chorey-lès-Beaune | bourgogne-village | bourgogne-blanc-village
+Beaune | bourgogne-village | bourgogne-blanc-village
+Côte de Beaune | bourgogne-village | bourgogne-blanc-village
+Côte de Beaune-Villages | bourgogne-village
+Pommard | bourgogne-village
+Volnay | bourgogne-village
+Monthélie | bourgogne-village | bourgogne-blanc-village
+Auxey-Duresses | bourgogne-village | bourgogne-blanc-village
+Saint-Romain | bourgogne-village | bourgogne-blanc-village
+Meursault | bourgogne-blanc-village | bourgogne-village
+Blagny | bourgogne-village
+Puligny-Montrachet | bourgogne-blanc-village | bourgogne-village
+Chassagne-Montrachet | bourgogne-blanc-village | bourgogne-village
+Saint-Aubin | bourgogne-blanc-village | bourgogne-village
+Santenay | bourgogne-village | bourgogne-blanc-village
+Maranges | bourgogne-village | bourgogne-blanc-village
+Bouzeron | aligote
+Rully | bourgogne-blanc-village | bourgogne-village
+Mercurey | bourgogne-village | bourgogne-blanc-village
+Givry | bourgogne-village | bourgogne-blanc-village
+Montagny | bourgogne-blanc-village
+Mâcon | bourgogne-blanc-souple | beaujolais | rose: gamay
+Mâcon-Villages | bourgogne-blanc-souple
+Viré-Clessé | bourgogne-blanc-village
+Pouilly-Fuissé | bourgogne-blanc-village
+Pouilly-Loché | bourgogne-blanc-village
+Pouilly-Vinzelles | bourgogne-blanc-village
+Saint-Véran | bourgogne-blanc-souple
+
+== Beaujolais
+Beaujolais | beaujolais | bourgogne-blanc-souple | rose: gamay
+Beaujolais-Villages | beaujolais | bourgogne-blanc-souple | rose: gamay
+Brouilly | beaujolais-cru
+Côte de Brouilly | beaujolais-cru
+Chénas | beaujolais-cru
+Chiroubles | beaujolais-cru
+Fleurie | beaujolais-cru
+Juliénas | beaujolais-cru
+Morgon | beaujolais-cru
+Moulin-à-Vent | beaujolais-cru
+Régnié | beaujolais-cru
+Saint-Amour | beaujolais-cru
+Coteaux du Lyonnais | beaujolais | bourgogne-blanc-souple: chardonnay, aligoté | rose: gamay
+
+== Champagne
+Champagne | champagne
+Coteaux Champenois | bourgogne-souple | bourgogne-blanc-souple
+Rosé des Riceys | rose-garde: pinot noir
+
+== Alsace
+Alsace, Vin d'Alsace | alsace-blanc | alsace-rouge | rose: pinot noir
+Alsace Riesling, Riesling d'Alsace | alsace-riesling
+Alsace Gewurztraminer, Gewurztraminer d'Alsace | alsace-gewurz
+Alsace Pinot Gris, Pinot Gris d'Alsace | alsace-pinot-gris
+Alsace Pinot Blanc, Pinot Blanc d'Alsace | alsace-blanc: pinot blanc, auxerrois
+Alsace Sylvaner, Sylvaner d'Alsace | alsace-blanc: sylvaner
+Alsace Muscat, Muscat d'Alsace | alsace-blanc: muscat
+Alsace Pinot Noir, Pinot Noir d'Alsace | alsace-rouge
+Alsace Grand Cru | alsace-grand
+Crémant d'Alsace | bulles: pinot blanc, riesling, pinot noir
+
+== Lorraine
+Côtes de Toul | rose: gamay, pinot noir | loire-leger: pinot noir | blanc-vif: auxerrois
+Moselle | blanc-vif: auxerrois, müller-thurgau, pinot gris | loire-leger: pinot noir | rose: pinot noir, gamay
+
+== Jura
+Arbois | jura-rouge | jura-blanc | rose-garde: poulsard, trousseau
+Arbois-Pupillin | jura-rouge | jura-blanc
+Côtes du Jura | jura-blanc | jura-rouge | rose-garde: poulsard, trousseau
+L'Étoile | jura-blanc
+Château-Chalon | vin-jaune
+Macvin du Jura | mute-ambre: savagnin, chardonnay
+Crémant du Jura | bulles: chardonnay, pinot noir
+
+== Savoie et Bugey
+Savoie, Vin de Savoie | savoie-blanc | savoie-rouge | rose: gamay, mondeuse
+Roussette de Savoie | savoie-blanc: altesse
+Savoie Chignin-Bergeron, Chignin-Bergeron | rhone-blanc: roussanne
+Savoie Apremont, Apremont | savoie-blanc: jacquère
+Savoie Abymes, Abymes | savoie-blanc: jacquère
+Savoie Arbin, Arbin | savoie-rouge: mondeuse
+Seyssel | savoie-blanc: altesse | bulles: molette, altesse
+Crémant de Savoie | bulles: jacquère, altesse
+Bugey | savoie-blanc: chardonnay, altesse | savoie-rouge | rose: gamay, pinot noir | bulles
+Bugey-Cerdon, Cerdon | bulles-douces: gamay, poulsard
+Roussette du Bugey | savoie-blanc: altesse
+
+== Vallée du Rhône
+Côte-Rôtie | rhone-nord-grand: syrah, viognier
+Hermitage, Ermitage | rhone-nord-grand | rhone-blanc-grand
+Cornas | rhone-nord-grand
+Saint-Joseph | rhone-nord | rhone-blanc-grand
+Crozes-Hermitage, Crozes-Ermitage | rhone-nord | rhone-blanc: marsanne, roussanne
+Condrieu | viognier
+Château-Grillet | viognier
+Saint-Péray | rhone-blanc: marsanne, roussanne | bulles: marsanne, roussanne
+Châteauneuf-du-Pape | rhone-sud-grand | rhone-blanc-grand: grenache blanc, roussanne, clairette
+Gigondas | rhone-sud-grand | rose-garde | rhone-blanc: clairette
+Vacqueyras | rhone-sud | rhone-blanc | rose-garde
+Beaumes-de-Venise | rhone-sud
+Muscat de Beaumes-de-Venise | muscat-mute
+Rasteau | rhone-sud | mute-rouge
+Cairanne | rhone-sud | rhone-blanc
+Vinsobres | rhone-sud
+Lirac | rhone-sud | rhone-blanc | rose-garde
+Tavel | rose-garde
+Laudun | rhone-sud | rhone-blanc
+Côtes du Rhône | rhone-souple | rhone-blanc | rose
+Côtes du Rhône Villages | rhone-sud | rhone-blanc | rose
+Costières de Nîmes | rhone-souple: syrah, grenache | rhone-blanc | rose
+Clairette de Bellegarde | blanc-vif: clairette
+Ventoux, Côtes du Ventoux | rhone-souple | rhone-blanc | rose
+Luberon, Côtes du Luberon | rhone-souple | rhone-blanc | rose
+Grignan-les-Adhémar, Coteaux du Tricastin | rhone-souple | rhone-blanc | rose
+Côtes du Vivarais | rhone-souple | rhone-blanc | rose
+Duché d'Uzès | rhone-souple | rhone-blanc | rose
+Clairette de Die | bulles-douces
+Crémant de Die | bulles: clairette, aligoté, muscat
+Coteaux de Die | blanc-vif: clairette
+Châtillon-en-Diois | loire-leger: gamay, pinot noir, syrah | blanc-vif: chardonnay, aligoté | rose: gamay
+IGP Collines Rhodaniennes, Collines Rhodaniennes | rhone-souple: syrah | viognier
+IGP Ardèche, Ardèche | igp-rouge: syrah, gamay, merlot | igp-blanc: chardonnay, viognier | rose
+IGP Vaucluse, Vaucluse | igp-rouge: grenache, syrah | igp-blanc | rose
+IGP Méditerranée, Méditerranée | igp-rouge: grenache, syrah, merlot | igp-blanc: vermentino, chardonnay | rose
+IGP Drôme, Drôme | igp-rouge: grenache, syrah | igp-blanc: viognier | rose
+IGP Coteaux des Baronnies | igp-rouge: syrah, merlot | igp-blanc: viognier, chardonnay | rose
+
+== Provence
+Bandol | bandol-rouge | provence-blanc: clairette, ugni blanc | rose-garde
+Cassis | provence-blanc: marsanne, clairette, ugni blanc | provence-rouge: grenache, mourvèdre, cinsault | rose: grenache, cinsault, mourvèdre
+Bellet | provence-rouge: braquet, folle noire | provence-blanc: vermentino | rose: braquet
+Palette | bandol-rouge: grenache, mourvèdre, cinsault | rhone-blanc-grand: clairette | rose-garde
+Côtes de Provence | rose | provence-rouge | provence-blanc
+Coteaux d'Aix-en-Provence | rose | provence-rouge: syrah, grenache, cabernet sauvignon | provence-blanc
+Coteaux Varois en Provence, Coteaux Varois | rose | provence-rouge | provence-blanc
+Les Baux-de-Provence, Baux-de-Provence | provence-rouge: grenache, syrah, mourvèdre, cabernet sauvignon | provence-blanc | rose
+Pierrevert, Coteaux de Pierrevert | provence-rouge: grenache, syrah | provence-blanc | rose
+IGP Alpilles, Alpilles | provence-rouge: syrah, cabernet sauvignon, grenache | provence-blanc | rose
+IGP Bouches-du-Rhône, Bouches-du-Rhône | igp-rouge | igp-blanc | rose
+IGP Var, Var | igp-rouge | igp-blanc | rose
+IGP Alpes-de-Haute-Provence | igp-rouge | igp-blanc | rose
+IGP Alpes-Maritimes | igp-rouge | igp-blanc | rose
+IGP Hautes-Alpes | igp-rouge | igp-blanc | rose
+IGP Maures | igp-rouge | igp-blanc | rose
+IGP Mont Caume | igp-rouge | igp-blanc | rose
+
+== Corse
+Patrimonio | corse-rouge: niellucciu | corse-blanc | rose: niellucciu
+Ajaccio | corse-rouge: sciaccarellu | corse-blanc | rose: sciaccarellu
+Corse, Vin de Corse | corse-rouge | corse-blanc | rose: niellucciu, sciaccarellu
+Corse Calvi, Calvi | corse-rouge | corse-blanc | rose: niellucciu, sciaccarellu
+Corse Sartène, Sartène | corse-rouge | corse-blanc | rose: sciaccarellu
+Corse Figari, Figari | corse-rouge | corse-blanc | rose: niellucciu, sciaccarellu
+Corse Porto-Vecchio, Porto-Vecchio | corse-rouge | corse-blanc | rose: niellucciu, sciaccarellu
+Corse Coteaux du Cap Corse, Coteaux du Cap Corse | corse-blanc | corse-rouge
+Muscat du Cap Corse | muscat-mute
+IGP Île de Beauté, Île de Beauté | igp-rouge: niellucciu, merlot | igp-blanc: vermentino, chardonnay | rose
+
+== Languedoc
+Languedoc, Coteaux du Languedoc | languedoc-souple | languedoc-blanc: grenache blanc, clairette, bourboulenc | rose
+Pic Saint-Loup | languedoc | rose
+Terrasses du Larzac | languedoc
+La Clape | languedoc | languedoc-blanc: bourboulenc, grenache blanc
+Faugères | languedoc | languedoc-blanc: roussanne, marsanne | rose
+Saint-Chinian | languedoc | languedoc-blanc | rose
+Minervois | languedoc | languedoc-blanc: roussanne, macabeu | rose
+Minervois-La Livinière, La Livinière | languedoc
+Corbières | languedoc: carignan, grenache, syrah | languedoc-blanc: macabeu, roussanne, marsanne | rose
+Corbières-Boutenac | languedoc: carignan, grenache, syrah
+Fitou | languedoc: carignan, grenache, syrah
+Cabardès | languedoc: merlot, cabernet sauvignon, syrah | rose
+Malepère, Côtes de la Malepère | languedoc-souple: merlot, cabernet franc | rose: cabernet franc
+Limoux | bourgogne-blanc-village: chardonnay, mauzac, chenin | languedoc-souple: merlot, malbec, syrah
+Blanquette de Limoux | bulles: mauzac
+Limoux Méthode Ancestrale, Blanquette Méthode Ancestrale | bulles-douces: mauzac
+Crémant de Limoux | bulles: chardonnay, chenin
+Picpoul de Pinet | blanc-vif: piquepoul
+Clairette du Languedoc | languedoc-blanc: clairette
+Languedoc Montpeyroux, Montpeyroux | languedoc
+Languedoc Pézenas, Pézenas | languedoc
+Languedoc Grés de Montpellier, Grés de Montpellier | languedoc
+Languedoc Sommières, Sommières | languedoc
+Languedoc Quatourze, Quatourze | languedoc
+Languedoc Saint-Saturnin | languedoc-souple | rose
+Languedoc Cabrières | languedoc-souple | rose-garde
+Languedoc Saint-Drézéry | languedoc
+Languedoc Saint-Christol | languedoc
+Languedoc La Méjanelle | languedoc
+Muscat de Frontignan, Frontignan | muscat-mute
+Muscat de Lunel | muscat-mute
+Muscat de Mireval | muscat-mute
+Muscat de Saint-Jean-de-Minervois | muscat-mute
+IGP Pays d'Oc, Pays d'Oc | igp-rouge: merlot, cabernet sauvignon, syrah | igp-blanc: chardonnay, sauvignon, viognier | rose
+IGP Pays d'Hérault, Pays d'Hérault | igp-rouge | igp-blanc | rose
+IGP Saint-Guilhem-le-Désert | languedoc-souple | languedoc-blanc | rose
+IGP Cévennes, Cévennes | igp-rouge | igp-blanc | rose
+IGP Aude, Aude | igp-rouge | igp-blanc | rose
+IGP Gard, Gard | igp-rouge | igp-blanc | rose
+IGP Sable de Camargue, Sable de Camargue, Sables du Golfe du Lion | rose: grenache gris, grenache | igp-rouge | igp-blanc
+IGP Côtes de Thongue, Côtes de Thongue | igp-rouge | igp-blanc | rose
+IGP Côtes de Thau | igp-rouge | igp-blanc | rose
+IGP Coteaux du Pont du Gard | igp-rouge | igp-blanc | rose
+IGP Coteaux de Béziers | igp-rouge | igp-blanc | rose
+IGP Coteaux d'Ensérune | igp-rouge | igp-blanc | rose
+IGP Coteaux de Narbonne | igp-rouge | igp-blanc | rose
+IGP Coteaux de Peyriac | igp-rouge | igp-blanc | rose
+IGP Haute Vallée de l'Aude | igp-rouge | igp-blanc | rose
+IGP Haute Vallée de l'Orb | igp-rouge | igp-blanc | rose
+IGP Cité de Carcassonne | igp-rouge | igp-blanc | rose
+IGP Vicomté d'Aumelas | igp-rouge | igp-blanc | rose
+IGP Le Pays Cathare | igp-rouge | igp-blanc | rose
+IGP Vallée du Paradis | igp-rouge | igp-blanc | rose
+IGP Vallée du Torgan | igp-rouge | igp-blanc | rose
+
+== Roussillon
+Côtes du Roussillon | languedoc-souple: carignan, grenache, syrah | languedoc-blanc: grenache blanc, macabeu | rose
+Côtes du Roussillon Villages | languedoc: carignan, grenache, syrah
+Côtes du Roussillon Les Aspres, Les Aspres | languedoc
+Collioure | languedoc: grenache, mourvèdre, syrah | languedoc-blanc: grenache blanc, grenache gris | rose-garde
+Maury Sec | languedoc: grenache noir
+Maury, Maury Doux | mute-rouge
+Banyuls | mute-rouge
+Banyuls Grand Cru | mute-rouge
+Rivesaltes | mute-ambre
+Muscat de Rivesaltes | muscat-mute
+Grand Roussillon | mute-ambre
+IGP Côtes Catalanes, Côtes Catalanes | languedoc-souple: grenache, carignan | languedoc-blanc: grenache gris, macabeu | rose
+IGP Côte Vermeille, Côte Vermeille | igp-rouge: grenache | igp-blanc: grenache gris | rose
+
+== Sud-Ouest
+Madiran | sud-ouest-tannique
+Pacherenc du Vic-Bilh Sec | gascogne-blanc
+Pacherenc du Vic-Bilh | jurancon
+Saint-Mont, Côtes de Saint-Mont | sud-ouest: tannat, pinenc, cabernet | gascogne-blanc | rose: tannat, cabernet
+Tursan | sud-ouest: tannat, cabernet franc | gascogne-blanc: baroque, gros manseng | rose: cabernet franc, tannat
+Irouléguy | sud-ouest-tannique | gascogne-blanc | rose-garde: tannat, cabernet franc
+Jurançon Sec | gascogne-blanc
+Jurançon | jurancon
+Béarn | sud-ouest: tannat, cabernet franc | gascogne-blanc | rose: tannat, cabernet franc
+Cahors | cahors
+Coteaux du Quercy | sud-ouest: cabernet franc, tannat, malbec | rose: cabernet franc
+Gaillac | sud-ouest: duras, braucol, syrah | blanc-vif: mauzac, loin de l'œil | rose: duras, syrah | moelleux-bordeaux: mauzac, loin de l'œil | bulles: mauzac
+Gaillac Premières Côtes | blanc-vif: mauzac, loin de l'œil
+Fronton, Côtes du Frontonnais | sud-ouest: négrette, syrah | rose: négrette
+Brulhois | sud-ouest: tannat, cabernet franc, merlot | rose: cabernet franc
+Saint-Sardos | sud-ouest: syrah, tannat | rose: syrah, tannat
+Buzet | sud-ouest: merlot, cabernet franc, cabernet sauvignon | bordeaux-blanc | rose: cabernet franc, merlot
+Côtes du Marmandais | sud-ouest: merlot, abouriou, cabernet franc | bordeaux-blanc | rose: merlot
+Côtes de Duras | sud-ouest: merlot, cabernet franc | bordeaux-blanc | rose: merlot | moelleux-bordeaux
+Marcillac | sud-ouest: fer servadou | rose: fer servadou
+Entraygues-Le Fel | sud-ouest: fer servadou, cabernet franc | chenin-sec | rose: fer servadou
+Estaing | sud-ouest: fer servadou, gamay | chenin-sec | rose: gamay
+Côtes de Millau | sud-ouest: gamay, syrah | chenin-sec | rose: gamay
+Bergerac | bordeaux-souple | bordeaux-blanc | rose: merlot, cabernet franc
+Côtes de Bergerac | libournais | moelleux-bordeaux
+Pécharmant | libournais
+Montravel | libournais | bordeaux-blanc
+Côtes de Montravel | moelleux-bordeaux
+Haut-Montravel | moelleux-bordeaux
+Rosette | moelleux-bordeaux
+Saussignac | sauternes
+Monbazillac | sauternes
+Floc de Gascogne | mute-ambre: ugni blanc, colombard, merlot
+IGP Côtes de Gascogne, Côtes de Gascogne | igp-blanc: colombard, ugni blanc, gros manseng | igp-rouge: merlot, tannat | rose
+IGP Comté Tolosan, Comté Tolosan | igp-rouge | igp-blanc | rose
+IGP Côtes du Tarn, Côtes du Tarn | igp-rouge: braucol, duras, syrah | igp-blanc: mauzac, loin de l'œil | rose
+IGP Côtes du Lot, Côtes du Lot | igp-rouge: malbec, merlot | igp-blanc: chardonnay | rose: malbec
+IGP Périgord, Périgord | igp-rouge | igp-blanc | rose
+IGP Landes, Landes | igp-rouge | igp-blanc | rose
+IGP Gers, Gers | igp-rouge | igp-blanc | rose
+IGP Ariège, Ariège | igp-rouge | igp-blanc | rose
+IGP Lavilledieu, Lavilledieu | igp-rouge: négrette, cabernet franc | rose
+IGP Agenais, Agenais | igp-rouge | igp-blanc | rose
+IGP Aveyron, Aveyron | igp-rouge | igp-blanc | rose
+IGP Coteaux de Glanes, Coteaux de Glanes | igp-rouge: merlot, gamay, ségalin | rose
+IGP Thézac-Perricard | igp-rouge: malbec, merlot | rose
+
+== Loire
+Muscadet | muscadet
+Muscadet Sèvre et Maine | muscadet
+Muscadet Coteaux de la Loire | muscadet
+Muscadet Côtes de Grandlieu | muscadet
+Gros Plant du Pays Nantais, Gros Plant | muscadet: folle blanche
+Coteaux d'Ancenis | loire-leger: gamay | moelleux-bordeaux: pinot gris | rose: gamay
+Fiefs Vendéens | loire-leger: pinot noir, gamay, négrette | chenin-sec: chenin, chardonnay | rose: gamay, pinot noir
+Anjou | loire-cabernet | chenin-sec | rose-tendre
+Anjou Villages | loire-cabernet
+Anjou Villages Brissac | loire-cabernet
+Anjou Gamay | loire-leger: gamay
+Anjou-Coteaux de la Loire | chenin-doux
+Rosé d'Anjou | rose-tendre
+Cabernet d'Anjou | rose-tendre: cabernet franc, cabernet sauvignon
+Cabernet de Saumur | rose-tendre: cabernet franc
+Rosé de Loire | rose: cabernet franc, grolleau
+Savennières | chenin-sec
+Savennières Roche aux Moines | chenin-sec
+Coulée de Serrant, Savennières Coulée de Serrant | chenin-sec
+Coteaux du Layon | chenin-doux
+Coteaux de l'Aubance | chenin-doux
+Bonnezeaux | chenin-doux
+Quarts de Chaume | chenin-doux
+Coteaux de Saumur | chenin-doux
+Saumur | loire-cabernet | chenin-sec | rose: cabernet franc | bulles: chenin, chardonnay
+Saumur-Champigny | loire-cabernet
+Saumur Puy-Notre-Dame | loire-cabernet
+Crémant de Loire | bulles: chenin, cabernet franc, chardonnay
+Touraine | loire-leger: gamay, cabernet franc, malbec | loire-sauvignon | rose: gamay, cabernet franc | bulles: chenin
+Touraine Amboise | loire-leger: gamay, malbec, cabernet franc | chenin-sec | rose: gamay
+Touraine Azay-le-Rideau | chenin-sec | rose: grolleau
+Touraine Chenonceaux | loire-sauvignon | loire-leger: malbec, cabernet franc
+Touraine Mesland | loire-leger: gamay, malbec, cabernet franc | chenin-sec | rose: gamay
+Touraine Noble Joué | rose: meunier, pinot noir, pinot gris
+Touraine Oisly | loire-sauvignon
+Bourgueil | loire-cabernet | rose: cabernet franc
+Saint-Nicolas-de-Bourgueil | loire-cabernet | rose: cabernet franc
+Chinon | loire-cabernet | chenin-sec | rose: cabernet franc
+Vouvray | chenin-sec | chenin-doux | bulles: chenin
+Montlouis-sur-Loire, Montlouis | chenin-sec | chenin-doux | bulles: chenin
+Jasnières | chenin-sec
+Coteaux du Loir | loire-leger: pineau d'aunis, gamay | chenin-sec | rose: pineau d'aunis
+Coteaux du Vendômois | loire-leger: pineau d'aunis, pinot noir | chenin-sec | rose: pineau d'aunis
+Cheverny | loire-sauvignon: sauvignon, chardonnay | loire-leger | rose: pinot noir, gamay
+Cour-Cheverny | chenin-sec: romorantin
+Valençay | loire-sauvignon | loire-leger: gamay, malbec, pinot noir | rose: gamay
+Orléans | loire-leger: meunier, pinot noir | blanc-vif: chardonnay | rose: meunier
+Orléans-Cléry | loire-leger: cabernet franc
+Haut-Poitou | loire-leger: cabernet franc, gamay | loire-sauvignon | rose: cabernet franc
+Sancerre | loire-sauvignon | bourgogne-souple | rose: pinot noir
+Pouilly-Fumé, Blanc Fumé de Pouilly | loire-sauvignon
+Pouilly-sur-Loire | blanc-vif: chasselas
+Menetou-Salon | loire-sauvignon | bourgogne-souple | rose: pinot noir
+Quincy | loire-sauvignon
+Reuilly | loire-sauvignon | bourgogne-souple | rose: pinot gris
+Coteaux du Giennois | loire-sauvignon | loire-leger | rose: pinot noir, gamay
+Châteaumeillant | loire-leger: gamay, pinot noir | rose: gamay
+Saint-Pourçain | loire-leger | blanc-vif: tressallier, chardonnay | rose: gamay
+Côtes d'Auvergne | loire-leger: gamay, pinot noir | blanc-vif: chardonnay | rose: gamay
+Côte Roannaise | loire-leger: gamay | rose: gamay
+Côtes du Forez | loire-leger: gamay | rose: gamay
+IGP Val de Loire, Val de Loire | igp-rouge: gamay, cabernet franc | igp-blanc: sauvignon, chardonnay | rose
+IGP Côtes de la Charité | bourgogne-souple | bourgogne-blanc-souple
+IGP Coteaux de Tannay | igp-blanc: melon, chardonnay | igp-rouge: pinot noir, gamay
+IGP Puy-de-Dôme | igp-rouge: gamay, syrah | igp-blanc: chardonnay | rose
+IGP Urfé | igp-rouge: gamay, syrah | igp-blanc: viognier, chardonnay | rose
+IGP Calvados | igp-blanc: auxerrois, pinot gris, chardonnay | igp-rouge: pinot noir
+
+== Charentes
+Pineau des Charentes | mute-ambre: ugni blanc, colombard, merlot
+IGP Charentais, Charentais | igp-rouge: merlot, cabernet | igp-blanc: colombard, chardonnay | rose
+
+== Autres régions de France
+IGP Franche-Comté | igp-blanc: chardonnay | igp-rouge: pinot noir
+IGP Coteaux de Coiffy | igp-blanc: chardonnay, auxerrois | igp-rouge: pinot noir
+IGP Côtes de Meuse, Côtes de Meuse | igp-rouge: pinot noir | igp-blanc: chardonnay, auxerrois | rose: pinot noir
+IGP Haute-Marne | igp-blanc: chardonnay | igp-rouge: pinot noir
+IGP Sainte-Marie-la-Blanche | igp-rouge: pinot noir | igp-blanc: chardonnay, auxerrois
+IGP Saône-et-Loire | igp-rouge: pinot noir, gamay | igp-blanc: chardonnay
+IGP Yonne | igp-blanc: chardonnay | igp-rouge: pinot noir
+IGP Isère, Isère | igp-rouge: persan, gamay | igp-blanc: verdesse, jacquère
+IGP Vin des Allobroges, Vin des Allobroges | savoie-blanc | savoie-rouge
+IGP Île-de-France | igp-blanc: chardonnay, chenin | igp-rouge: pinot noir | rose
+
+== Italie
+Barolo | nebbiolo-grand
+Barbaresco | nebbiolo-grand
+Langhe Nebbiolo, Nebbiolo d'Alba | italie: nebbiolo
+Barbera d'Alba | italie: barbera
+Barbera d'Asti | italie: barbera
+Dolcetto d'Alba | beaujolais-cru: dolcetto
+Gavi | blanc-vif: cortese
+Roero Arneis | blanc-vif: arneis
+Moscato d'Asti | bulles-douces: muscat
+Asti | bulles-douces: muscat
+Chianti Classico | italie
+Chianti | italie
+Brunello di Montalcino | italie-garde
+Rosso di Montalcino | italie
+Vino Nobile di Montepulciano | italie-garde
+Bolgheri | monde-rouge: cabernet sauvignon, merlot, cabernet franc
+Toscana, IGT Toscana | italie: sangiovese, cabernet sauvignon, merlot
+Vernaccia di San Gimignano | blanc-vif: vernaccia
+Amarone della Valpolicella, Amarone | italie-riche
+Valpolicella Ripasso | italie: corvina, rondinella
+Valpolicella | beaujolais-cru: corvina, rondinella
+Soave | blanc-vif: garganega
+Prosecco | bulles: glera
+Franciacorta | champagne: chardonnay, pinot noir
+Lambrusco | bulles: lambrusco
+Montepulciano d'Abruzzo | italie: montepulciano
+Taurasi | italie-garde: aglianico
+Aglianico del Vulture | italie-garde: aglianico
+Primitivo di Manduria | italie: primitivo
+Etna | italie: nerello mascalese | blanc-vif: carricante
+Nero d'Avola | italie: nero d'avola
+
+== Espagne
+Rioja | espagne-garde: tempranillo, grenache | blanc-vif: viura | rose: grenache
+Ribera del Duero | espagne-garde
+Toro | espagne-garde
+Priorat, Priorato | espagne-riche
+Montsant | espagne-riche
+Bierzo | rhone-sud: mencía | blanc-vif: godello
+Navarra | espagne-garde: tempranillo, grenache | rose: grenache
+Jumilla | espagne-riche: monastrell
+Rías Baixas | blanc-vif: albariño
+Rueda | blanc-vif: verdejo
+Valdeorras | blanc-vif: godello
+Cava | bulles: macabeu, xarel·lo, parellada
+Xérès, Jerez, Sherry | xeres | mute-ambre: pedro ximénez, palomino
+
+== Portugal
+Porto | porto
+Madère, Madeira | mute-ambre: malvoisie, boal, sercial, verdelho
+Douro | espagne-garde: touriga nacional, touriga franca, tinta roriz | blanc-vif: rabigato, viosinho
+Dão | espagne-garde: touriga nacional, alfrocheiro | blanc-vif: encruzado
+Alentejo | espagne-riche: aragonez, trincadeira | igp-blanc
+Bairrada | espagne-garde: baga | blanc-vif: bical
+Vinho Verde | blanc-vif: loureiro, alvarinho
+
+== Allemagne, Autriche et Suisse
+Mosel, Moselle allemande | riesling-allemand
+Rheingau | riesling-allemand
+Pfalz, Palatinat | riesling-allemand
+Wachau | riesling-allemand: grüner veltliner, riesling
+Kamptal | riesling-allemand: grüner veltliner, riesling
+Valais | savoie-blanc: chasselas, petite arvine | savoie-rouge: pinot noir, gamay, cornalin
+Lavaux | savoie-blanc: chasselas
+
+== Hongrie
+Tokaj, Tokaji | sauternes: furmint, hárslevelű | chenin-sec: furmint
+
+== Reste du monde
+Napa Valley, Napa | monde-rouge: cabernet sauvignon | monde-blanc: chardonnay
+Sonoma | monde-rouge: pinot noir, zinfandel, cabernet sauvignon | monde-blanc: chardonnay
+Willamette Valley | bourgogne-village | monde-blanc: pinot gris, chardonnay
+Mendoza | monde-rouge: malbec | monde-blanc: chardonnay, torrontés
+Maipo, Valle del Maipo | monde-rouge: cabernet sauvignon, carménère
+Colchagua | monde-rouge: carménère, syrah, cabernet sauvignon
+Casablanca | monde-blanc: sauvignon, chardonnay | bourgogne-souple
+Barossa Valley, Barossa | monde-rouge: syrah
+McLaren Vale | monde-rouge: syrah, grenache
+Margaret River | monde-rouge: cabernet sauvignon | monde-blanc: chardonnay, sauvignon
+Marlborough | monde-blanc: sauvignon | bourgogne-souple
+Central Otago | bourgogne-village
+Stellenbosch | monde-rouge: cabernet sauvignon, merlot, pinotage | monde-blanc: chenin, chardonnay
+Swartland | monde-rouge: syrah, grenache | monde-blanc: chenin
+Bekaa, Vallée de la Bekaa | rhone-sud: cinsault, cabernet sauvignon, syrah | monde-blanc: viognier, chardonnay

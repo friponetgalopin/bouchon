@@ -19,27 +19,47 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [x] [M] Import .xlsx et .csv avec aperçu
 - [ ] [XS] Importer la vraie cave et comparer les totaux à ceux du tableur
 
-Étape 2, « se repérer et noter » : construite et testée, à cocher une fois en ligne.
+Étape 2, « se repérer et noter », en ligne depuis le 2026-12-23 :
 
-- [ ] [M] Quatre lieux reconnaissables : la porte, la cave rangée par urgence, une page par bouteille, le profil en lignes
-- [ ] [M] Le bouchon : une touche, puis « Boire » ou « Ajouter », avec annulation
-- [ ] [S] L'étoile « vin exceptionnel », jamais proposée d'elle-même
-- [ ] [S] Export .xlsx (cave et journal), relu à l'identique par l'import
+- [x] [M] Quatre lieux reconnaissables : la porte, la cave rangée par urgence, une page par bouteille, le profil en lignes
+- [x] [M] Le bouchon : une touche, puis « Boire » ou « Ajouter », avec annulation
+- [x] [S] L'étoile « vin exceptionnel », jamais proposée d'elle-même
+- [x] [S] Export .xlsx (cave et journal), relu à l'identique par l'import
 
 Étapes suivantes, validées une par une :
 
 - [ ] [M] Fichier des appellations : couleur, cépages, goût, garde et accords préremplis
-- [ ] [M] Écran « Ce soir » : un plat, un moment, une bouteille et la raison
+- [ ] [M] Vérifier les 268 appellations absentes de `app/sources.csv` (surtout IGP et vins étrangers)
+- [ ] [S] Recouper les 223 gardes à source unique et trancher les 24 divergentes (colonne `etat` de `app/sources.csv`), d'abord Monbazillac, Saussignac, Irouléguy
+- [ ] [M] Conseiller : une phrase, une bouteille de la cave et ses raisons (remplace l'écran « Ce soir »)
+- [ ] [S] Faire relire les 21 plats sans `source`, la colonne `accords_a_relire` et les quatre notes de structure de `app/profils.csv`
+- [ ] [M] Repas complet : un menu, un vin de la cave par plat
+- [ ] [XS] Faire relire les pénalités d'ordre de service et les temps au frigo (`app/repas.py`)
 - [ ] [S] Prévenir quand un vin étoilé arrive en fin de garde
 - [ ] [XS] Export .csv, date du dernier export et rappel après 30 jours
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
 - [ ] [M] Page Synthèse : chiffres clés, à ouvrir en priorité, statuts, décennies, top 10, appellations, régions
 - [ ] [S] Tout effacer (cave et journal)
+- [ ] [S] Garder la valeur du jour dans chaque mouvement — le bilan compte la valeur bue au prix d'aujourd'hui (raccourci)
+- [ ] [XS] Horizon : relire la liste `REPERES` d'`app/horizon.py` (vins proposés à l'achat), écrite de mémoire comme les gardes
+- [ ] [M] Carnet de dégustation : noter ce qu'on boit, en déduire ses goûts (`/carnet`)
+- [ ] [XS] Carte des vins : l'imprimer pour de vrai et la faire scanner par un invité, puis fusionner la branche
+- [ ] [XS] À l'aveugle : jouer une vraie soirée à table, puis fusionner la branche
 
 ## Améliorations
 
+- [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
+- [ ] [XS] Relire goût, accords et garde d'`app/appellations_ajouts.txt`, repris de l'appellation parente
+- [ ] [XS] Vins connus : `telecharger_sirene` s'arrête à 10 000 exploitants dans l'Hérault, le reste a été relu à part (raccourci)
+- [ ] [S] Export .xlsx : ajouter la carte (vins écartés, mots pour les invités) et les parties à l'aveugle
+- [ ] [S] Sans réseau : choisir la place de la bouteille bue quand un vin en occupe plusieurs
+- [ ] [S] Horizon : proposer à l'achat d'après les goûts du carnet
+- [ ] [S] Casiers : choisir l'ordre des casiers, et une orientation de rangement par colonne
+- [ ] [S] Essayer la cave sans réseau sur un iPhone et un Android : installer, mode avion, boire, rentrer un vin, revenir
 - [ ] [XS] Mesurer le temps d'ouverture sur un vrai téléphone
 
 ## Pistes long terme
 
+- [ ] [S] Repas : élargir la recherche (`FAISCEAU`, `CANDIDATS`) si une grande cave donne un choix étrange (raccourci)
+- [ ] [S] Repas : imprimer la carte du menu avec ses vins
 - [ ] [S] Création de cave : supprimer les caves restées vides, ou inviter, si le plafond de 50 gêne

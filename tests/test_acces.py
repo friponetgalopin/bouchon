@@ -90,9 +90,10 @@ def test_une_cave_ne_voit_ni_ne_touche_une_autre(logged, conn, cave):
         logged.post(f"/vins/{secret}", data={"domaine": "Volé"}),
         logged.post(f"/vins/{secret}/boire"),
         logged.post(f"/vins/{secret}/etoile", data={"etoile": "1"}),
+        logged.post(f"/vins/{secret}/type", data={"couleur": "rouge"}),
         logged.delete(f"/vins/{secret}"),
     ]
-    assert [r.status_code for r in refus] == [404] * 7
+    assert [r.status_code for r in refus] == [404] * 8
     assert logged.post(f"/mouvements/{mouvement}/annuler").status_code == 409
     # Un import remplace ma cave, jamais celle des autres.
     fichier = {"fichier": ("c.csv", b"Domaine,Quantite\nNeuf,1\n")}

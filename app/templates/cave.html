@@ -2,7 +2,7 @@
 {% from "macros.html" import icone %}
 {% block page %}
 <div class="titre">
-  <h1>Cave</h1>
+  <h1 class="visually-hidden">Cave</h1>
   <button class="btn grand-ecran" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
 </div>
 <form id="filtres" class="filtres" action="/" method="get" hx-get="/partials/vins" hx-target="#resultats" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">

@@ -1,3 +1,4 @@
+{% set cible = "#vin" %}
 {% from "macros.html" import etoile_grande, icone, jauge %}
 <div class="vin-tete {{ 'vin-etoile' if w.etoile else 's-' ~ w.classe }}">
   <p class="vin-nav"><a href="/">{{ icone("retour") }}Cave</a><button class="lien" type="button" hx-get="/partials/vins/{{ w.id }}/modifier" hx-target="#fenetre-contenu">Modifier</button></p>
@@ -9,15 +10,27 @@
 </div>
 <div class="vin-corps">
   <div class="vin-garde s-{{ w.classe }}">
-    <p><strong>{{ w.statut }}</strong>{% if w.garde_fin %}<span>{% if w.statut == "Trop jeune" %}à partir de {{ w.garde_debut }}{% elif w.statut == "Passé" %}depuis fin {{ w.garde_fin }}{% else %}jusqu'à fin {{ w.garde_fin }}{% endif %}</span>{% endif %}</p>
+    <p><strong>{{ w.statut }}</strong>{% if w.garde_fin %}<span>{% if w.statut == "Trop jeune" %}à partir de {{ w.garde_debut }}{% elif w.estimee and w.reste < 0 %}sans tarder{% elif w.statut == "Passé" %}depuis fin {{ w.garde_fin }}{% else %}jusqu'à fin {{ w.garde_fin }}{% endif %}{% if w.estimee %}, estimation{% endif %}</span>{% endif %}</p>
     {% if w.jauge is not none %}{{ jauge(w) }}<p class="vin-bornes"><span>{{ w.garde_debut }}</span><span>{{ w.garde_fin }}</span></p>{% endif %}
   </div>
   <dl class="lignes">
     <div><dt>En cave</dt><dd>{{ w.quantite }} bouteille{{ "s" if w.quantite > 1 }}</dd></div>
+    {% if w.ou %}<div><dt>Place</dt><dd><a href="/casiers?vin={{ w.id }}">{{ w.ou }}</a></dd></div>{% endif %}
+    {% if w.a_ranger %}<div><dt>À ranger</dt><dd><a href="/casiers?ranger={{ w.id }}">{{ w.a_ranger }} bouteille{{ "s" if w.a_ranger > 1 }}</a></dd></div>{% endif %}
+    {% if w.types %}<div><dt>Type</dt><dd class="vin-types">{% for t in w.types %}<button class="btn" type="button" hx-post="/vins/{{ w.id }}/type" hx-vals='{"couleur": "{{ t }}"}' hx-target="#vin" hx-disabled-elt=".vin-types button">{{ t|capitalize }}</button>{% endfor %}</dd></div>{% elif w.couleur %}<div><dt>Type</dt><dd>{{ w.couleur|capitalize }}</dd></div>{% endif %}
+    {% if w.profil %}
+    <div><dt>Cépages</dt><dd>{{ w.profil.cepages|capitalize }}</dd></div>
+    <div><dt>Goût</dt><dd>{{ w.profil.gout }}</dd></div>
+    <div><dt>Avec</dt><dd>{{ w.profil.avec }}</dd></div>
+    <div><dt>Servir</dt><dd>{{ w.profil.servir }}</dd></div>
+    {% endif %}
     {% if w.valeur is not none %}<div><dt>Valeur</dt><dd>{{ w.valeur|euros(True) }} pièce{% if w.quantite > 1 %}, {{ w.total|euros }} en tout{% endif %}</dd></div>{% endif %}
     {% if w.prix_achat is not none or w.date_achat %}<div><dt>Achat</dt><dd>{{ w.prix_achat|euros(True) }}{% if w.date_achat %} le {{ w.date_achat|jjmmaaaa }}{% endif %}</dd></div>{% endif %}
     {% if w.notes %}<div><dt>Notes</dt><dd class="vin-notes">{{ w.notes }}</dd></div>{% endif %}
   </dl>
+  {% if w.couleur %}<a class="btn large" href="/conseil?vin={{ w.id }}">Trouver un plat pour ce vin</a>{% endif %}
+  {% if w.profil %}<p class="muted small">Cépages, goût, accords et service : ce qui est courant en {{ w.connue }}, pas forcément pour cette bouteille.</p>{% endif %}
+  <div hx-get="/partials/carnet/vin/{{ w.id }}" hx-trigger="load" hx-target="this"></div>
   <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
     <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
     <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>
@@ -30,8 +43,9 @@
 </div>
 <div class="vin-actions">
   <div role="status">
-    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#vin" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
+    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if bue %}<a href="/carnet/noter?vin={{ w.id }}">Noter</a>{% endif %}{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#vin" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
     {% if erreur %}<p class="bandeau bandeau-erreur">{{ erreur }}</p>{% endif %}
+    {% include "partials/_place.html" %}
   </div>
   <button id="boire" class="btn btn-primary" type="button" hx-post="/vins/{{ w.id }}/boire" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button"{% if not w.quantite %} disabled{% endif %}>{{ icone("verre") }}Boire</button>
   <button id="ajouter" class="btn" type="button" hx-post="/vins/{{ w.id }}/ajouter" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button">{{ icone("plus") }}Ajouter</button>
