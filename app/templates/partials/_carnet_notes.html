@@ -1,0 +1,21 @@
+{% from "macros.html" import nom %}
+{% from "partials/_verre.html" import verre %}
+{% for titre, notes in mois.items() %}
+<section class="stack-s">
+  <h3 class="titre-liste">{{ titre }}</h3>
+  <ul class="liste notes">{% for d in notes %}
+    <li><a href="/carnet/{{ d.id }}">
+      {{ verre(d.note, d.couleur) }}
+      <span class="note-texte">
+        <span>{% if d.domaine %}{{ nom(d) }}{% if d.appellation %} <span class="cuvee">{{ d.appellation }}</span>{% endif %}{% else %}<strong>{{ d.appellation }}</strong>{% if d.millesime %} <span class="millesime">{{ d.millesime }}</span>{% endif %}{% endif %}</span>
+        <small><b>{{ d.avis }}</b>, le {{ d.jour }}{% if d.plat %}, avec {{ d.plat }}{% endif %}</small>
+        {% if d.reproches %}<small>{{ d.reproches|join(", ")|capitalize }}</small>{% endif %}
+        {% if d.commentaire %}<small class="note-mot">{{ d.commentaire }}</small>{% endif %}
+        {% if d.surprise %}<small class="note-surprise">{{ d.surprise }}</small>{% endif %}
+      </span>
+    </a></li>
+  {% endfor %}</ul>
+</section>
+{% else %}<div class="empty"><p>Aucune note ne correspond à « {{ q }} ».</p></div>
+{% endfor %}
+{% if reste %}<button class="btn large" type="button" hx-get="/partials/carnet?tout=1&amp;q={{ q|urlencode }}" hx-target="#notes" hx-disabled-elt="this">Voir {% if reste > 1 %}les {{ reste }} autres{% else %}la dernière{% endif %}</button>{% endif %}

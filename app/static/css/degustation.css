@@ -1,0 +1,90 @@
+/* Le carnet et la page « Noter ». Chargé seulement par ces pages, après cave.css. */
+@layer tokens {
+  :root {
+    --robe-rouge: var(--color-accent);
+    --robe-blanc: #dfc25a;
+    --robe-rose: #e59a8b;
+    --robe-bulles: #ead593;
+    --robe-doux: #c9822b;
+    --gout-moins: var(--attendre-ink);
+  }
+}
+
+@layer layout {
+  .carnet { display: grid; gap: var(--space-5); & > *, & .carnet-corps > * { min-width: 0; } }
+  .carnet-tete { display: grid; gap: var(--space-2); justify-items: start; & .btn { margin-top: var(--space-2); } }
+  .carnet-corps { display: grid; gap: var(--space-5); align-items: start; }
+  .noter, .noter-form { display: grid; gap: var(--space-4); max-width: 34rem; }
+  .noter { margin-inline: auto; gap: var(--space-3); & h1 { font-size: var(--step-2); } & h1 + .muted { margin-top: calc(-1 * var(--space-3)); } }
+}
+
+@media (min-width: 60rem) {
+  @layer layout { .carnet-corps { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
+}
+
+@layer components {
+  .coupe { position: absolute; width: 0; height: 0; }
+  .verre { flex: none; width: 2rem; height: 2.75rem; }
+  .verre-trait { fill: none; stroke: var(--color-mute); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .verre-vin { fill: var(--robe); }
+  .v-rouge { --robe: var(--robe-rouge); }
+  .v-blanc { --robe: var(--robe-blanc); }
+  .v-rose { --robe: var(--robe-rose); }
+  .v-bulles { --robe: var(--robe-bulles); }
+  .v-doux { --robe: var(--robe-doux); }
+
+  /* Goûts : une réglette de 1 à 5 par trait */
+  .portrait { font: 500 var(--step-1) / 1.45 var(--font-title); text-wrap: pretty; }
+  .gouts { display: grid; }
+  .gout { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--space-3); align-items: baseline; padding-block: var(--space-2); }
+  .gout-nom { font-weight: 550; }
+  .gout-note { color: var(--color-mute); font-size: var(--step--1); & b { color: var(--color-ink); } }
+  .gout-axe {
+    --ton: var(--color-accent); grid-column: 1 / -1; grid-row: 2; width: 100%; height: 0.875rem; overflow: visible;
+    & path { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+    & .gout-fond { stroke: var(--color-line); }
+    & .gout-moyenne { stroke: var(--color-mute); }
+    & .gout-ecart { stroke: var(--ton); }
+    & .gout-point { stroke: var(--ton); stroke-width: 10; stroke-linecap: round; }
+  }
+  .gout-moins { --ton: var(--gout-moins); }
+  .legende { display: flex; justify-content: space-between; }
+  .commentaire .titre-liste { margin-top: var(--space-3); }
+
+  .notes {
+    & li { padding: 0; }
+    & a { flex: 1; min-width: 0; display: flex; gap: var(--space-3); padding: var(--space-3); color: inherit; text-decoration: none; border-radius: var(--radius-card); }
+    & a:hover { background: var(--color-paper); }
+    & small { display: block; color: var(--color-mute); font-size: var(--step--1); }
+    & small b { color: var(--color-ink); font-weight: 600; }
+  }
+  .note-texte { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+  .notes .note-mot { margin-top: var(--space-1); color: var(--color-ink); white-space: pre-line; }
+  .notes .note-surprise { margin-top: var(--space-1); color: var(--color-accent); font-weight: 600; }
+
+  /* Noter : cinq verres de plus en plus pleins */
+  .verres, .reproches { border: 0; min-width: 0; & legend { margin-bottom: var(--space-2); font-weight: 600; } }
+  .verres {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-1);
+    & > label:not(.case) {
+      position: relative; display: grid; justify-items: center; align-content: start; gap: var(--space-1); padding: var(--space-2) 0; cursor: pointer;
+      border: 2px solid transparent; border-radius: var(--radius); font-size: var(--step--1); line-height: 1.25; text-align: center; color: var(--color-mute);
+      & input { position: absolute; opacity: 0; }
+      & .verre { width: 2.75rem; height: 3.75rem; }
+      &:hover { background: var(--color-input); }
+      &:has(:checked) { border-color: var(--color-accent); background: var(--color-surface); color: var(--color-ink); font-weight: 600; }
+      &:has(:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+    }
+    & > .field-error { grid-column: 1 / -1; }
+  }
+  .verres-abimee { grid-column: 1 / -1; margin-top: var(--space-2); & small { display: block; color: var(--color-mute); font-size: var(--step--1); } }
+  .reproches {
+    display: flex; flex-wrap: wrap; gap: var(--space-2);
+    & legend { float: left; width: 100%; }
+    & label { position: relative; cursor: pointer; }
+    & input { position: absolute; opacity: 0; }
+    & span { display: grid; place-content: center; min-height: var(--tap); padding-inline: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); }
+    & :checked + span { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-surface); }
+    & :focus-visible + span { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  }
+}

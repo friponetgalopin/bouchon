@@ -27,6 +27,7 @@
   </dl>
   {% if w.couleur %}<a class="btn large" href="/conseil?vin={{ w.id }}">Trouver un plat pour ce vin</a>{% endif %}
   {% if w.profil %}<p class="muted small">Cépages, goût, accords et service : ce qui est courant en {{ w.connue }}, pas forcément pour cette bouteille.</p>{% endif %}
+  <div hx-get="/partials/carnet/vin/{{ w.id }}" hx-trigger="load" hx-target="this"></div>
   <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
     <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
     <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>
@@ -39,7 +40,7 @@
 </div>
 <div class="vin-actions">
   <div role="status">
-    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#vin" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
+    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if bue %}<a href="/carnet/noter?vin={{ w.id }}">Noter</a>{% endif %}{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#vin" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
     {% if erreur %}<p class="bandeau bandeau-erreur">{{ erreur }}</p>{% endif %}
   </div>
   <button id="boire" class="btn btn-primary" type="button" hx-post="/vins/{{ w.id }}/boire" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button"{% if not w.quantite %} disabled{% endif %}>{{ icone("verre") }}Boire</button>

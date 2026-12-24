@@ -41,6 +41,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Tout effacer (cave et journal)
 - [ ] [S] Garder la valeur du jour dans chaque mouvement — le bilan compte la valeur bue au prix d'aujourd'hui (raccourci)
 - [ ] [XS] Horizon : relire la liste `REPERES` d'`app/horizon.py` (vins proposés à l'achat), écrite de mémoire comme les gardes
+- [ ] [M] Carnet de dégustation : noter ce qu'on boit, en déduire ses goûts (`/carnet`)
+- [ ] [XS] Ajouter le carnet à l'export .xlsx : il n'est aujourd'hui que dans la base du serveur
 
 ## Améliorations
 

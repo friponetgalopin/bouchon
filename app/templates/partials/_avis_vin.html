@@ -1,0 +1,6 @@
+{# Sur la page d'une bouteille : ton avis, ou ce que tes goûts en disent #}
+<dl class="lignes">
+  {% for d in siennes[:3] %}<div><dt>{{ "Ton avis" if loop.first }}</dt><dd><a href="/carnet/{{ d.id }}">{{ d.avis }}</a>, le {{ d.jour }}</dd></div>{% endfor %}
+  {% if a %}<div><dt>Pour toi</dt><dd>{{ a.verdict }}{% if a.ecart >= 0.25 and a.pour %} : {{ a.pour|join(", ") }}{% elif a.ecart <= -0.25 and a.contre %} : {{ a.contre|join(", ") }}{% endif %}</dd></div>{% endif %}
+  <div><dt>Carnet</dt><dd><a href="/carnet/noter?vin={{ w.id }}">Noter ce vin</a></dd></div>
+</dl>
