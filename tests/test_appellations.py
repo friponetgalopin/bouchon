@@ -85,7 +85,11 @@ def test_sources_coherentes():
         assert a.nom == nom and type_ in a.profils, s
         assert s["source"].startswith("https://") and re.fullmatch(r"(\d+-)?\d+\+?|jeune|", s["garde"]), s
         p = a.profils[type_]
-        if m := re.fullmatch(r"(?:\d+-)?(\d+)", s["garde"]):  # la garde affichée finit à l'année que dit la source
+        assert s["etat"] in ("", "recoupée", "divergente"), s
+        assert bool(s["etat"]) == bool(s["source_seconde"]) == bool(s["fin_seconde"]), s
+        assert bool(s["garde_retenue"]) == (s["etat"] == "divergente"), s
+        # la garde affichée finit à l'année que dit la source
+        if m := re.fullmatch(r"(?:\d+-)?(\d+)", s["garde_retenue"] or s["garde"]):
             assert p["fin"] == m[1], s
 
 

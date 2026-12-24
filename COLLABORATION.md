@@ -20,7 +20,7 @@ Format d'une entrée :
 ## 2026-12-24 — Gardes, cépages et accords vérifiés sur sources (Claude)
 
 - Fait : 252 appellations sur 520 lues sur une source, soit 417 couples appellation et couleur sur 919. Garde chiffrée
-  par la source pour 347 : 71 confirmées, 276 corrigées. Pour les 70 autres, la source dit « à boire jeune » ou rien.
+  par la source pour 347 : 72 gardées telles quelles, 275 changées par rapport à la mémoire. Pour les 70 autres, la source dit « à boire jeune » ou rien.
 - Données : `app/sources.csv` (nouveau) garde pour chaque ligne la garde, les cépages et les accords lus, avec l'adresse
   de la page. `appellations.py` le lit et remplace la garde du profil. Une appellation absente n'est pas vérifiée. Rien
   en base, rien ne sort du serveur.
@@ -37,7 +37,17 @@ Format d'une entrée :
   d'Anjou n'est plus « trop sec » pour des fraises (`conseil.py`).
 - À relire : `plats.csv` a une colonne `source`, vide pour 21 plats sur 85. `profils.csv` a une colonne
   `accords_a_relire` : 62 accords sur 242. Force, tanin, acidité et sucre restent rédigés de mémoire.
-- Attention : une seule source par garde, et elle est parfois courte (Gigondas 10 ans, Arbois blanc 3 ans).
+- Deuxième source cherchée pour les gardes : sur 347, 100 recoupées, 24 divergentes, 223 à source unique (colonne `etat`).
+  Elle vient surtout des deux tableaux d'iDealwine, par type de vin et non par appellation, qui se disent indicatifs ;
+  sinon du comité des vins du Jura, d'un guide des AOP de Loire (éditeur non identifié) et de Vinatis.
+- Décision : `fin_seconde` va de la fin de la « jeunesse » à la fin de la « maturité » d'iDealwine (jusqu'à celle des
+  premiers crus pour les villages de Bourgogne). Recoupée si la première source y tombe, à un an près en bas.
+- Décision : quand elles divergent, l'appli prend la borne de la deuxième source la plus proche de la première (Arbois
+  blanc 8 ans et non 3, Corton-Charlemagne 20 et non 30) — écarté : la plus longue, qui ferait attendre trop tard.
+- Attention : Monbazillac reste à 10 ans et « divergente » : Vinatis donne la même fourchette que Hachette, peut-être
+  recopiée, et jusqu'à 20 ans sur certains millésimes ; l'INAO parle d'un « prodigieux vin de garde », sans chiffre.
+- Chiffres : 520 appellations, et 591 noms reconnus avec les autres écritures (Moulis, Moulis-en-Médoc). Le 591 annoncé
+  le 23/12 comptait ces noms.
 - Attention : le Meursault de la cave de test passe de 2019 à 2014. Avec 2019, « un seul vin pour tout le repas »
   choisissait un Maury et laissait le plat principal sans verre (`repas.py`, → TODO.md).
 

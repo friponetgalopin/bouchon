@@ -2,6 +2,7 @@
 
 Rien n'est écrit en base : corriger appellations.txt, profils.csv ou sources.csv corrige toutes les caves.
 sources.csv garde ce qu'une source publiée dit d'une appellation. Une appellation absente n'a pas été vérifiée.
+Colonne etat : « recoupée », deux sources d'accord ; « divergente », l'appli suit garde_retenue ; vide, une source.
 """
 
 import csv
@@ -86,7 +87,8 @@ def _index() -> dict[str, Appellation]:
             for c in choix:
                 cle, _, cepages = c.partition(":")
                 profil = profils()[cle.strip()]
-                lue = sources().get((noms[0], profil["type"]), {}).get("garde", "")
+                s = sources().get((noms[0], profil["type"]), {"garde": "", "garde_retenue": ""})
+                lue = s["garde_retenue"] or s["garde"]
                 par_type[profil["type"]] = (
                     profil | {"cepages": cepages.strip() or profil["cepages"]} | _garde(profil, lue)
                 )

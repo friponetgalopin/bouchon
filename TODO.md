@@ -30,7 +30,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 - [ ] [M] Fichier des appellations : couleur, cépages, goût, garde et accords préremplis
 - [ ] [M] Vérifier les 268 appellations absentes de `app/sources.csv` (surtout IGP et vins étrangers)
-- [ ] [S] Recouper avec une deuxième source les gardes les plus courtes : Gigondas, Arbois, Côtes du Jura, Rully, Irouléguy
+- [ ] [S] Recouper les 223 gardes à source unique et trancher les 24 divergentes (colonne `etat` de `app/sources.csv`), d'abord Monbazillac, Saussignac, Irouléguy
 - [ ] [M] Conseiller : une phrase, une bouteille de la cave et ses raisons (remplace l'écran « Ce soir »)
 - [ ] [S] Faire relire les 21 plats sans `source`, la colonne `accords_a_relire` et les quatre notes de structure de `app/profils.csv`
 - [ ] [XS] Repas à un seul vin : ne jamais laisser le plat principal sans verre (`app/repas.py`)
