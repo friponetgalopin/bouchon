@@ -52,7 +52,7 @@ def page(request: Request, q: str = "", conn=Depends(db.get_db), cave: int = Dep
     return render(
         request,
         "carnet.html",
-        onglet="profil",
+        onglet="carnet",
         g=g,
         a_noter=a_noter,
         portrait=calcul.portrait(g),
@@ -116,7 +116,7 @@ def _formulaire(request: Request, d: dict, en_cave: bool, erreurs: dict | None =
         "noms": appellations.noms(),
         "aujourdhui": garde.today().isoformat(),
     }
-    return render(request, "noter.html" if page else "partials/_noter.html", onglet="profil", **ctx)
+    return render(request, "noter.html" if page else "partials/_noter.html", onglet="carnet", **ctx)
 
 
 @router.get("/carnet/noter")
@@ -134,6 +134,7 @@ def noter(
         if not row:
             raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
         d |= {c: row[c] for c in degustation.COPIES} | {"wine_id": row["id"]}
+        d["plat"] = degustation.dernier_plat(conn, cave, vin, garde.today())
     return _formulaire(request, d, vin is not None, page=True)
 
 

@@ -99,7 +99,7 @@
   <section class="stack-m">
     <h2>Avant de passer à table</h2>
     <ul class="preparer">
-      {% for w, n, avance, geste in sorties %}<li><span class="preparer-n">{{ n }}</span><p>{{ nom(w) }}<br><span class="muted">{{ geste or "Appellation inconnue : température à ton goût." }}</span></p></li>{% endfor %}
+      {% for w, n, avance, geste in sorties %}<li><span class="preparer-n">{{ n }}</span><p>{{ nom(w) }}<br><span class="muted">{{ geste or "Appellation inconnue : température à ton goût." }}</span>{% if w.ou %}<br><a href="/casiers?vin={{ w.id }}">{{ w.ou }}</a>{% endif %}</p></li>{% endfor %}
     </ul>
     <p>{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if valeur %}, {{ valeur|euros }}{% if sans_prix %} sans compter {{ sans_prix }} vin{{ "s" if sans_prix > 1 }} sans prix{% endif %}{% endif %}. Compté à un verre par plat et par personne, deux sur le plat principal.</p>
     {% if bouteilles %}<button class="btn btn-primary" type="button" hx-post="/repas/sortir" hx-vals='{{ envoi|tojson }}' hx-target="#fenetre-contenu" hx-disabled-elt="this">{{ icone("verre") }}Sortir {{ "ces " ~ bouteilles ~ " bouteilles" if bouteilles > 1 else "cette bouteille" }}</button>{% endif %}

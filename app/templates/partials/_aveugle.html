@@ -78,7 +78,7 @@
         <ul>{% for x in j.lignes %}<li class="{{ 'trouve' if x.juste else 'rate' }}">{{ icone("coche" if x.juste else "fermer") }}<span><span class="visually-hidden">{{ "Trouvé :" if x.juste else "Raté :" }}</span> {{ x.dit }}</span></li>{% endfor %}</ul></li>
       {% endfor %}
     </ol>
-    {% if m.wine_id in encore %}<a class="btn btn-primary" href="/vins/{{ m.wine_id }}">Voir la bouteille</a>{% endif %}
+    {% if m.wine_id in encore %}<a class="btn btn-primary" href="/vins/{{ m.wine_id }}">Voir la bouteille</a><a class="btn" href="/carnet/noter?vin={{ m.wine_id }}">Noter ce vin</a>{% endif %}
     <a class="btn" href="/aveugle/table">Cacher une autre bouteille</a>
   </div>
 </div>

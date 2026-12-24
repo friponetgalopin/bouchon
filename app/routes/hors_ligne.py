@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from app import db, garde, vins
+from app import casiers, db, garde, vins
 from app.acces import current_cellar
 from app.routes.cave import GESTES, lire_saisie
 from app.web import render
@@ -17,7 +17,7 @@ from app.web import render
 router = APIRouter()
 # Ce que le téléphone garde. Ni prix ni valeur : inutiles devant les casiers, autant ne pas les laisser traîner.
 GARDES = ("id", "domaine", "cuvee", "appellation", "region", "couleur", "millesime", "quantite", "etoile")
-GARDES += ("statut", "classe", "phrase", "notes")
+GARDES += ("statut", "classe", "phrase", "notes", "ou")
 
 
 def _copie(titre: str, w: dict) -> dict:
@@ -25,7 +25,8 @@ def _copie(titre: str, w: dict) -> dict:
     return {c: w[c] for c in GARDES} | {"groupe": titre} | {c: profil.get(c, "") for c in ("gout", "avec", "servir")}
 
 
-def copie(tous: list[dict]) -> list[dict]:
+def copie(conn: sqlite3.Connection, cave: int, tous: list[dict]) -> list[dict]:
+    casiers.situer(conn, cave, tous)
     return [_copie(titre, w) for titre, groupe in vins.par_urgence(tous) for w in groupe]
 
 
@@ -36,7 +37,8 @@ def page(request: Request):
 
 @router.get("/api/hors-ligne")
 def cave_a_garder(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    corps = json.dumps({"cave": cave, "vins": copie(vins.tous(conn, cave, garde.today()))}, ensure_ascii=False)
+    gardes = copie(conn, cave, vins.tous(conn, cave, garde.today()))
+    corps = json.dumps({"cave": cave, "vins": gardes}, ensure_ascii=False)
     etag = f'"{hashlib.md5(corps.encode()).hexdigest()}"'
     # Caddy peut affaiblir l'empreinte en compressant (W/"…") : on compare sans ce préfixe.
     if request.headers.get("if-none-match", "").removeprefix("W/") == etag:
@@ -117,4 +119,4 @@ def recevoir(g: Geste, conn=Depends(db.get_db), cave: int = Depends(current_cell
     except vins.MouvementRefuse as e:
         return JSONResponse({"detail": str(e)}, status_code=409)
     row = vins.un(conn, cave, wine_id) if wine_id else None
-    return {"id": wine_id, "vin": copie([vins.enrichir(row, garde.today())])[0] if row else None}
+    return {"id": wine_id, "vin": copie(conn, cave, [vins.enrichir(row, garde.today())])[0] if row else None}

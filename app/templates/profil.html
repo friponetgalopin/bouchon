@@ -7,18 +7,12 @@
   {% include "partials/_code.html" %}
   {% include "partials/_chiffres.html" %}
   <div class="reglages">
-    <a href="/bilan">{{ icone("verre") }}<span>Bilan<small>L'année en bouteilles, la cave en chiffres, le journal</small></span></a>
-    <a href="/horizon">{{ icone("bouteilles") }}<span>Horizon<small>Quoi ouvrir et racheter sur 15 ans</small></span></a>
-    <a href="/carnet">{{ icone("verre") }}<span>Carnet de dégustation<small>Ce que tu as bu, et ce que tu aimes</small></span></a>
     <details id="importer"{% if not nb_vins %} open{% endif %}>
       <summary>{{ icone("envoyer") }}<span>Importer un tableur<small>Fichier .xlsx ou .csv</small></span></summary>
       {% include "partials/_import.html" %}
     </details>
-    <a href="/casiers">{{ icone("bouteilles") }}<span>Casiers<small>Où est chaque bouteille</small></span></a>
-    <a href="/carte">{{ icone("carte") }}<span>Carte des vins<small>À imprimer ou à montrer à tes invités</small></span></a>
     <a href="/cave.xlsx" download>{{ icone("telecharger") }}<span>Exporter ma cave<small>Fichier .xlsx, lisible sans code : range-le en lieu sûr</small></span></a>
     {% include "partials/_telephone.html" %}
-    <a href="/aveugle">{{ icone("verre") }}<span>Jouer à l'aveugle<small>Reconnaître ses bouteilles sans voir l'étiquette</small></span></a>
     <form method="post" action="/verrouiller"><button type="submit">{{ icone("cadenas") }}<span>Verrouiller la cave</span></button></form>
   </div>
   <p class="muted small">Ta cave est enregistrée sur le serveur de l'application. Ton code n'ouvre que celle-ci, et aucun autre code ne peut l'ouvrir. La personne qui administre le serveur peut techniquement la lire. Cet appareil en garde une copie pour les moments sans réseau, sans les prix ; verrouiller la cave l'efface.</p>

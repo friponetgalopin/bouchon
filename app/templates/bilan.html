@@ -1,15 +1,10 @@
 {% extends "base_app.html" %}
 {% from "macros.html" import icone %}
-{% block title %}Bilan — {{ config.TITLE }}{% endblock %}
+{% block title %}{{ {"annee": "Année", "cave": "Chiffres", "journal": "Journal"}[vue] }} — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/bilan.css') }}">{% endblock %}
 {% block page %}
 <div class="bilan">
-  <h1 class="visually-hidden">Bilan</h1>
-  <nav class="vues" aria-label="Bilan">
-    {% for cle, nom, url in (("annee", "Année", "/bilan"), ("cave", "Cave", "/bilan/cave"), ("journal", "Journal", "/bilan/journal")) %}
-    <a href="{{ url }}"{% if vue == cle %} aria-current="page"{% endif %}>{{ nom }}</a>
-    {% endfor %}
-  </nav>
+  <h1 class="visually-hidden">{{ {"annee": "Année", "cave": "La cave en chiffres", "journal": "Journal"}[vue] }}</h1>
   {% if vue == "journal" and not vide %}
   <form id="filtres-journal" class="filtres-journal" action="/bilan/journal" method="get" hx-get="/partials/bilan/journal" hx-target="#journal" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
     <label class="recherche">

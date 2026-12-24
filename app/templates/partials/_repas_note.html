@@ -6,7 +6,8 @@
 </div>
 <div class="fiche-corps" role="status">
   {% if sorties %}
-  <ul class="stack-s">{% for w, n, plats in sorties %}<li>{{ n }} × {{ nom(w) }}</li>{% endfor %}</ul>
+  <ul class="stack-s">{% for (w, n, plats), place in sorties %}<li>{{ n }} × {{ nom(w) }}{% if place %}<br><span class="muted">{{ "Prises" if n > 1 else "Prise" }} en {{ place }}</span>{% endif %}</li>{% endfor %}</ul>
+  <p class="muted">Demain, <a href="/carnet">ton carnet</a> te proposera de les noter.</p>
   <div class="actions">
     <button class="btn" type="button" hx-post="/repas/annuler" hx-vals='{{ {"mouvements": annulables}|tojson }}' hx-target="#fenetre-contenu" hx-disabled-elt="this">Annuler</button>
     <a class="btn" href="/">Voir ma cave</a>

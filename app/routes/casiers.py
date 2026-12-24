@@ -81,7 +81,7 @@ def page(
     conn=Depends(db.get_db),
     cave: int = Depends(current_cellar),
 ):
-    return render(request, "casiers.html", onglet="profil", **_plan(conn, cave, q, statut, vin, ranger, deplacer))
+    return render(request, "casiers.html", onglet="cave", **_plan(conn, cave, q, statut, vin, ranger, deplacer))
 
 
 @router.get("/partials/casiers")

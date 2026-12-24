@@ -47,8 +47,3 @@ document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.respon
 // Message à montrer après un changement de page (en-tête HX-Trigger avec HX-Redirect).
 document.addEventListener("toast-suivant", (e) => sessionStorage.setItem("toast", e.detail.value));
 document.addEventListener("htmx:sendError", () => toast("Pas de connexion. Vérifie ton réseau, puis réessaie."));
-
-// PWA : service worker (HTTPS ou localhost uniquement).
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
-}

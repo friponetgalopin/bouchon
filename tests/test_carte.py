@@ -67,7 +67,6 @@ def test_page_et_cave_vide(logged, conn, cave):
     assert "Aucun vin sur la carte" in logged.get("/carte/apercu").text
     ajouter(conn, cave, "Mas A")
     assert "Mas A" in logged.get("/carte").text and "Mas A" in logged.get("/partials/carte").text
-    assert 'href="/carte"' in logged.get("/profil").text
 
 
 def test_retirer_remettre_et_automatique(logged, conn, cave):

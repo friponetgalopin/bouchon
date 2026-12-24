@@ -6,6 +6,7 @@
 {% block lieu %}lieu-carte{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/carte.css') }}">{% endblock %}
 {% block vendor %}<script src="{{ static('js/carte.js') }}" defer></script>{% endblock %}
+{% block hors_ligne %}{% endblock %}  {# un invité n'a pas de cave à garder sur son téléphone #}
 {% block body %}
 {% if hote %}<div class="carte-outils" x-data="feuille"><a href="/carte">{{ icone("retour") }}Composer</a>{% if sections %}<button class="btn" type="button" x-on:click="imprimer">Imprimer</button>{% endif %}</div>{% endif %}
 <main class="carte">{% include "partials/_carte.html" %}</main>

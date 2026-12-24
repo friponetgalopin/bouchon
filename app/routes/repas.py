@@ -3,10 +3,10 @@
 import sqlite3
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, Request
+from fastapi import APIRouter, Depends, Form, Header, Request
 from fastapi.exceptions import HTTPException
 
-from app import conseil, db, garde, menu, phrase, repas, vins
+from app import casiers, conseil, db, degustation, garde, menu, phrase, repas, vins
 from app.acces import current_cellar
 from app.web import render
 
@@ -51,7 +51,8 @@ def _imposes(texte: str) -> list[int]:
 def _composer(conn: sqlite3.Connection, cave: int, p: dict[str, str]) -> dict:
     """Du menu écrit au repas servi. Lit wine et movement, n'écrit rien."""
     jour = garde.today()
-    tous = vins.tous(conn, cave, jour)
+    tous = degustation.juger(conn, cave, vins.tous(conn, cave, jour), jour.year)
+    casiers.situer(conn, cave, tous)
     m = menu.lire(p.get("menu", "")[:LONGUEUR])
     if p.get("ordre") != "menu":
         menu.ordonner(m)
@@ -155,23 +156,27 @@ def sortir(
     nombre: str = Form(""),
     ordre: str = Form(""),
     vins_: str = Form("", alias="vins"),
+    cle: str = Header("", alias="X-Geste", max_length=40),
     conn=Depends(db.get_db),
     cave: int = Depends(current_cellar),
 ):
     """Toutes les bouteilles du repas sortent de la cave ensemble, chacune avec sa ligne de journal, ou aucune."""
     p = {"menu": menu, "convives": convives, "nombre": nombre, "ordre": ordre, "vins": vins_}
+    jour = garde.today()
     with db.transaction(conn):
         sorties = [s for s in _composer(conn, cave, p).get("sorties", []) if s[1]]
         # Si la cave a changé entre-temps, ne pas sortir d'autres vins que ceux affichés.
         if not sorties or {w["id"] for w, _, _ in sorties} != set(_imposes(vins_)) - {0}:
             raise HTTPException(409, "Ta cave a changé depuis. Recharge la page pour revoir le repas.")
         faits = [
-            vins.mouvement(conn, cave, w["id"], vins.SORTIE, n, garde.today(), f"Avec {plats}")
+            vins.mouvement(conn, cave, w["id"], vins.SORTIE, n, jour, f"Avec {plats}", cle=cle and f"{cle}:{w['id']}")
             for w, n, plats in sorties
         ]
+        places = [casiers.quittee(conn, cave, f) for f in faits]
+    annulables = ".".join(str(f) for f in faits)
     total = sum(n for _, n, _ in sorties)
     titre = f"{total} bouteilles sorties" if total > 1 else "Une bouteille sortie"
-    return _note(request, titre, sorties=sorties, annulables=".".join(str(f) for f in faits))
+    return _note(request, titre, sorties=list(zip(sorties, places, strict=True)), annulables=annulables)
 
 
 @router.post("/repas/annuler")

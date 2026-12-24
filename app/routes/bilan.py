@@ -76,7 +76,7 @@ def _journal(request: Request, conn=Depends(db.get_db), cave: int = Depends(curr
 
 @router.get("/bilan")
 def page_annee(request: Request, ctx: dict = Depends(_annee)):
-    return render(request, "bilan.html", onglet="profil", vue="annee", **ctx)
+    return render(request, "bilan.html", onglet="carnet", vue="annee", **ctx)
 
 
 @router.get("/partials/bilan/annee")
@@ -86,7 +86,7 @@ def partie_annee(request: Request, ctx: dict = Depends(_annee)):
 
 @router.get("/bilan/cave")
 def page_cave(request: Request, ctx: dict = Depends(_cave)):
-    return render(request, "bilan.html", onglet="profil", vue="cave", **ctx)
+    return render(request, "bilan.html", onglet="cave", vue="cave", **ctx)
 
 
 @router.get("/partials/bilan/cave")
@@ -96,7 +96,7 @@ def partie_cave(request: Request, ctx: dict = Depends(_cave)):
 
 @router.get("/bilan/journal")
 def page_journal(request: Request, ctx: dict = Depends(_journal)):
-    return render(request, "bilan.html", onglet="profil", vue="journal", **ctx)
+    return render(request, "bilan.html", onglet="carnet", vue="journal", **ctx)
 
 
 @router.get("/partials/bilan/journal")

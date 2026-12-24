@@ -101,7 +101,7 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
 
 
 def _reponse(request: Request, gabarit: str, ctx: dict):
-    response = render(request, gabarit, onglet="profil", **ctx)
+    response = render(request, gabarit, onglet="cave", **ctx)
     if "rythme" in request.query_params:
         if ctx["reglage"] == "choisi":
             response.set_cookie(

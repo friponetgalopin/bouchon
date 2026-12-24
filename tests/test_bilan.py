@@ -77,7 +77,6 @@ def test_cave_et_rythme(conn, cave):
 def test_pages_vides(logged):
     for url in ("/bilan", "/bilan/cave", "/bilan/journal", "/bilan?annee=2020"):
         assert 'class="empty"' in logged.get(url).text
-    assert 'href="/bilan"' in logged.get("/profil").text
 
 
 def test_pages(logged, conn, cave):

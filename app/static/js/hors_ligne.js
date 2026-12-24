@@ -51,6 +51,10 @@ const GESTE = /^\/vins\/(\d+)\/(boire|ajouter)$/;
 
 // Chaque Boire ou Ajouter fait en ligne porte déjà sa clé : si la réponse se perd, le renvoi garde la même.
 document.addEventListener("htmx:configRequest", (e) => {
+  // Un repas sort plusieurs vins d'un coup : la clé reste sur le bouton jusqu'à la réponse, réessayer ne compte rien deux fois.
+  if (e.detail.path === "/repas/sortir" && crypto.randomUUID) {
+    e.detail.headers["X-Geste"] = e.detail.elt.dataset.geste ||= crypto.randomUUID();
+  }
   if (!GESTE.test(e.detail.path) || !crypto.randomUUID) return;
   e.detail.headers["X-Geste"] = crypto.randomUUID();
   e.detail.timeout = 10000;
@@ -86,6 +90,7 @@ document.addEventListener("htmx:timeout", coupure, true);
 
 // Après un changement réussi en ligne, la copie suit.
 document.addEventListener("htmx:afterRequest", (e) => {
+  if (e.detail.xhr.status) delete e.detail.elt.dataset.geste;
   if (e.detail.successful && e.detail.requestConfig.verb !== "get" && !e.detail.requestConfig.path.startsWith("/partials/")) {
     horsLigne.synchroniser().catch(() => {});
   }
@@ -100,6 +105,11 @@ document.addEventListener("submit", async (e) => {
   await Attente.effacer().catch(() => {});
   e.target.submit();
 });
+
+// PWA : service worker (HTTPS ou localhost uniquement).
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+}
 
 if (location.pathname === "/code") {
   Attente.effacer().catch(() => {});

@@ -1,11 +1,9 @@
 {% extends "base_app.html" %}
-{% from "macros.html" import icone %}
 {% from "partials/_bouteille.html" import bouteille %}
 {% block title %}À l'aveugle — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/aveugle.css') }}">{% endblock %}
 {% block page %}
 <div class="jeu">
-  <p class="jeu-ou"><a href="/profil">{{ icone("retour") }}Profil</a></p>
   {% call bouteille("rouge") %}<h1>À l'aveugle</h1>{% endcall %}
   <div class="jeu-question">
     {% if erreur %}<p class="bandeau bandeau-erreur" role="alert">{{ erreur }}</p>{% endif %}

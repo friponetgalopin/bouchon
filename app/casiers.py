@@ -297,13 +297,13 @@ def rendre(conn: sqlite3.Connection, movement_id: int) -> None:
 
 
 def quittee(conn: sqlite3.Connection, cellar_id: int, movement_id: int) -> str:
-    """La place libérée par ce mouvement, ou « » si la bouteille n'était pas rangée."""
-    r = conn.execute(
+    """Les places libérées par ce mouvement, ou « » si aucune bouteille n'était rangée."""
+    rows = conn.execute(
         "SELECT rack.*, slot.rangee, slot.colonne FROM slot JOIN rack ON rack.id = rack_id"
-        " WHERE movement_id = ? AND slot.cellar_id = ?",
+        " WHERE movement_id = ? AND slot.cellar_id = ? ORDER BY rack_id, slot.rangee, slot.colonne",
         (movement_id, cellar_id),
-    ).fetchone()
-    return nom_place(r, r["rangee"], r["colonne"]) if r else ""
+    )
+    return dire([{"nom": r["nom"], "place": nom_place(r, r["rangee"], r["colonne"])} for r in rows])
 
 
 def designer(conn: sqlite3.Connection, cellar_id: int, movement_id: int, slot_id: int | None) -> int:

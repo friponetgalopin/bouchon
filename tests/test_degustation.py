@@ -118,7 +118,7 @@ def remplir(logged):
 
 
 def test_carnet_vide_puis_rempli(logged):
-    assert "/carnet" in logged.get("/profil").text
+    assert "/carnet" in logged.get("/").text
     assert "Aucun vin noté" in logged.get("/carnet").text
     logged.post("/carnet", data={"appellation": "Morgon", "note": "5", "date": "2026-11-20"})
     assert "Encore 3 vins différents" in logged.get("/carnet").text

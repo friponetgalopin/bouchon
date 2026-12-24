@@ -58,7 +58,7 @@ def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_
     contexte = _choix(lignes) | _partage(request, conn, cave)
     contexte |= {"reglages": carte.reglages(conn, cave), "max": carte.MAX, "defaut": carte.TITRE}
     contexte |= {"affichee": _affichee(conn, cave, lignes)}
-    return render(request, "carte.html", onglet="profil", **contexte)
+    return render(request, "carte.html", onglet="conseil", **contexte)
 
 
 @router.get("/partials/carte")

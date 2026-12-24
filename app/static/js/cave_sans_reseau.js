@@ -105,12 +105,17 @@ document.addEventListener("alpine:init", () => {
       const verbes = { boire: "Boire", ajouter: "Ajouter", nouveau: "Nouveau vin" };
       return this.gestes.map((g) => ({
         n: g.n,
-        titre: `${verbes[g.geste]} : ${g.nom}`,
+        titre: `${verbes[g.geste]} : ${this.nommer(g)}`,
         detail: g.refus ? `Refusé. ${g.refus}` : `Noté le ${g.jour.split("-").reverse().join("/")}`,
         classe: g.refus ? "urgent" : "",
         bouton: g.refus ? "Retirer" : "Annuler",
-        libelle: `${g.refus ? "Retirer" : "Annuler"} ${verbes[g.geste]} ${g.nom}`,
+        libelle: `${g.refus ? "Retirer" : "Annuler"} ${verbes[g.geste]} ${this.nommer(g)}`,
       }));
+    },
+    // Depuis le conseil, le geste part sans nom : la copie le connaît.
+    nommer(g) {
+      const w = this.vins.find((v) => v.id === g.vin);
+      return g.nom || (w ? [w.domaine, w.suite, w.millesime].filter(Boolean).join(" ") : "un vin");
     },
     async retirer(event) {
       await this.annuler(Number(event.target.dataset.n));
@@ -137,7 +142,7 @@ document.addEventListener("alpine:init", () => {
       const w = this.lieu.startsWith("#vin-") && this.vins.find((v) => v.id === Number(this.lieu.slice(5)));
       if (!w) return null;
       const lignes = [
-        ["En cave", bouteilles(w.stock)], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["Goût", w.gout], ["Avec", w.avec], ["Servir", w.servir], ["Notes", w.notes],
+        ["En cave", bouteilles(w.stock)], ["Place", w.ou], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["Goût", w.gout], ["Avec", w.avec], ["Servir", w.servir], ["Notes", w.notes],
       ];
       return {
         ...w,

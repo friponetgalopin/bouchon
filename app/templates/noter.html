@@ -3,6 +3,7 @@
 {% from "partials/_verre.html" import coupe %}
 {% block title %}{{ "Modifier ma note" if d.id else "Noter un vin" }} — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/degustation.css') }}">{% endblock %}
+{% block vues %}{% endblock %}
 {% block page %}
 {{ coupe() }}
 <div class="noter">

@@ -9,6 +9,7 @@ from datetime import date
 
 from app import appellations, phrase
 from app.garde import normaliser
+from app.gouts import SEUIL
 
 # Une bouteille d'appellation inconnue mais de couleur connue : force, tanin, acidité, sucre moyens de sa couleur.
 MOYENNES = {
@@ -240,11 +241,30 @@ def _dans_le_lieu(w: dict, lieu: str) -> bool:
     return normaliser(lieu) in (normaliser(w["region"]), normaliser(w["connue"]), normaliser(w["appellation"]))
 
 
+def _gouts(w: dict) -> list[Avis]:
+    """Ce que dit le carnet, posé par degustation.juger() ; rien tant qu'il n'y a pas assez de notes."""
+    a = w.get("affinite")
+    if not a or abs(a.ecart) < SEUIL:
+        return []
+    points = max(-16, min(16, 14 * a.ecart))  # moins qu'un accord classique : le plat décide d'abord
+    if a.note is not None:
+        dit = "Tu l'as déjà aimée." if points > 0 else "Tu l'as déjà goûtée, sans grand plaisir."
+    elif points > 0:
+        dit = f"D'après ton carnet, elle devrait te plaire{_traits(a.pour)}."
+    else:
+        dit = f"D'après ton carnet, c'est moins ton style{_traits(a.contre)}."
+    return [Avis(points, "" if points > 0 else "Moins à ton goût", dit)]
+
+
+def _traits(noms: list[str]) -> str:
+    return " : " + ", ".join(n[0].lower() + n[1:] for n in noms) if noms else ""
+
+
 def noter(w: dict, d: phrase.Demande, vins: list[dict], journal: list[dict], jour: date) -> Note:
     notes = [accorder(w, phrase.plats()[p]) for p in d.plats]
     # Un seul vin pour plusieurs plats : c'est le plat qu'il sert le moins bien qui décide.
     accord = min(notes, key=lambda avis: sum(a.points for a in avis), default=[])
-    autour = _garder(w, d) + _occasion(w, d, vins) + _envie(w, d) + _souvenirs(w, d, journal, jour)
+    autour = _garder(w, d) + _occasion(w, d, vins) + _envie(w, d) + _souvenirs(w, d, journal, jour) + _gouts(w)
     if not w["profil"]:
         autour.append(Avis(-8, "Appellation inconnue", "Je ne connais pas son appellation : je me fie à sa couleur."))
     return Note(w, accord, autour)

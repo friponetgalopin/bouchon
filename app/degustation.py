@@ -43,6 +43,24 @@ def gouts(conn: sqlite3.Connection, cellar_id: int) -> calcul.Gouts:
     return calcul.calculer(toutes(conn, cellar_id))
 
 
+def juger(conn: sqlite3.Connection, cellar_id: int, vins_: list[dict], annee: int) -> list[dict]:
+    """Ajoute à chaque vin ce que le carnet en dit (affinite), pour le conseiller ; None s'il n'en dit rien."""
+    g = gouts(conn, cellar_id)
+    for w in vins_:
+        w["affinite"] = calcul.affinite(g, w, annee)
+    return vins_
+
+
+def dernier_plat(conn: sqlite3.Connection, cellar_id: int, wine_id: int, jour: date) -> str:
+    """Le plat noté par le conseiller ou le repas (« Avec le gigot ») à la dernière sortie récente de ce vin."""
+    m = conn.execute(
+        "SELECT commentaire FROM movement WHERE cellar_id = ? AND wine_id = ? AND mouvement = ? AND date >= ?"
+        " ORDER BY date DESC, id DESC LIMIT 1",
+        (cellar_id, wine_id, vins.SORTIE, (jour - RAPPEL).isoformat()),
+    ).fetchone()
+    return m["commentaire"][5:] if m and m["commentaire"].startswith("Avec ") else ""
+
+
 def une(conn: sqlite3.Connection, cellar_id: int, tasting_id: int) -> dict | None:
     return next((d for d in toutes(conn, cellar_id) if d["id"] == tasting_id), None)
 

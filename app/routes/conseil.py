@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Request
 
-from app import appellations, conseil, db, garde, phrase, vins
+from app import appellations, casiers, conseil, db, degustation, garde, phrase, vins
 from app.acces import current_cellar
 from app.web import render
 
@@ -163,7 +163,8 @@ def page(
     cave: int = Depends(current_cellar),
 ):
     jour = garde.today()
-    tous = vins.tous(conn, cave, jour)
+    tous = degustation.juger(conn, cave, vins.tous(conn, cave, jour), jour.year)
+    casiers.situer(conn, cave, tous)
     params = [(k, v) for k, v in request.query_params.multi_items() if k in (*CHOIX, "q", "sauf", "pas") and v]
     d = phrase.preciser(phrase.comprendre(q), dict(params), request.query_params.getlist("sauf"))
     cites = [w for w in tous if w["id"] == vin] or conseil.nommes(q, tous)

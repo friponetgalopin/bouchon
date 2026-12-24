@@ -24,7 +24,7 @@ def _accueil(request: Request, conn: sqlite3.Connection, cave: int, erreur: str 
         request,
         "aveugle.html",
         status_code=400 if erreur else 200,
-        onglet="profil",
+        onglet="conseil",
         erreur=erreur,
         jouables=jouables,
         minimum=aveugle.MINIMUM,
@@ -56,7 +56,7 @@ def _table(request: Request, conn: sqlite3.Connection, cave: int, **ctx):
         request,
         "aveugle_table.html",
         status_code=400 if ctx.get("erreur") else 200,
-        onglet="profil",
+        onglet="conseil",
         fiches=choix,
         **ctx,
     )
@@ -158,7 +158,7 @@ def page(
     cave: int = Depends(current_cellar),
 ):
     ctx = _ecran(conn, cave, _partie(conn, cave, partie_id), pret, devoiler)
-    return render(request, "aveugle_partie.html", onglet="profil", **ctx)
+    return render(request, "aveugle_partie.html", onglet="conseil", **ctx)
 
 
 @router.get("/partials/aveugle/{partie_id:int}")
@@ -169,7 +169,7 @@ def suite(request: Request, partie_id: int, conn=Depends(db.get_db), cave: int =
 def _apres(request: Request, ctx: dict):
     if is_htmx(request):
         return render(request, "partials/_aveugle.html", **ctx)
-    return render(request, "aveugle_partie.html", onglet="profil", **ctx)
+    return render(request, "aveugle_partie.html", onglet="conseil", **ctx)
 
 
 @router.post("/aveugle/{partie_id:int}/reponse")

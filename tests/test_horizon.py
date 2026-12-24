@@ -86,7 +86,7 @@ def test_page(logged, conn, cave):
     vin(conn, cave, domaine="Domaine <b>", garde_debut=2026, garde_fin=2030, quantite=6)
     r = logged.get("/horizon?rythme=2")
     assert "Ta cave te suffit jusqu&#39;en 2028" in r.text and "Domaine &lt;b&gt;" in r.text
-    assert "horizon.css" in r.text and 'href="/horizon"' in logged.get("/profil").text
+    assert "horizon.css" in r.text and 'href="/horizon"' in r.text
     assert 'value="2"' in logged.get("/horizon").text  # rythme retenu
     r = logged.get("/partials/horizon?rythme=2&achat=Cahors|rouge|24&achat=")
     assert "<html" not in r.text and "Cahors%7Crouge%7C24" in r.headers["hx-replace-url"] and "À acheter" in r.text
