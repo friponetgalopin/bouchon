@@ -75,7 +75,7 @@ fromages-brebis;le fromage de brebis;fromages de brebis, brebis, ossau iraty, ma
 fromages-dure;le fromage à pâte dure;fromages a pate dure, fromages secs, beaufort, gruyere, emmental, cantal, parmesan, salers, cheddar, gouda, mimolette, abondance;fromages;3;;blanc > rouge;;
 comte;le comté;comte;fromages-dure;4;;blanc > rouge;;
 fromages-bleus;le bleu;fromages bleus, bleu, roquefort, gorgonzola, fourme d'ambert, stilton, bleu d'auvergne;fromages;4;sel;doux > blanc;;
-fromages-mous;le fromage à pâte molle;fromages doux, camembert, brie, munster, epoisses, saint nectaire, reblochon, pont l'eveque, maroilles, livarot, coulommiers, mont d'or, vacherin, camembert roti;fromages;3;creme;blanc > rouge > bulles;;
+fromages-mous;le fromage à pâte molle;fromages doux, fromages a pate molle, camembert, brie, munster, epoisses, saint nectaire, reblochon, pont l'eveque, maroilles, livarot, coulommiers, mont d'or, vacherin, camembert roti;fromages;3;creme;blanc > rouge > bulles;;
 fondue;la fondue;fondue, fondue savoyarde, raclette, tartiflette, truffade, aligot, croziflette;fromages;2;gras creme;blanc > rouge;;
 aperitif;l'apéritif;aperitif, apero, aperitif dinatoire, aperos, gougeres, olives, amuse bouche, cocktail;;1;;bulles > blanc > rosé > rouge;;
 desserts;le dessert;dessert, desserts, gateau, patisserie, gateau d'anniversaire, creme brulee, ile flottante, glace;;3;sucre;doux > bulles;Quel dessert ?;desserts-fruits, chocolat, tarte-noix

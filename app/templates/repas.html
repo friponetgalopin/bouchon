@@ -1,0 +1,111 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone, nom %}
+{% block title %}Repas — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/repas.css') }}">{% endblock %}
+
+{# Le verre du service, rempli à la couleur du vin ; vide quand rien n'est servi #}
+{% set FORMES = {
+  "bulles": ("M15 6h14c1 14 0 34-7 38-7-4-8-24-7-38z", "M14.8 14h14.4c.4 12-1.2 27-7.2 30-6-3-7.6-18-7.2-30z"),
+  "rouge": ("M12 12h20c4 14 1 30-10 32C11 42 8 26 12 12z", "M10.2 26h23.6c-.6 9-4.6 16.800-11.800 18-7.200-1.200-11.200-9-11.800-18z"),
+  "blanc": ("M14 14h16c3 12 1 28-8 30-9-2-11-18-8-30z", "M13 26h18c0 8-2.800 16.500-9 18-6.200-1.500-9-10-9-18z"),
+  "doux": ("M16 22h12c2 9 1 20-6 22-7-2-8-13-6-22z", "M15.200 31h13.600c-.2 6-2 11.800-6.800 13-4.800-1.200-6.600-7-6.800-13z"),
+} %}
+{% macro verre(w) %}
+{% set forme = FORMES.get(w.couleur if w else "blanc", FORMES["blanc"]) %}
+<svg class="verre v-{{ {"rosé": "rose"}.get(w.couleur, w.couleur) if w else "vide" }}" viewBox="0 0 44 72" aria-hidden="true">
+  {% if w %}<path class="vin" d="{{ forme[1] }}"/>{% endif %}<path class="cristal" d="{{ forme[0] }}M22 44v22M13 67h18"/>
+</svg>
+{% endmacro %}
+
+{% macro reponses(noms, ligne) %}
+<ul class="repas-choix">{% for x in noms %}<li><a class="btn" href="{{ preciser(ligne, x) }}">{{ x[0]|upper }}{{ x[1:] }}</a></li>{% endfor %}</ul>
+{% endmacro %}
+
+{% block page %}
+<div class="repas">
+  <form class="repas-demande" action="/repas" method="get">
+    <h1><label for="menu">{{ "Le repas" if etapes else "Qu'est-ce que tu sers ?" }}</label></h1>
+    <textarea id="menu" name="menu" rows="{{ [m.lignes|length + 1, 5]|max }}" maxlength="600" autocomplete="off" placeholder="Huîtres&#10;Chapon aux morilles&#10;Comté&#10;Bûche au chocolat">{{ texte }}</textarea>
+    <div class="repas-ligne">
+      <label class="field repas-convives"><span class="field-label">À table</span><input name="convives" type="number" inputmode="numeric" min="1" max="{{ max_convives }}" value="{{ convives }}" required></label>
+      <button class="btn btn-primary" type="submit">Choisir les vins</button>
+    </div>
+    {% if commun %}<p>{{ commun[0][0]|upper }}{{ commun[0][1:] }}{% for x in commun[1:] %}, {{ x }}{% endfor %}.</p>{% endif %}
+    {% if m.reordonne %}<p class="muted small">Remis dans l'ordre du service. <a href="{{ autre_ordre }}">Garder mon ordre</a></p>{% endif %}
+    {% if m.en_trop %}<p class="muted small">Je m'arrête à 8 plats : {{ m.en_trop }} de trop {{ "sont laissés" if m.en_trop > 1 else "est laissé" }} de côté.</p>{% endif %}
+  </form>
+
+  {% for i in m.inconnus %}
+  <section class="stack-s"><p>Je ne connais pas « {{ m.lignes[i] }} ». De quoi ça se rapproche le plus ?</p>{{ reponses(familles, i) }}</section>
+  {% endfor %}
+
+  {% if not etapes %}
+    {% if not en_stock %}<p class="empty">Ta cave est vide : <a href="/">rentre tes bouteilles</a> et je choisirai dedans.</p>
+    {% elif not m.inconnus %}
+    <ul class="repas-exemples">
+      {% for titre, plats, lien in exemples %}<li><a href="{{ lien }}"><strong>{{ titre }}</strong><span>{{ plats|join(", ") }}</span></a></li>{% endfor %}
+    </ul>
+    {% endif %}
+  {% else %}
+
+  <nav class="rangee" aria-label="Les verres, dans l'ordre du service">
+    {% for e in etapes %}<a href="#plat-{{ loop.index }}" aria-label="{{ e.service.texte }} : {{ e.note.vin.appellation or e.note.vin.domaine if e.note else 'pas de vin' }}">{{ verre(e.note.vin if e.note else none) }}</a>{% endfor %}
+  </nav>
+
+  <ol class="services">
+    {% for e in etapes %}
+    {% set i = loop.index0 %}
+    <li class="service" id="plat-{{ loop.index }}">
+      <h2>{{ e.service.texte }}</h2>
+      <div class="stack-s">
+        {% if e.note %}
+        {% set w = e.note.vin %}
+        <a class="service-vin" href="/vins/{{ w.id }}">{{ nom(w) }}{% if w.appellation %}<small>{{ w.appellation }}</small>{% endif %}</a>
+        <ul class="service-raisons">{% for r in e.raisons %}<li>{{ r|replace(" :", "\u00a0:") }}</li>{% endfor %}</ul>
+        {% if e.regret %}<p class="muted">{{ e.regret }}</p>{% endif %}
+        {% elif acheter[i] is defined %}
+        <p>Rien dans ta cave pour ce plat.{% if acheter[i] %} Chez un caviste, demande plutôt : {{ acheter[i]|map(attribute=0)|join(", ") }}.{% endif %}</p>
+        {% else %}
+        <p>Pas de vin ici : aucun de ceux du repas ne va avec ce plat.</p>
+        {% endif %}
+        {% if questions[i][1] %}
+        <details><summary>{{ questions[i][0] }}</summary>{{ reponses(questions[i][1], e.service.ligne) }}</details>
+        {% endif %}
+        {% if e.autres %}
+        <details>
+          <summary>{{ "Un autre vin" if e.note else "Servir quand même un vin" }}</summary>
+          <ul class="service-autres">
+            {% for a in e.autres %}<li><a href="{{ changer(i, a.vin.id) }}">{{ nom(a.vin) }}<small>{{ a.vin.appellation }}</small></a></li>{% endfor %}
+            {% if e.note %}<li><a href="{{ changer(i, 0) }}">Pas de vin sur ce plat</a></li>{% endif %}
+          </ul>
+        </details>
+        {% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% if refaire %}<p><a href="{{ refaire }}">Revenir au premier choix de vins</a></p>{% endif %}
+
+  {% if choix_nombre %}
+  <nav class="repas-nombre" aria-labelledby="titre-nombre">
+    <h2 id="titre-nombre">Combien de vins ?</h2>
+    {% if bon %}<p>{{ bouteilles }} bouteilles pour {{ convives }}, c'est beaucoup. <a href="{{ bon[1] }}">{{ "Un seul vin suffirait" if bon[0] == 1 else bon[0] ~ " vins suffiraient" }}</a></p>{% endif %}
+    <ul class="repas-choix">{% for k, lien in choix_nombre %}<li><a class="btn" href="{{ lien }}"{% if k == nombre %} aria-current="true"{% endif %}>{{ "Un par plat" if loop.last else k }}</a></li>{% endfor %}</ul>
+  </nav>
+  {% endif %}
+
+  {% if sorties %}
+  <section class="stack-m">
+    <h2>Avant de passer à table</h2>
+    <ul class="preparer">
+      {% for w, n, avance, geste in sorties %}<li><span class="preparer-n">{{ n }}</span><p>{{ nom(w) }}<br><span class="muted">{{ geste or "Appellation inconnue : température à ton goût." }}</span></p></li>{% endfor %}
+    </ul>
+    <p>{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if valeur %}, {{ valeur|euros }}{% if sans_prix %} sans compter {{ sans_prix }} vin{{ "s" if sans_prix > 1 }} sans prix{% endif %}{% endif %}. Compté à un verre par plat et par personne, deux sur le plat principal.</p>
+    {% if bouteilles %}<button class="btn btn-primary" type="button" hx-post="/repas/sortir" hx-vals='{{ envoi|tojson }}' hx-target="#fenetre-contenu" hx-disabled-elt="this">{{ icone("verre") }}Sortir {{ "ces " ~ bouteilles ~ " bouteilles" if bouteilles > 1 else "cette bouteille" }}</button>{% endif %}
+  </section>
+  {% endif %}
+  {% if sans_type %}<p class="muted small">{{ sans_type }} vin{{ "s" if sans_type > 1 }} de ta cave {{ "n'ont" if sans_type > 1 else "n'a" }} pas de type (rouge, blanc…) : je ne peux pas {{ "les" if sans_type > 1 else "le" }} proposer.</p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}

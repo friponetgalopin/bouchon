@@ -50,6 +50,7 @@
     {% for idee in idees %}<li><a class="btn" href="/conseil?{{ {'q': idee}|urlencode }}">{{ idee }}</a></li>{% endfor %}
     <li><a class="btn" href="/conseil?q=Choisis+pour+moi">Choisis pour moi</a></li>
   </ul>
+  <p><a href="/repas">Tout un repas : un vin par plat</a></p>
 
   {% elif mode == "incompris" %}
   <section class="stack-m">
@@ -99,6 +100,7 @@
   {% endif %}
 
   {{ achats() }}
+  {% if plats|length > 1 %}<p><a href="/repas?{{ {'menu': q}|urlencode }}">Plutôt un vin par plat</a></p>{% endif %}
 
   {% if autres %}
   <section class="stack-s">

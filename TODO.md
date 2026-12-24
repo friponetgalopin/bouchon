@@ -32,6 +32,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Faire relire par un connaisseur `app/profils.csv` et `app/appellations.txt` (accords, durées de garde)
 - [ ] [M] Conseiller : une phrase, une bouteille de la cave et ses raisons (remplace l'écran « Ce soir »)
 - [ ] [S] Faire relire par un connaisseur `app/plats.csv` et les quatre notes de structure de `app/profils.csv`
+- [ ] [M] Repas complet : un menu, un vin de la cave par plat
+- [ ] [XS] Faire relire les pénalités d'ordre de service et les temps au frigo (`app/repas.py`)
 - [ ] [S] Prévenir quand un vin étoilé arrive en fin de garde
 - [ ] [XS] Export .csv, date du dernier export et rappel après 30 jours
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
@@ -44,4 +46,6 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Pistes long terme
 
+- [ ] [S] Repas : élargir la recherche (`FAISCEAU`, `CANDIDATS`) si une grande cave donne un choix étrange (raccourci)
+- [ ] [S] Repas : imprimer la carte du menu avec ses vins
 - [ ] [S] Création de cave : supprimer les caves restées vides, ou inviter, si le plafond de 50 gêne

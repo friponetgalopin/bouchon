@@ -89,7 +89,10 @@ def get_db() -> Iterator[sqlite3.Connection]:
 
 @contextmanager
 def transaction(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
-    """Plusieurs écritures liées : with db.transaction(conn): ..."""
+    """Plusieurs écritures liées : with db.transaction(conn): ... Dans une transaction déjà ouverte, s'y joint."""
+    if conn.in_transaction:
+        yield conn
+        return
     conn.execute("BEGIN IMMEDIATE")
     try:
         yield conn
