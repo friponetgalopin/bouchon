@@ -32,6 +32,10 @@ Format d'une entrée :
   apparaissait à côté de la vue active (Firefox) ; les points des goûts du Carnet s'étiraient en ovales (WebKit).
 - Essayé dans Firefox 162 et WebKitGTK 2.52, au format téléphone : toutes les pages, boire, annuler, noter, ouvrir une place, repas,
   carte des invités, quiz, import, réseau coupé puis revenu.
+- Corrigé dans Repas : réglé sur un seul vin, le plat principal restait sans verre pour 138 menus sur 216 (cave
+  d'exemple), 0 maintenant. Il passe avant tous les autres accords (`repas._sans_vin`), et un poisson seul compte comme
+  plat principal, plus le fromage ou le dessert (`menu.principal`). Contrepartie : moins de plats servis avec ce seul
+  vin, 1,4 au lieu de 2,1 en moyenne. Sans vin qui convienne, la page le dit et propose quoi demander au caviste.
 - Attention : « Annuler » une bouteille bue avant un import ne lui rend plus sa place, elle revient à ranger. La carte et
   les parties ne sont pas dans l'export (→ TODO.md).
 - Pas vérifié : la vraie cave, et ce que seul un vrai téléphone montre. WebKitGTK partage le moteur de Safari, pas l'iPhone :

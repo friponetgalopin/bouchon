@@ -179,8 +179,9 @@ def ordonner(menu: Menu) -> None:
 
 
 def principal(services: list[Service]) -> int:
-    """Le plat au centre du repas : le plus riche des plats principaux, sinon le plus riche tout court."""
-    plats = [i for i, s in enumerate(services) if s.moment == PLAT] or range(len(services))
+    """Le plat au centre du repas : le plus riche des plats principaux, sinon des poissons, sinon de tous."""
+    par_moment = ([i for i, s in enumerate(services) if s.moment == moment] for moment in (PLAT, POISSON))
+    plats = next(filter(None, par_moment), range(len(services)))
     return max(plats, key=lambda i: (services[i].force, i))
 
 

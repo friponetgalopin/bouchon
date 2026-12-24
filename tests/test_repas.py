@@ -88,6 +88,23 @@ def test_moins_de_vins(conn, cave):
         assert len({n for n in noms(etapes) if n}) <= nombre and etapes[table.centre].note
 
 
+def test_le_plat_principal_passe_en_premier(conn, cave):
+    """Même quand un autre vin irait à plus de plats ; et un poisson est bien un plat principal."""
+    remplir(conn, cave)
+    entrees, plats = ("huîtres", "foie gras", "salade"), ("gigot", "faisan", "magret", "cabillaud")
+    for entree, plat, fromage, dessert in product(entrees, plats, ("comté", "roquefort"), ("fraises", "bûche")):
+        m, table, etapes = servir(conn, cave, f"{entree}, {plat}, {fromage}, {dessert}", convives=4, nombre=1)
+        assert table.centre == 1 and etapes[1].note, m.lignes
+
+
+def test_aucun_vin_pour_le_plat_principal(logged, conn, cave):
+    vin(conn, cave, domaine="Castel", appellation="Sauternes", couleur="doux", millesime=2015, quantite=2)
+    page = unescape(logged.get("/repas", params={"menu": "gigot\nroquefort", "convives": 2, "nombre": 1}).text)
+    gigot, roquefort = page.split('id="plat-2"')
+    assert "Rien dans ta cave pour ce plat. Chez un caviste, demande plutôt" in gigot
+    assert "Castel" in roquefort
+
+
 def test_la_recherche_trouve_le_meilleur_repas(conn, cave):
     """Comparée à toutes les suites possibles, sur les cinq meilleurs vins de chaque plat."""
     remplir(conn, cave)

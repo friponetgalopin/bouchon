@@ -106,8 +106,10 @@ def _differents(choix: tuple[Note | None, ...]) -> int:
 
 
 def _sans_vin(table: Table, i: int) -> float:
-    """Ne rien servir vaut zéro. Avec peu de vins, un plat sans verre se paie, et le plat principal deux fois."""
-    return 0 if table.nombre >= len(table.services) else -60 if i == table.centre else -30
+    """Ce que coûte un plat sans verre. Le plat principal passe avant tout : aucun autre accord ne vaut 1000 points."""
+    if i == table.centre:
+        return -1000
+    return 0 if table.nombre >= len(table.services) else -30
 
 
 def _gain(table: Table, choix: tuple[Note | None, ...], n: Note | None) -> float:
