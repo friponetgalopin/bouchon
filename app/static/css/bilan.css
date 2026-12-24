@@ -94,8 +94,6 @@
 
 @media (min-width: 48rem) {
   @layer components {
-    .bilan { margin-inline: auto; }
-    .vues { justify-content: flex-start; & a { flex: none; padding-inline: var(--space-4); } }
     .annee-tete { grid-template-columns: var(--tap) auto var(--tap); justify-content: start; gap: var(--space-3); }
     .bilan-colonnes { grid-template-columns: 1fr 1fr; column-gap: var(--space-6); }
     .bu { height: 9px; width: min(2.25rem, 88%); }

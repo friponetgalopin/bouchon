@@ -17,6 +17,29 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Les neuf pistes assemblées (Claude)
+
+- Fait : bilan, carnet, horizon, quiz, conseiller, casiers, carte des vins, cave sans réseau et repas complet réunis sur
+  une branche. Les neuf branches d'origine restent intactes, pour choisir piste par piste.
+- Décision : trois lieux et leurs vues, au lieu de six lignes ajoutées dans Profil. Cave (ce que j'ai) : Vins, Casiers,
+  Horizon, Chiffres. Conseil (ce que j'ouvre) : Un vin, Un repas, La carte, À l'aveugle. Carnet (ce que j'ai bu) : Notes,
+  Année, Journal. Profil ne garde que le code, l'import, l'export et l'appareil. Une nouvelle page s'ajoute dans `VUES`
+  (`base_app.html`). Le bilan est donc coupé en deux : ses chiffres vont dans Cave, l'année et le journal dans Carnet.
+- Liens ajoutés, tous en lecture : carnet (`tasting`) → `degustation.juger` → `conseil._gouts` → une raison de plus dans
+  Conseil et Repas (16 points au plus : un accord classique avec le plat pèse davantage). Casiers (`slot`) →
+  `casiers.situer` → la place dans Conseil, Repas et la copie sans réseau. Journal (`movement.commentaire`) → le plat déjà
+  rempli quand on note un vin conseillé.
+- Corrigé : `vins.mouvement` a gagné un paramètre dans deux pistes, `place` (casiers) et `cle` (sans réseau). Fusionnées
+  telles quelles, la clé du téléphone tombait dans `place` et « Boire » échouait. `cle` se passe toujours par son nom.
+- Corrigé : un repas renvoyé après une réponse perdue sortait ses bouteilles deux fois ; le bouton garde sa clé jusqu'à la
+  réponse. Un geste parti de Conseil sans réseau perdait le nom du vin dans la file d'attente.
+- Décision : la carte ouverte par un invité n'installe plus rien sur son téléphone (ni copie, ni service worker).
+- Décision : annuler une bouteille bue remet le stock et la place, et retire la ligne du journal. Une note déjà écrite
+  dans le carnet reste : elle se supprime à la main.
+- Attention : une bouteille bue sans réseau libère la dernière place remplie ; on ne peut pas dire laquelle depuis là.
+- Attention : l'export .xlsx ne contient ni le carnet, ni les casiers, ni la carte, ni les parties (→ TODO.md).
+- Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-24 — Le repas complet (Claude)
 
 - Fait : page `/repas`, ouverte depuis Conseil. On écrit un menu (un plat par ligne, ou une phrase) et le nombre de
@@ -52,6 +75,7 @@ Format d'une entrée :
 - Fait : `profils.csv` gagne force, tanin, acidité, sucre et une appellation d'exemple ; riesling, gewurztraminer et pinot
   gris d'Alsace ont chacun leur profil (la garde estimée du riesling et des deux autres change un peu).
 - Attention : plats, accords et notes de structure sont rédigés de mémoire, sans source — à faire relire.
+
 ## 2026-12-24 — Bilan : l'année en bouteilles, la cave en chiffres, le journal (Claude)
 
 - Fait : `/bilan`, ouvert par une ligne de Profil, en trois vues. Année : un bouchon par bouteille bue, mois par mois,
@@ -69,6 +93,7 @@ Format d'une entrée :
 - Limite : la valeur bue est la valeur actuelle du vin, le journal ne garde pas celle du jour. Un vin supprimé, ou un
   import dont le nom ne correspond pas, donne « type inconnu » et sort de la valeur.
 - Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-24 — Horizon : la cave projetée sur 15 ans (Claude)
 
 - Fait : page `/horizon`, ouverte depuis Profil. Une étagère par année, un rond par bouteille : à ouvrir, manquante, ou
@@ -84,6 +109,7 @@ Format d'une entrée :
 - Décision : les achats sont supposés faits aujourd'hui, au millésime en boutique (année − 2 en rouge et doux, − 1
   sinon) ; hors des appellations déjà en cave, ils viennent d'une courte liste (`REPERES`), sans prix.
 - À savoir : gardes estimées de mémoire ; la projection ne vaut pas mieux qu'elles.
+
 ## 2026-12-24 — Carnet de dégustation (Claude)
 
 - Fait : `/carnet`, ouvert depuis le Profil, depuis la page d'une bouteille et juste après « Boire ». On note un vin de
@@ -104,6 +130,7 @@ Format d'une entrée :
 - Limite : les goûts sont ceux de l'appellation, pas de la bouteille ; ils valent ce que vaut `app/profils.csv`, qui
   reste à faire relire. Le carnet n'est pas dans l'export .xlsx (→ TODO.md).
 - Pas vérifié : un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-24 — Le plan des casiers (Claude)
 
 - Fait : page Casiers (`/casiers`, depuis Profil). On dessine ses casiers, on touche une place pour y ranger, boire,
@@ -120,6 +147,7 @@ Format d'une entrée :
 - Attention : baisser la quantité dans « Modifier » libère les dernières places sans le signaler. L'export .xlsx ne
   contient pas encore les places (→ TODO.md).
 - Pas vérifié : un vrai téléphone devant de vrais casiers, Safari et Firefox.
+
 ## 2026-12-24 — La cave sans réseau (Claude)
 
 - Fait : au fond de la cave sans réseau, la cave s'ouvre quand même (liste, recherche, fiche). Boire, Ajouter et rentrer
@@ -142,6 +170,7 @@ Format d'une entrée :
 - Pas vérifié : un vrai téléphone, Safari et Firefox. Sur iPhone, l'envoi attend qu'on rouvre l'application ; sur Android,
   Chrome peut le faire seul.
 - À suivre : → TODO.md
+
 ## 2026-12-24 — La carte des vins pour les invités (Claude)
 
 - Fait : page `/carte`, ouverte depuis le Profil. La carte se compose seule avec ce qui est en stock et bon à boire,
@@ -162,6 +191,7 @@ Format d'une entrée :
   devient un trait dans la marge.
 - Attention : une bouteille ajoutée à la cave entre d'elle-même sur la carte partagée si elle est bonne à boire.
 - Pas vérifié : une vraie imprimante, un QR code scanné par un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-24 — À l'aveugle : deviner ses propres bouteilles (Claude)
 
 - Fait : `/aveugle`, ouvert par une ligne du Profil. Seul, cinq bouteilles de sa cave et jusqu'à quatre questions

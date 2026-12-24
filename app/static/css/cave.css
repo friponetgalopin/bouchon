@@ -295,6 +295,7 @@
 @media (min-width: 48rem) {
   @layer components {
     .bouchon-sorti { top: -4.5rem; }
+    .vues { & a { flex: none; padding-inline: var(--space-4); } }
     .vin { width: min(100% - 2 * var(--space-3), 44rem); margin: var(--space-4) auto; padding: 0; }
     .vin-tete { padding: var(--space-3) var(--space-4) var(--space-4); border-radius: var(--radius-card); }
     .vin-corps { padding-inline: var(--space-4); }

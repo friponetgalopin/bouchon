@@ -48,6 +48,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [M] Export complet : carnet, casiers, carte et parties, aujourd'hui seulement dans la base du serveur
+- [ ] [S] Sans réseau : choisir la place de la bouteille bue quand un vin en occupe plusieurs
+- [ ] [S] Horizon : proposer à l'achat d'après les goûts du carnet
 - [ ] [S] Casiers : mettre la place de chaque bouteille dans l'export .xlsx et la relire à l'import
 - [ ] [S] Casiers : choisir l'ordre des casiers, et une orientation de rangement par colonne
 - [ ] [S] Essayer la cave sans réseau sur un iPhone et un Android : installer, mode avion, boire, rentrer un vin, revenir
