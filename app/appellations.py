@@ -1,6 +1,6 @@
-"""Ce que l'appellation dit d'un vin : région, cépages, goût, accords, garde estimée. Lu dans deux fichiers du dépôt.
+"""Ce que l'appellation dit d'un vin : région, cépages, goût, accords, garde estimée. Lu dans des fichiers du dépôt.
 
-Rien n'est écrit en base : corriger appellations.txt ou profils.csv corrige toutes les caves.
+Rien n'est écrit en base : corriger appellations.txt, appellations_ajouts.txt ou profils.csv corrige toutes les caves.
 """
 
 import csv
@@ -54,7 +54,8 @@ def profils() -> dict[str, dict]:
 @cache
 def _index() -> dict[str, Appellation]:
     index, region = {}, ""
-    for brute in (ICI / "appellations.txt").read_text(encoding="utf-8").splitlines():
+    textes = [(ICI / nom).read_text(encoding="utf-8") for nom in ("appellations.txt", "appellations_ajouts.txt")]
+    for brute in "\n".join(textes).splitlines():
         ligne = brute.strip()
         if ligne.startswith("=="):
             region = ligne[2:].strip()

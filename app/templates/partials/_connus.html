@@ -1,0 +1,8 @@
+{% if vins %}
+<ul class="liste connus" aria-label="Vins connus">
+  {% for v in vins %}
+  <li><button type="button" class="liste-nom" data-choix data-connu="{{ v|tojson|forceescape }}"><span><strong>{{ v.domaine }}</strong>{% if v.cuvee %} <span class="cuvee">– {{ v.cuvee }}</span>{% endif %}</span><small>{{ [v.appellation or v.region, v.couleur]|select|join(", ") }}</small></button></li>
+  {% endfor %}
+</ul>
+{% if autres %}<p class="muted small">{{ "Un autre vin correspond" if autres == 1 else "%d autres vins correspondent"|format(autres) }} : ajoute la cuvée ou l'appellation pour préciser.</p>{% endif %}
+{% endif %}

@@ -5,11 +5,11 @@ import sqlite3
 from pathlib import Path
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Depends, Form, Header, Request
+from fastapi import APIRouter, Depends, Form, Header, Query, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import RedirectResponse, Response
 
-from app import appellations, casiers, db, garde, lecture, vins
+from app import appellations, casiers, connus, db, garde, lecture, vins
 from app.acces import current_cellar
 from app.web import render
 
@@ -235,6 +235,19 @@ def _formulaire(request: Request, conn: sqlite3.Connection, cave: int, w):
         "region": vins.valeurs(tous, "region", vins.REGIONS),
     }
     return render(request, "partials/_formulaire.html", w=w, listes=listes, types=appellations.TYPES)
+
+
+@router.get("/partials/connus")
+def vins_connus(
+    request: Request,
+    domaine: str = Query("", max_length=100),
+    conn=Depends(db.get_db),
+    cave: int = Depends(current_cellar),
+):
+    """Les vins qui ressemblent à ce qui est tapé dans « Domaine », pour remplir le reste d'un toucher."""
+    siens = conn.execute("SELECT domaine, cuvee, appellation, region, couleur FROM wine WHERE cellar_id = ?", (cave,))
+    trouves, autres = connus.chercher(domaine, siens.fetchall())
+    return render(request, "partials/_connus.html", vins=trouves, autres=autres)
 
 
 @router.get("/partials/vins/nouveau")

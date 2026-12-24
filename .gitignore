@@ -13,4 +13,5 @@ mobile/android/.gradle/
 !app/exemple.csv
 !app/profils.csv
 !app/plats.csv
+!app/connus/*.csv
 tests/local/
