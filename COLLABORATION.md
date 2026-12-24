@@ -17,6 +17,30 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Gardes, cépages et accords vérifiés sur sources (Claude)
+
+- Fait : 252 appellations sur 520 lues sur une source, soit 417 couples appellation et couleur sur 919. Garde chiffrée
+  par la source pour 347 : 71 confirmées, 276 corrigées. Pour les 70 autres, la source dit « à boire jeune » ou rien.
+- Données : `app/sources.csv` (nouveau) garde pour chaque ligne la garde, les cépages et les accords lus, avec l'adresse
+  de la page. `appellations.py` le lit et remplace la garde du profil. Une appellation absente n'est pas vérifiée. Rien
+  en base, rien ne sort du serveur.
+- Sources : fiches d'appellation du Guide Hachette ; L'Hôtellerie-Restauration, iDealwine et le BIVB pour les plats.
+  Les pages ont été lues par un outil qui les résume. Les cépages y sont en vrac : leur tri par couleur est de Claude.
+- Décision : la source dit jusqu'à quand garder, pas quand ouvrir. La fin vient d'elle ; le début reste celui du profil,
+  sauf s'il dépasse le bas de sa fourchette. On retient la durée ordinaire, pas celle des grands millésimes — prudent.
+- Décision : six profils recalés sur la médiane des appellations vérifiées (`bourgogne-grand`, `bourgogne-village`,
+  `bourgogne-blanc-village`, `beaujolais-cru`, `chenin-sec`, `moelleux-bordeaux`). Déduit, pas sourcé ; ne joue que là où
+  aucune garde n'a été lue.
+- Corrigé : Côtes de Bordeaux n'existe qu'en rouge ; cinq rosés manquaient ; sept lignes de cépages.
+- Corrigé dans le conseiller : rouge d'abord sur camembert, brie, munster et époisses ; rouge en second, après les doux,
+  sur les bleus ; rosé avant blanc sur la charcuterie ; plus de bonus aux tanins sur le gibier à plumes ; un cabernet
+  d'Anjou n'est plus « trop sec » pour des fraises (`conseil.py`).
+- À relire : `plats.csv` a une colonne `source`, vide pour 21 plats sur 85. `profils.csv` a une colonne
+  `accords_a_relire` : 62 accords sur 242. Force, tanin, acidité et sucre restent rédigés de mémoire.
+- Attention : une seule source par garde, et elle est parfois courte (Gigondas 10 ans, Arbois blanc 3 ans).
+- Attention : le Meursault de la cave de test passe de 2019 à 2014. Avec 2019, « un seul vin pour tout le repas »
+  choisissait un Maury et laissait le plat principal sans verre (`repas.py`, → TODO.md).
+
 ## 2026-12-24 — Les neuf pistes assemblées (Claude)
 
 - Fait : bilan, carnet, horizon, quiz, conseiller, casiers, carte des vins, cave sans réseau et repas complet réunis sur

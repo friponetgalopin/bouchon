@@ -36,7 +36,7 @@ languedoc;rouge;2;8;16 °C;syrah, grenache, mourvèdre;Généreux, fruits noirs,
 languedoc-souple;rouge;1;4;16 °C;carignan, grenache, syrah;Souple, fruits rouges et épices;Grillades, charcuterie, plats du quotidien;3;2;3;0;Languedoc;plats du quotidien
 languedoc-blanc;blanc;1;4;11 °C;grenache blanc, roussanne, marsanne;Rond, fruits blancs et fenouil;Poisson, volaille, légumes du soleil;3;0;2;0;La Clape;volaille, légumes du soleil
 blanc-vif;blanc;0;3;9 °C;cépages locaux;Vif, agrumes et fleurs;Fruits de mer, poisson grillé, apéritif;1;0;4;0;Picpoul de Pinet;poisson grillé, apéritif
-muscat-mute;doux;0;4;8 °C;muscat;Doux, raisin frais et fleur d'oranger;Desserts aux fruits, crème brûlée, melon;3;0;2;5;Muscat de Beaumes-de-Venise;
+muscat-mute;doux;0;4;8 °C;muscat;Doux, raisin frais et fleur d'oranger;Desserts aux fruits, fromages bleus, melon;3;0;2;5;Muscat de Beaumes-de-Venise;
 mute-rouge;doux;3;25;14 °C;grenache noir;Doux et puissant, cacao, figue et noix;Chocolat, fromages bleus, fruits rouges;5;3;2;4;Maury;
 mute-ambre;doux;3;30;12 °C;grenache blanc, macabeu;Doux, noix, caramel et fruits secs;Tarte aux noix, foie gras, crème brûlée;4;0;3;4;Rivesaltes;tarte aux noix
 sud-ouest-tannique;rouge;5;15;17 °C, à carafer;tannat, cabernet franc;Dense et tannique, fruits noirs et réglisse;Canard, cassoulet, bœuf;5;5;3;0;Madiran;bœuf
