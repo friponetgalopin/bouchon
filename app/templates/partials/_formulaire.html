@@ -6,7 +6,10 @@
 </div>
 <form class="saisie" data-saisie hx-post="{{ '/vins/%d'|format(w.id) if w else '/vins' }}" hx-target="#verdict" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt" novalidate>
   <div class="saisie-champs" hx-post="/partials/vins/verifier{{ '?id=%d'|format(w.id) if w else '' }}" hx-trigger="input delay:400ms" hx-include="closest form" hx-target="#verdict" hx-sync="closest form:drop">
-    {{ champ("domaine", "Domaine (obligatoire)", w.domaine if w, liste=listes.domaine) }}
+    {% if w %}{{ champ("domaine", "Domaine (obligatoire)", w.domaine, liste=listes.domaine) }}
+    {% else %}{{ champ("domaine", "Domaine (obligatoire)", exemple="Tape un château, un domaine, une cuvée", connus=True) }}
+    <div id="connus" aria-live="polite"></div>
+    <template id="connu-choisi"><p class="connu-choisi">Fiche remplie. <button class="lien" type="button">Annuler</button></p></template>{% endif %}
     {{ champ("appellation", "Appellation", w.appellation if w, liste=listes.appellation, exemple="Pic Saint-Loup") }}
     <div class="trio">
       {{ champ("millesime", "Millésime", w.millesime if w, mode="numeric", exemple="2019") }}

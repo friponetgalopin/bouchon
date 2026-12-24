@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import acces, config, db
+from app import acces, config, connus, db
 from app.routes import aveugle, bilan, carte, casiers, cave, conseil, degustation, donnees, horizon, hors_ligne, repas
 from app.web import STATIC, is_htmx, render
 
@@ -36,6 +36,7 @@ CSP = "; ".join(
 async def lifespan(_app: FastAPI):
     db.init()
     acces.init()
+    connus.tous()  # une seconde de lecture, faite avant la première saisie
     yield
 
 

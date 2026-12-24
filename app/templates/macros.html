@@ -33,12 +33,15 @@
 {% macro etoile() %}<svg class="etoile-mini" viewBox="7 2 36 60" role="img" aria-label="Vin exceptionnel"><rect class="liege" x="7" y="2" width="36" height="60" rx="6"/><polygon class="marque" points="25.0,17.5 29.1,27.3 39.7,28.2 31.7,35.2 34.1,45.5 25.0,40.0 15.9,45.5 18.3,35.2 10.3,28.2 20.9,27.3"/></svg>{% endmacro %}
 {% macro etoile_grande() %}<svg class="etoile-grande" viewBox="8 3 34 78" role="img" aria-label="Vin exceptionnel"><rect class="liege" x="8" y="3" width="34" height="78" rx="4"/><path class="grain" d="M14 12h5M29 10h5M23 19h6M12 25h4M35 24h4M13 56h5M31 55h5M22 63h6M12 71h4M33 71h5"/><polygon class="marque" points="25.0,26.5 28.2,34.6 36.9,35.1 30.1,40.7 32.3,49.1 25.0,44.4 17.7,49.1 19.9,40.7 13.1,35.1 21.8,34.6"/></svg>{% endmacro %}
 
+{# Attributs du champ « Domaine » qui propose les vins connus ; les réponses vont dans #connus, juste après #}
+{% macro chercher_connus() %} hx-get="/partials/connus" hx-trigger="input changed delay:200ms" hx-target="#connus" hx-swap="innerHTML" hx-include="this" hx-sync="this:replace"{% endmacro %}
+
 {# Champ de la fiche vin ; le message d'erreur est rempli par partials/_verdict.html #}
-{% macro champ(nom, libelle, valeur=None, type="text", mode=None, liste=None, exemple=None) -%}
+{% macro champ(nom, libelle, valeur=None, type="text", mode=None, liste=None, exemple=None, connus=False) -%}
 <label class="field">
   <span class="field-label">{{ libelle }}</span>
   <input name="{{ nom }}" type="{{ type }}" value="{{ '' if valeur is none else valeur }}" autocomplete="off" aria-describedby="err-{{ nom }}"
-         {%- if mode %} inputmode="{{ mode }}"{% endif %}{% if liste is not none %} list="liste-{{ nom }}"{% endif %}{% if exemple %} placeholder="{{ exemple }}"{% endif %}>
+         {%- if mode %} inputmode="{{ mode }}"{% endif %}{% if liste is not none %} list="liste-{{ nom }}"{% endif %}{% if exemple %} placeholder="{{ exemple }}"{% endif %}{% if connus %}{{ chercher_connus() }}{% endif %}>
   <span class="field-error" id="err-{{ nom }}"></span>
   {% if liste is not none %}<datalist id="liste-{{ nom }}">{% for v in liste %}<option value="{{ v }}">{% endfor %}</datalist>{% endif %}
 </label>

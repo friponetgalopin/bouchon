@@ -139,6 +139,10 @@
   .liste-vins a { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); padding-right: var(--space-3); color: inherit; text-decoration: none; border-radius: var(--radius-card); }
   .liste-vins a:hover { background: var(--color-paper); }
   .liste-vins b { min-width: 1.5rem; text-align: right; font-size: var(--step-1); font-weight: 600; }
+  /* Vins connus, proposés sous « Domaine » pendant la frappe */
+  .connus { & li { padding: 0; } & .liste-nom { min-height: 3.25rem; padding-right: var(--space-3); border: 0; background: none; font: inherit; text-align: left; cursor: pointer; } }
+  #connus:empty { display: none; }
+  .connu-choisi .lien { color: var(--color-accent); }
   .groupe {
     & header { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin-bottom: var(--space-2); }
     & h2 { font: 600 1.0625rem var(--font-sans); letter-spacing: 0; }
