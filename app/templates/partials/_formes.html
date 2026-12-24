@@ -1,0 +1,8 @@
+<ul class="formes">
+  {% for forme, titre, detail in (("trous", "Casier à trous", "Une bouteille par place"), ("compartiments", "Compartiments", "Plusieurs bouteilles par place"), ("caisse", "Caisse", "Ou un carton, une étagère")) %}
+  <li><button type="button" hx-get="/partials/casiers/nouveau/{{ forme }}" hx-target="#fenetre-contenu" aria-haspopup="dialog"><svg viewBox="0 0 48 36" aria-hidden="true">
+    {% if forme == "trous" %}{% for y in (8, 18, 28) %}{% for x in (9, 19, 29, 39) %}<circle cx="{{ x }}" cy="{{ y }}" r="3.6"/>{% endfor %}{% endfor %}
+    {% elif forme == "compartiments" %}<path d="M5 3h38v30H5zM24 3v30M5 18h38"/>
+    {% else %}<path d="M5 8h38v22H5zM5 15.3h38M5 22.6h38"/>{% endif %}</svg><span>{{ titre }}<small>{{ detail }}</small></span></button></li>
+  {% endfor %}
+</ul>

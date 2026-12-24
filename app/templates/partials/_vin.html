@@ -1,3 +1,4 @@
+{% set cible = "#vin" %}
 {% from "macros.html" import etoile_grande, icone, jauge %}
 <div class="vin-tete {{ 'vin-etoile' if w.etoile else 's-' ~ w.classe }}">
   <p class="vin-nav"><a href="/">{{ icone("retour") }}Cave</a><button class="lien" type="button" hx-get="/partials/vins/{{ w.id }}/modifier" hx-target="#fenetre-contenu">Modifier</button></p>
@@ -14,6 +15,8 @@
   </div>
   <dl class="lignes">
     <div><dt>En cave</dt><dd>{{ w.quantite }} bouteille{{ "s" if w.quantite > 1 }}</dd></div>
+    {% if w.ou %}<div><dt>Place</dt><dd><a href="/casiers?vin={{ w.id }}">{{ w.ou }}</a></dd></div>{% endif %}
+    {% if w.a_ranger %}<div><dt>À ranger</dt><dd><a href="/casiers?ranger={{ w.id }}">{{ w.a_ranger }} bouteille{{ "s" if w.a_ranger > 1 }}</a></dd></div>{% endif %}
     {% if w.types %}<div><dt>Type</dt><dd class="vin-types">{% for t in w.types %}<button class="btn" type="button" hx-post="/vins/{{ w.id }}/type" hx-vals='{"couleur": "{{ t }}"}' hx-target="#vin" hx-disabled-elt=".vin-types button">{{ t|capitalize }}</button>{% endfor %}</dd></div>{% elif w.couleur %}<div><dt>Type</dt><dd>{{ w.couleur|capitalize }}</dd></div>{% endif %}
     {% if w.profil %}
     <div><dt>Cépages</dt><dd>{{ w.profil.cepages|capitalize }}</dd></div>
@@ -40,6 +43,7 @@
   <div role="status">
     {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annulable %}<button class="lien" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#vin" hx-disabled-elt="this">Annuler</button>{% endif %}</p>{% endif %}
     {% if erreur %}<p class="bandeau bandeau-erreur">{{ erreur }}</p>{% endif %}
+    {% include "partials/_place.html" %}
   </div>
   <button id="boire" class="btn btn-primary" type="button" hx-post="/vins/{{ w.id }}/boire" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button"{% if not w.quantite %} disabled{% endif %}>{{ icone("verre") }}Boire</button>
   <button id="ajouter" class="btn" type="button" hx-post="/vins/{{ w.id }}/ajouter" hx-include="#commentaire" hx-target="#vin" hx-disabled-elt=".vin-actions button">{{ icone("plus") }}Ajouter</button>

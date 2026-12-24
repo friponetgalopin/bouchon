@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import Response
 
-from app import db, export, garde, vins
+from app import casiers, db, export, garde, vins
 from app.acces import current_cellar, renew_code, set_cookie
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx, rapprocher
 from app.web import render
@@ -149,9 +149,11 @@ def enregistrer(
     doublons = 0
     with db.transaction(conn):
         if table_cave:
+            plan = casiers.relever(conn, cave)
             conn.execute("DELETE FROM wine WHERE cellar_id = ?", (cave,))
             for ligne in table_cave.lignes:
                 vins.ajouter(conn, cave, ligne)
+            casiers.reposer(conn, cave, plan)
         if table_journal:
             vus = set()
             if table_cave or mode == "remplacer":

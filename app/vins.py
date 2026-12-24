@@ -3,7 +3,7 @@
 import sqlite3
 from datetime import date
 
-from app import appellations, db, garde
+from app import appellations, casiers, db, garde
 
 CHAMPS = (
     "domaine",
@@ -153,9 +153,11 @@ def ajouter(conn: sqlite3.Connection, cellar_id: int, ligne: dict) -> int:
 
 def modifier(conn: sqlite3.Connection, cellar_id: int, wine_id: int, ligne: dict) -> None:
     sets = ", ".join(f"{c} = ?" for c in CHAMPS)
-    conn.execute(
-        f"UPDATE wine SET {sets} WHERE id = ? AND cellar_id = ?", (*[ligne[c] for c in CHAMPS], wine_id, cellar_id)
-    )
+    with db.transaction(conn):
+        conn.execute(
+            f"UPDATE wine SET {sets} WHERE id = ? AND cellar_id = ?", (*[ligne[c] for c in CHAMPS], wine_id, cellar_id)
+        )
+        casiers.ajuster(conn, wine_id)
 
 
 def etoiler(conn: sqlite3.Connection, cellar_id: int, wine_id: int, etoile: bool) -> None:
@@ -172,9 +174,16 @@ def supprimer(conn: sqlite3.Connection, cellar_id: int, wine_id: int) -> None:
 
 
 def mouvement(
-    conn: sqlite3.Connection, cellar_id: int, wine_id: int, sens: str, nombre: int, jour: date, commentaire: str = ""
+    conn: sqlite3.Connection,
+    cellar_id: int,
+    wine_id: int,
+    sens: str,
+    nombre: int,
+    jour: date,
+    commentaire: str = "",
+    place: int | None = None,
 ) -> int:
-    """Change le stock et écrit la ligne de journal, ensemble ou pas du tout. Renvoie l'id du mouvement."""
+    """Change le stock, le plan des casiers et le journal, ensemble ou pas du tout. Renvoie l'id du mouvement."""
     if sens not in (ENTREE, SORTIE):
         raise MouvementRefuse("Choisis une entrée ou une sortie.")
     if nombre < 1:
@@ -189,7 +198,7 @@ def mouvement(
                 f"Stock insuffisant : {w['quantite']} bouteille(s) en cave, sortie de {nombre} refusée."
             )
         conn.execute("UPDATE wine SET quantite = ? WHERE id = ?", (stock, wine_id))
-        return conn.execute(
+        fait = conn.execute(
             "INSERT INTO movement(cellar_id, wine_id, date, mouvement, vin, millesime, nombre, commentaire)"
             " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (
@@ -203,6 +212,8 @@ def mouvement(
                 commentaire.strip(),
             ),
         ).lastrowid
+        casiers.ajuster(conn, wine_id, fait if sens == SORTIE else None, place)
+        return fait
 
 
 def annuler(conn: sqlite3.Connection, cellar_id: int, movement_id: int) -> int:
@@ -216,5 +227,7 @@ def annuler(conn: sqlite3.Connection, cellar_id: int, movement_id: int) -> int:
         if stock < 0:
             raise MouvementRefuse("Ces bouteilles sont déjà ressorties : l'entrée ne peut plus être annulée.")
         conn.execute("UPDATE wine SET quantite = ? WHERE id = ?", (stock, w["id"]))
+        casiers.rendre(conn, movement_id)
+        casiers.ajuster(conn, w["id"])
         conn.execute("DELETE FROM movement WHERE id = ?", (movement_id,))
         return w["id"]

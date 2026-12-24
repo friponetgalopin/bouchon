@@ -1,0 +1,23 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block title %}Casiers — {{ config.TITLE }}{% endblock %}
+{% block vendor %}<script src="{{ static('js/casiers.js') }}" defer></script>{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/casiers.css') }}">{% endblock %}
+{% block page %}
+<h1>Casiers</h1>
+<form id="chercher" class="chercher" action="/casiers" method="get" hx-get="/partials/casiers" hx-target="#plan" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
+  <label class="recherche">
+    <span class="visually-hidden">Chercher un vin dans les casiers</span>
+    {{ icone("loupe") }}
+    <input type="search" name="q" value="{{ q }}" placeholder="Où est…" autocomplete="off">
+  </label>
+  {% if statuts %}
+  <fieldset class="montrer">
+    <legend class="visually-hidden">Montrer</legend>
+    <label><input type="radio" name="statut" value=""{% if not statut %} checked{% endif %}><span class="s-sans">Tout</span></label>
+    {% for s, classe in statuts %}<label><input type="radio" name="statut" value="{{ s }}"{% if s == statut %} checked{% endif %}><span class="s-{{ classe }}">{{ s }}</span></label>{% endfor %}
+  </fieldset>
+  {% endif %}
+</form>
+<section id="plan" aria-label="Plan des casiers" hx-get="/partials/casiers" hx-trigger="cave-maj from:body" hx-include="#chercher" hx-target="this">{% include "partials/_casiers.html" %}</section>
+{% endblock %}

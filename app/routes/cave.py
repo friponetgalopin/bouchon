@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import RedirectResponse, Response
 
-from app import appellations, db, garde, lecture, vins
+from app import appellations, casiers, db, garde, lecture, vins
 from app.acces import current_cellar
 from app.web import render
 
@@ -110,7 +110,8 @@ def _geste(request: Request, conn: sqlite3.Connection, cave: int, geste: str, ga
     urgents = vins.prioritaires(tous) if boire and not q.strip() else []
     trouves = urgents or vins.filtrer(tous, q=q, masquer=boire)
     titre = "À ouvrir en priorité" if urgents else "En cave" if boire else "Une bouteille d'un vin que tu as déjà"
-    ctx = {"boire": boire, "q": q, "titre": titre, "vins": trouves[:PAQUET], "reste": len(trouves[PAQUET:])}
+    situes = casiers.situer(conn, cave, trouves[:PAQUET])
+    ctx = {"boire": boire, "q": q, "titre": titre, "vins": situes, "reste": len(trouves[PAQUET:])}
     return render(request, gabarit, geste=geste, **ctx)
 
 
@@ -133,7 +134,7 @@ def _vin(conn: sqlite3.Connection, cave: int, wine_id: int) -> dict:
     row = vins.un(conn, cave, wine_id)
     if not row:
         raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
-    return vins.enrichir(row, garde.today())
+    return casiers.situer(conn, cave, [vins.enrichir(row, garde.today())])[0]
 
 
 def _retour(request: Request, w: dict, **ctx):
@@ -201,7 +202,8 @@ def bouger(
     except vins.MouvementRefuse as e:
         return _retour(request, _vin(conn, cave, wine_id), erreur=str(e), commentaire=commentaire)
     message = "Une bouteille bue" if geste == "boire" else "Une bouteille ajoutée"
-    return _retour(request, _vin(conn, cave, wine_id), message=message, annulable=fait)
+    ctx = {"annulable": fait, "bu": geste == "boire", "quittee": casiers.quittee(conn, cave, fait)}
+    return _retour(request, _vin(conn, cave, wine_id), message=message, **ctx)
 
 
 @router.post("/mouvements/{movement_id:int}/annuler")

@@ -39,6 +39,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [S] Casiers : mettre la place de chaque bouteille dans l'export .xlsx et la relire à l'import
+- [ ] [S] Casiers : choisir l'ordre des casiers, et une orientation de rangement par colonne
 - [ ] [XS] Mesurer le temps d'ouverture sur un vrai téléphone
 
 ## Pistes long terme

@@ -17,6 +17,23 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Le plan des casiers (Claude)
+
+- Fait : page Casiers (`/casiers`, depuis Profil). On dessine ses casiers, on touche une place pour y ranger, boire,
+  déplacer ou sortir une bouteille ; « Où est… » et les statuts montrent les bouteilles sur le plan. La place
+  s'affiche aussi sur la page du vin et dans « Boire ». Aucune tâche de fond, rien ne part vers l'extérieur.
+- Données : tables `rack` (un casier) et `slot` (une ligne par bouteille rangée), ajoutées sans toucher aux autres.
+  Boire, annuler ou modifier : route → `vins.py` → `casiers.ajuster()` ou `rendre()` → `slot`, dans la même
+  transaction que `wine.quantite`.
+- Décision : boire sans dire quelle bouteille libère d'abord celles qui ne sont pas rangées, puis la dernière place
+  remplie ; l'écran dit laquelle et permet de corriger (« Elle était ailleurs ») — le plan ne montre jamais plus de
+  bouteilles que le stock — écarté : poser la question avant chaque gorgée.
+- Décision : une place quittée en buvant garde sa ligne, liée au mouvement, pour qu'« Annuler » la rende.
+- Décision : un import remplace les vins mais garde le plan, par domaine, cuvée et millésime.
+- Attention : baisser la quantité dans « Modifier » libère les dernières places sans le signaler. L'export .xlsx ne
+  contient pas encore les places (→ TODO.md).
+- Pas vérifié : un vrai téléphone devant de vrais casiers, Safari et Firefox.
+
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 
 - Fait : 591 appellations (504 françaises, dont 70 IGP) dans `app/appellations.txt`, rattachées à 78 profils dans

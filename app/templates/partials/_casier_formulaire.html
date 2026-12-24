@@ -1,0 +1,22 @@
+{% from "macros.html" import icone %}
+{% macro dimension(nom, libelle, mode="numeric") %}
+<label class="field"><span class="field-label">{{ libelle }}</span>
+  <input name="{{ nom }}" value="{{ '' if c[nom] is none else c[nom] }}" autocomplete="off" aria-describedby="err-{{ nom }}"{% if mode %} inputmode="{{ mode }}"{% endif %}{% if nom == "nom" %} placeholder="Mur du fond" maxlength="40"{% endif %}>
+  <span class="field-error" id="err-{{ nom }}">{{ erreurs[nom] }}</span></label>
+{% endmacro %}
+<div class="fenetre-tete">
+  <h2>{{ "Modifier le casier" if id else "Ajouter un casier" }}</h2>
+  <form method="dialog"><button class="btn btn-icone" type="submit" aria-label="Fermer sans enregistrer">{{ icone("fermer") }}</button></form>
+</div>
+<form class="saisie" data-saisie hx-post="{{ '/casiers/%d'|format(id) if id else '/casiers' }}" hx-target="#fenetre-contenu" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt" novalidate>
+  {{ dimension("nom", "Nom", None) }}
+  <div class="dimensions" hx-post="/partials/casiers/apercu" hx-trigger="input delay:300ms" hx-include="closest form" hx-target="#apercu" hx-sync="closest form:drop">
+    {{ dimension("rangees", "Rangées") }}
+    {{ dimension("colonnes", "Colonnes") }}
+    {{ dimension("par_place", "Par place") }}
+  </div>
+  {% if erreurs.casier %}<p class="bandeau bandeau-erreur" role="alert">{{ erreurs.casier }}</p>{% endif %}
+  <div id="apercu">{% include "partials/_casier_apercu.html" %}</div>
+  <button class="btn btn-primary large" type="submit">Enregistrer</button>
+  {% if id %}<button class="lien danger" type="button" hx-delete="/casiers/{{ id }}" hx-swap="none" hx-confirm="Supprimer le casier {{ c.nom }} ? Ses bouteilles restent dans ta cave, à ranger ailleurs.">Supprimer ce casier</button>{% endif %}
+</form>
