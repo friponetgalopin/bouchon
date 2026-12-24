@@ -142,6 +142,26 @@ Format d'une entrée :
 - Pas vérifié : un vrai téléphone, Safari et Firefox. Sur iPhone, l'envoi attend qu'on rouvre l'application ; sur Android,
   Chrome peut le faire seul.
 - À suivre : → TODO.md
+## 2026-12-24 — La carte des vins pour les invités (Claude)
+
+- Fait : page `/carte`, ouverte depuis le Profil. La carte se compose seule avec ce qui est en stock et bon à boire,
+  puis on coche, on décoche, on écrit un mot aux invités. `/carte/apercu` la montre en grand et l'imprime en A4.
+- Fait : un lien et un QR code (`/invite/<jeton>`) ouvrent la carte à jour sans code d'accès, en lecture. Tables
+  ajoutées : `carte` (titre, réglages, jeton) et `carte_vin` (choix à la main, mot). `wine` n'est que lue.
+- Flux : `GET /invite/<jeton>` → `carte` (jeton → cave) → `wine` + `carte_vin` → `carte.composer()` → gabarit.
+  Rien ne part à l'extérieur : le QR code est dessiné par le serveur.
+- Décision : `composer()` recopie des champs choisis au lieu de passer la ligne de la base au gabarit — un prix ou une
+  note personnelle ne peut pas fuiter par une erreur de gabarit. Seule trace du stock : « dernière bouteille ».
+- Décision : jamais d'office sur la carte, un vin exceptionnel, trop jeune ou à la garde terminée.
+- Décision : un choix survit à un import, retrouvé par domaine, cuvée et millésime — sinon une bouteille gardée pour
+  soi reviendrait sous les yeux des invités. Limite : renommée dans le tableur, elle n'est plus reconnue.
+- Décision : exception au verrou de STACK.md §8 pour `/invite/`, protégé par un jeton aléatoire de 128 bits. Changer
+  le code de la cave ne coupe pas ce lien ; « Arrêter le partage » le fait, et le suivant est différent.
+- Décision : dépendance `segno` (QR code, Python pur, sans dépendance) — la bibliothèque standard ne sait pas le faire.
+- Décision : chaque type de vin prend la couleur de sa robe, et l'année tient la place du prix. Sur papier, la robe
+  devient un trait dans la marge.
+- Attention : une bouteille ajoutée à la cave entre d'elle-même sur la carte partagée si elle est bonne à boire.
+- Pas vérifié : une vraie imprimante, un QR code scanné par un vrai téléphone, Safari et Firefox.
 
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 

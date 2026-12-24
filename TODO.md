@@ -43,6 +43,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [XS] Horizon : relire la liste `REPERES` d'`app/horizon.py` (vins proposés à l'achat), écrite de mémoire comme les gardes
 - [ ] [M] Carnet de dégustation : noter ce qu'on boit, en déduire ses goûts (`/carnet`)
 - [ ] [XS] Ajouter le carnet à l'export .xlsx : il n'est aujourd'hui que dans la base du serveur
+- [ ] [XS] Carte des vins : l'imprimer pour de vrai et la faire scanner par un invité, puis fusionner la branche
 
 ## Améliorations
 

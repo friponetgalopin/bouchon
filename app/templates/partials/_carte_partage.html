@@ -1,0 +1,19 @@
+{% from "macros.html" import icone %}
+<section id="carte-partage" class="carte-partage" x-data="lienCarte">
+  <h2>Lien pour tes invités</h2>
+  {% if lien %}
+  <div class="carte-qr" role="img" aria-label="QR code de la carte">{{ qr|safe }}</div>
+  <div class="carte-lien">
+    <p>Ils scannent, ou tu leur envoies le lien. Ils voient la carte à jour, jamais les prix, ton code ni le reste de ta cave.</p>
+    <label class="field"><span class="visually-hidden">Lien de la carte</span><input x-ref="lien" type="url" value="{{ lien }}" data-titre="{{ titre }}" readonly></label>
+    <p class="cluster">
+      <button class="btn btn-primary" type="button" x-show="envoiPossible" x-on:click="envoyer">{{ icone("envoyer") }}Envoyer le lien</button>
+      <button class="btn" type="button" x-on:click="copier">Copier le lien</button>
+      <button class="lien danger" type="button" hx-delete="/carte/partage" hx-target="#carte-partage" hx-swap="outerHTML" hx-disabled-elt="this" hx-confirm="Arrêter le partage ? Le lien et le QR code déjà donnés ne marcheront plus.">Arrêter le partage</button>
+    </p>
+  </div>
+  {% else %}
+  <p role="status">{% if arrete %}Partage arrêté : l'ancien lien n'ouvre plus rien.{% else %}Le lien ouvre la carte sans demander ton code. Il ne montre ni les prix, ni le reste de ta cave.{% endif %}</p>
+  <button class="btn" type="button" hx-post="/carte/partage" hx-target="#carte-partage" hx-swap="outerHTML" hx-disabled-elt="this">Créer {{ "un nouveau" if arrete else "le" }} lien</button>
+  {% endif %}
+</section>
