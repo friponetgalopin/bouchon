@@ -1,5 +1,7 @@
 """Fichier des appellations : cohérence des données, reconnaissance, estimation jamais enregistrée."""
 
+import re
+
 import pytest
 
 from app import appellations, garde, vins
@@ -74,3 +76,24 @@ def test_du_formulaire_a_la_page(logged, conn, cave):
     assert 'value="2028"' not in logged.get("/partials/vins/1/modifier").text
     assert "Mas" in logged.get("/partials/vins?q=sauvignon+loire").text
     assert "Mas" not in logged.get("/partials/vins?couleur=rouge&q=mas").text.split("Aucun vin")[0]
+
+
+def test_sources_coherentes():
+    assert appellations.sources()
+    for (nom, type_), s in appellations.sources().items():
+        a = appellations.trouver(nom)
+        assert a.nom == nom and type_ in a.profils, s
+        assert s["source"].startswith("https://") and re.fullmatch(r"(\d+-)?\d+\+?|jeune|", s["garde"]), s
+        p = a.profils[type_]
+        if m := re.fullmatch(r"(?:\d+-)?(\d+)", s["garde"]):  # la garde affichée finit à l'année que dit la source
+            assert p["fin"] == m[1], s
+
+
+@pytest.mark.parametrize(
+    "lue, attendue",
+    [("5-15", ("4", "15")), ("2-6", ("2", "6")), ("1", ("0", "1")), ("20+", ("4", "20")), ("8+", ("4", "12"))],
+)
+def test_garde_de_la_source(lue, attendue):
+    profil = {"debut": "4", "fin": "12"}
+    assert tuple((profil | appellations._garde(profil, lue)).values()) == attendue
+    assert appellations._garde(profil, "") == appellations._garde(profil, "jeune") == {}

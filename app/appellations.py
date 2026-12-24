@@ -1,6 +1,7 @@
-"""Ce que l'appellation dit d'un vin : région, cépages, goût, accords, garde estimée. Lu dans deux fichiers du dépôt.
+"""Ce que l'appellation dit d'un vin : région, cépages, goût, accords, garde estimée. Lu dans trois fichiers du dépôt.
 
-Rien n'est écrit en base : corriger appellations.txt ou profils.csv corrige toutes les caves.
+Rien n'est écrit en base : corriger appellations.txt, profils.csv ou sources.csv corrige toutes les caves.
+sources.csv garde ce qu'une source publiée dit d'une appellation. Une appellation absente n'a pas été vérifiée.
 """
 
 import csv
@@ -52,6 +53,26 @@ def profils() -> dict[str, dict]:
 
 
 @cache
+def sources() -> dict[tuple[str, str], dict]:
+    """(appellation, type de vin) → la ligne de sources.csv."""
+    with (ICI / "sources.csv").open(encoding="utf-8") as f:
+        return {(s["appellation"], s["type"]): s for s in csv.DictReader(f, delimiter=";")}
+
+
+def _garde(profil: dict, lue: str) -> dict:
+    """La garde du profil, ramenée à celle de la source : « 5-15 », « 10 », « 20+ » (et plus), vide si elle se tait.
+
+    La source dit jusqu'à quand garder, pas quand ouvrir : le début ne bouge que s'il dépasse le bas de sa fourchette.
+    """
+    if not (m := re.fullmatch(r"(?:(\d+)-)?(\d+)(\+?)", lue)):
+        return {}
+    debut, fin = int(profil["debut"]), int(m[2])
+    if m[3]:
+        fin = max(fin, int(profil["fin"]))
+    return {"debut": str(min(debut, int(m[1] or debut), fin - 1)), "fin": str(fin)}
+
+
+@cache
 def _index() -> dict[str, Appellation]:
     index, region = {}, ""
     for brute in (ICI / "appellations.txt").read_text(encoding="utf-8").splitlines():
@@ -65,7 +86,10 @@ def _index() -> dict[str, Appellation]:
             for c in choix:
                 cle, _, cepages = c.partition(":")
                 profil = profils()[cle.strip()]
-                par_type[profil["type"]] = profil | {"cepages": cepages.strip() or profil["cepages"]}
+                lue = sources().get((noms[0], profil["type"]), {}).get("garde", "")
+                par_type[profil["type"]] = (
+                    profil | {"cepages": cepages.strip() or profil["cepages"]} | _garde(profil, lue)
+                )
             for nom in noms:
                 index[_cle(nom)] = Appellation(noms[0], region, par_type)
     return index
