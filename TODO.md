@@ -30,7 +30,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 - [ ] [M] Fichier des appellations : couleur, cépages, goût, garde et accords préremplis
 - [ ] [M] Faire relire par un connaisseur `app/profils.csv` et `app/appellations.txt` (accords, durées de garde)
-- [ ] [M] Écran « Ce soir » : un plat, un moment, une bouteille et la raison
+- [ ] [M] Conseiller : une phrase, une bouteille de la cave et ses raisons (remplace l'écran « Ce soir »)
+- [ ] [S] Faire relire par un connaisseur `app/plats.csv` et les quatre notes de structure de `app/profils.csv`
 - [ ] [S] Prévenir quand un vin étoilé arrive en fin de garde
 - [ ] [XS] Export .csv, date du dernier export et rappel après 30 jours
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable

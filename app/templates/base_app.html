@@ -6,6 +6,7 @@
   <a class="logo" href="/"><img src="{{ static('icons/logo-nom.svg') }}" alt="Bouchon" width="141" height="40"></a>
   <nav class="onglets" aria-label="Pages">
     <a href="/"{% if onglet == "cave" %} aria-current="page"{% endif %}>{{ icone("bouteilles") }}<span>Cave</span></a>
+    <a href="/conseil"{% if onglet == "conseil" %} aria-current="page"{% endif %}>{{ icone("conseil") }}<span>Conseil</span></a>
     <button class="onglet-bouchon" type="button" aria-haspopup="dialog" hx-get="/partials/bouchon" hx-target="#fenetre-contenu">{{ bouchon() }}<span>Bouchon</span></button>
     <a href="/profil"{% if onglet == "profil" %} aria-current="page"{% endif %}>{{ icone("profil") }}<span>Profil</span></a>
   </nav>

@@ -17,6 +17,25 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Le conseiller (Claude)
+
+- Fait : page `/conseil`, dans la barre et dans la feuille du bouchon (« Quoi ouvrir ? »). On écrit une phrase (« Un
+  gigot pour 8, moins de 30 € »), elle donne une bouteille de la cave, ses raisons, le service, deux autres pistes, et
+  pourquoi les autres sont écartées. Rien ne convient : elle dit quoi demander à un caviste. Depuis une bouteille,
+  « Trouver un plat pour ce vin » fait l'inverse.
+- Flux : phrase → `phrase.comprendre` (listes de mots de `plats.csv` et `appellations.txt`) → `Demande` →
+  `conseil.classer` (lit `wine` et `movement`) → `conseil.html`. Rien n'est écrit, rien ne sort du serveur. « Boire »
+  passe par la route existante et range le plat dans `movement.commentaire`, que le conseiller relit ensuite.
+- Décision : des règles et des points, aucun modèle de langue ni service externe (demande du porteur). Chaque règle porte
+  sa phrase : la raison affichée est toujours celle qui a compté.
+- Décision : tout l'état est dans l'URL, sans JavaScript ni table — « retour » annule un choix — écarté : une
+  conversation enregistrée.
+- Décision : l'étoile reste « jamais proposée d'elle-même » ; il faut écrire « exceptionnel » ou toucher le bouton.
+- Fait : `profils.csv` gagne force, tanin, acidité, sucre et une appellation d'exemple ; riesling, gewurztraminer et pinot
+  gris d'Alsace ont chacun leur profil (la garde estimée du riesling et des deux autres change un peu).
+- Attention : plats, accords et notes de structure sont rédigés de mémoire, sans source — à faire relire.
+- Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 
 - Fait : 591 appellations (504 françaises, dont 70 IGP) dans `app/appellations.txt`, rattachées à 78 profils dans

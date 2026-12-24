@@ -1,0 +1,136 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone, nom %}
+{% block title %}Conseil — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/conseil.css') }}">{% endblock %}
+
+{# L'étiquette de la bouteille conseillée, collée sur le verre #}
+{% macro flacon(w) %}
+<a class="flacon f-{{ {"rosé": "rose", "": "sans"}.get(w.couleur, w.couleur) }}" href="/vins/{{ w.id }}">
+  <svg class="flacon-epaules" viewBox="0 0 240 88" aria-hidden="true"><path d="M92 0h56v22c0 30 92 18 92 66H0c0-48 92-36 92-66z"/></svg>
+  <span class="etiquette">
+    {% if w.millesime %}<span class="etiquette-an">{{ w.millesime }}</span>{% endif %}
+    <strong>{{ w.domaine or "Domaine à compléter" }}</strong>
+    {% if w.cuvee %}<span>{{ w.cuvee }}</span>{% endif %}
+    {% if w.appellation %}<span>{{ w.appellation }}</span>{% endif %}
+  </span>
+</a>
+{% endmacro %}
+
+{% macro plats_dits() %}{{ plats|join(" et ") }}{% endmacro %}
+
+{% macro achats() %}
+{% if acheter %}
+<section class="stack-s">
+  <h2 class="titre-section">Chez un caviste, demande plutôt</h2>
+  <ul class="liste liste-achats">
+    {% for nom_, p in acheter %}<li><p class="liste-nom"><strong>{{ nom_ }}</strong><small>{{ p.type|capitalize }}. {{ p.gout }}.</small></p></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% block page %}
+<div class="conseil">
+  <form class="demande" action="/conseil" method="get" role="search">
+    <h1><label for="q">{{ "Qu'est-ce que tu manges ?" if mode == "accueil" else "Ta demande" }}</label></h1>
+    <div class="demande-ligne">
+      <input id="q" name="q" type="text" value="{{ q }}" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Un gigot pour 8, moins de 30 €">
+      <button class="btn btn-primary" type="submit">Conseiller</button>
+    </div>
+    {% if compris %}
+    <ul class="compris" aria-label="Ce que j'ai compris">
+      {% for libelle, lien in compris %}<li><a class="compris-mot" href="{{ lien }}" aria-label="Retirer : {{ libelle }}">{{ libelle }}{{ icone("fermer") }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% if d.inconnus and mode != "incompris" %}<p class="muted small">Pas compris : {{ d.inconnus|join(", ") }}.</p>{% endif %}
+  </form>
+
+  {% if mode == "accueil" %}
+  <ul class="idees">
+    {% for idee in idees %}<li><a class="btn" href="/conseil?{{ {'q': idee}|urlencode }}">{{ idee }}</a></li>{% endfor %}
+    <li><a class="btn" href="/conseil?q=Choisis+pour+moi">Choisis pour moi</a></li>
+  </ul>
+
+  {% elif mode == "incompris" %}
+  <section class="stack-m">
+    <p>Je ne connais pas ce plat. De quoi se rapproche-t-il le plus ?</p>
+    <ul class="idees">{% for libelle, lien in familles %}<li><a class="btn" href="{{ lien }}">{{ libelle[0]|upper }}{{ libelle[1:] }}</a></li>{% endfor %}</ul>
+  </section>
+
+  {% elif mode == "a_table" %}
+  {% for w, idees_plats in cites %}
+  <section class="reponse">
+    <h2 class="reponse-titre">{% if not w.quantite %}Tu n'en as plus en cave{% elif w.statut == "Trop jeune" %}Attends {{ w.garde_debut }} pour l'ouvrir{% elif w.statut == "Passé" %}À goûter sans attendre{% elif w.statut == "À boire vite" %}Ouvre-la sans tarder{% elif w.statut == "Garde non renseignée" %}Je ne sais pas quand l'ouvrir{% elif w.statut == "Peut attendre" %}Tu peux l'ouvrir, ou la garder{% else %}C'est le moment de l'ouvrir{% endif %}</h2>
+    {{ flacon(w) }}
+    <div class="reponse-dit stack-m">
+      {% if w.garde_fin %}<p>{{ w.phrase }}.</p>{% else %}<p>Il manque sa garde : ajoute le millésime et l'appellation, ou les années toi-même.</p>{% endif %}
+      {% if idees_plats %}
+      <h3>À table avec</h3>
+      <ul class="idees">{% for p in idees_plats %}<li><a class="btn" href="/conseil?{{ {'q': p.nom[0]|upper ~ p.nom[1:], 'plat': p.cle}|urlencode }}">{{ p.nom[0]|upper }}{{ p.nom[1:] }}</a></li>{% endfor %}</ul>
+      {% elif not w.couleur %}<p><a href="/vins/{{ w.id }}">Indique si c'est un rouge, un blanc…</a> et je te dirai avec quoi la servir.</p>{% endif %}
+    </div>
+  </section>
+  {% endfor %}
+
+  {% elif mode == "conseil" %}
+  <section class="reponse">
+    <h2 class="reponse-titre">
+      {%- if not va %}Rien d'évident avec {{ plats_dits() }}
+      {%- elif plats %}Avec {{ plats_dits() }}, ouvre cette bouteille
+      {%- else %}Ouvre cette bouteille{% endif -%}
+    </h2>
+    {{ flacon(n.vin) }}
+    <div class="reponse-dit stack-m">
+      {% if not va %}<p>Voici la moins mauvaise piste.</p>{% endif %}
+      <ul class="raisons">{% for r in n.raisons %}<li>{{ r|replace(" :", "\u00a0:") }}</li>{% endfor %}</ul>
+      <p>{{ service }} {% if d.personnes and besoin <= n.vin.quantite %}Pour {{ d.personnes }}, prévois {{ besoin }} bouteille{{ "s" if besoin > 1 }} : tu en as {{ n.vin.quantite }}.{% elif not d.personnes %}Il t'en reste {{ n.vin.quantite }}.{% endif %}</p>
+      {% if n.vin.quantite %}<button class="btn btn-primary large" type="button" hx-post="/vins/{{ n.vin.id }}/boire" hx-vals='{{ {"commentaire": commentaire}|tojson }}' hx-target="#fenetre-contenu" hx-disabled-elt="this">{{ icone("verre") }}Boire</button>{% endif %}
+      {% if envies %}
+      <nav aria-label="Changer d'avis"><ul class="idees">{% for libelle, lien in envies %}<li><a class="btn" href="{{ lien }}">{{ libelle }}</a></li>{% endfor %}</ul></nav>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if question %}
+  <section class="stack-s">
+    <h2 class="titre-section">{{ question }}</h2>
+    <ul class="idees">{% for libelle, lien in precisions %}<li><a class="btn" href="{{ lien }}">{{ libelle[0]|upper }}{{ libelle[1:] }}</a></li>{% endfor %}</ul>
+  </section>
+  {% endif %}
+
+  {{ achats() }}
+
+  {% if autres %}
+  <section class="stack-s">
+    <h2 class="titre-section">Sinon</h2>
+    <ul class="liste">
+      {% for libelle, a in autres %}
+      <li><a class="liste-nom" href="/vins/{{ a.vin.id }}"><span>{{ nom(a.vin) }}</span><small><b class="autre-libelle">{{ libelle }}.</b> {{ a.raisons[0] if a.raisons else a.vin.phrase ~ "." }}</small></a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if ecartees %}
+  <details class="ecartees">
+    <summary>Pourquoi pas une autre ?</summary>
+    <dl class="lignes">
+      {% for motif, refusees in ecartees %}
+      <div><dt>{{ motif }}</dt><dd>{% for w in refusees[:4] %}<a href="/vins/{{ w.id }}">{{ w.domaine }}{% if w.millesime %} {{ w.millesime }}{% endif %}</a>{{ ", " if not loop.last }}{% endfor %}{% if refusees|length > 4 %} et {{ refusees|length - 4 }} autre{{ "s" if refusees|length > 5 }}{% endif %}</dd></div>
+      {% endfor %}
+    </dl>
+  </details>
+  {% endif %}
+
+  {% else %}
+  <section class="empty stack-s">
+    {% if tour_fini %}<p>Tu as fait le tour de ce qui convenait.</p><p><a class="btn" href="{{ relancer }}">Revenir au premier conseil</a></p>
+    {% elif not en_stock %}<p>Ta cave est vide : rentre tes bouteilles et je choisirai dedans.</p><p><a class="btn" href="/">Remplir ma cave</a></p>
+    {% else %}<p>Aucune bouteille de ta cave ne correspond. Retire un critère ci-dessus pour élargir.</p>{% endif %}
+  </section>
+  {{ achats() }}
+  {% endif %}
+
+  {% if sans_type %}<p class="muted small">{{ sans_type }} vin{{ "s" if sans_type > 1 }} de ta cave {{ "n'ont" if sans_type > 1 else "n'a" }} pas de type (rouge, blanc…) : je ne peux pas {{ "les" if sans_type > 1 else "le" }} conseiller.</p>{% endif %}
+</div>
+{% endblock %}
