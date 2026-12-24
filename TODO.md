@@ -36,6 +36,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
 - [ ] [M] Page Synthèse : chiffres clés, à ouvrir en priorité, statuts, décennies, top 10, appellations, régions
 - [ ] [S] Tout effacer (cave et journal)
+- [ ] [M] Carnet de dégustation : noter ce qu'on boit, en déduire ses goûts (`/carnet`)
+- [ ] [XS] Ajouter le carnet à l'export .xlsx : il n'est aujourd'hui que dans la base du serveur
 
 ## Améliorations
 

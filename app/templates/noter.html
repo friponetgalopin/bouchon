@@ -1,0 +1,13 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% from "partials/_verre.html" import coupe %}
+{% block title %}{{ "Modifier ma note" if d.id else "Noter un vin" }} — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/degustation.css') }}">{% endblock %}
+{% block page %}
+{{ coupe() }}
+<div class="noter">
+  <p class="vin-nav"><a href="/carnet">{{ icone("retour") }}Carnet</a></p>
+  {% include "partials/_noter.html" %}
+  {% if d.id %}<button class="lien danger" type="button" hx-delete="/carnet/{{ d.id }}" hx-swap="none" hx-confirm="Supprimer cette note ? Elle ne comptera plus dans tes goûts.">Supprimer cette note</button>{% endif %}
+</div>
+{% endblock %}

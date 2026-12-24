@@ -62,6 +62,29 @@ CREATE TABLE IF NOT EXISTS movement (
 );
 CREATE INDEX IF NOT EXISTS movement_cellar ON movement(cellar_id);
 CREATE INDEX IF NOT EXISTS movement_wine ON movement(wine_id);
+
+-- Le carnet : un vin goûté, chez soi ou ailleurs. Recopié en toutes lettres, comme dans movement.
+CREATE TABLE IF NOT EXISTS tasting (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id   INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    wine_id     INTEGER REFERENCES wine(id) ON DELETE SET NULL,  -- vide : bu ailleurs, ou plus en cave
+    domaine     TEXT NOT NULL DEFAULT '',
+    cuvee       TEXT NOT NULL DEFAULT '',
+    appellation TEXT NOT NULL DEFAULT '',
+    region      TEXT NOT NULL DEFAULT '',
+    couleur     TEXT NOT NULL DEFAULT '',
+    millesime   INTEGER,
+    garde_debut INTEGER,
+    garde_fin   INTEGER,
+    date        TEXT NOT NULL,
+    note        INTEGER NOT NULL CHECK (note BETWEEN 0 AND 5),  -- 0 = bouteille abîmée, hors des goûts
+    reproches   TEXT NOT NULL DEFAULT '',  -- clés de gouts.REPROCHES, séparées par des virgules
+    plat        TEXT NOT NULL DEFAULT '',
+    commentaire TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS tasting_cellar ON tasting(cellar_id);
+CREATE INDEX IF NOT EXISTS tasting_wine ON tasting(wine_id);
 """
 
 

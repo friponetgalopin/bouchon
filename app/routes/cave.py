@@ -201,7 +201,7 @@ def bouger(
     except vins.MouvementRefuse as e:
         return _retour(request, _vin(conn, cave, wine_id), erreur=str(e), commentaire=commentaire)
     message = "Une bouteille bue" if geste == "boire" else "Une bouteille ajoutée"
-    return _retour(request, _vin(conn, cave, wine_id), message=message, annulable=fait)
+    return _retour(request, _vin(conn, cave, wine_id), message=message, annulable=fait, bue=geste == "boire")
 
 
 @router.post("/mouvements/{movement_id:int}/annuler")

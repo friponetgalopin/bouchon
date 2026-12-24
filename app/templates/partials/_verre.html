@@ -1,0 +1,5 @@
+{# Le verre : son niveau est la note (0 à 5), sa couleur celle du vin. coupe() se pose une fois par page. #}
+{% macro coupe() %}<svg class="coupe" aria-hidden="true"><clipPath id="coupe"><path d="M8 3h16c2 6 2.5 9 2.5 12.5a10.5 10.5 0 0 1-21 0C5.5 12 6 9 8 3z"/></clipPath></svg>{% endmacro %}
+{% macro verre(note, couleur) %}<svg class="verre v-{{ {'rosé': 'rose'}.get(couleur, couleur) or 'rouge' }}" viewBox="0 0 32 44" aria-hidden="true">
+{%- if note %}<rect class="verre-vin" x="4" y="{{ [0, 21, 17, 13, 9, 5][note] }}" width="24" height="24" clip-path="url(#coupe)"/>{% endif -%}
+<path class="verre-trait" d="M8 3h16c2 6 2.5 9 2.5 12.5a10.5 10.5 0 0 1-21 0C5.5 12 6 9 8 3zM16 26v14M9 41h14"/>{% if note == 0 %}<path class="verre-trait" d="m11 10 10 10M21 10 11 20"/>{% endif %}</svg>{% endmacro %}

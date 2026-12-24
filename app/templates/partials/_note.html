@@ -9,6 +9,7 @@
   <p>{{ nom(w) }}<br><span class="muted">{% if w.quantite %}{{ w.quantite }} bouteille{{ "s" if w.quantite > 1 }} en cave{% else %}Plus aucune bouteille en cave{% endif %}</span></p>
   <div class="actions">
     {% if annulable %}<button class="btn" type="button" hx-post="/mouvements/{{ annulable }}/annuler" hx-target="#fenetre-contenu" hx-disabled-elt="this">Annuler</button>
+    {% if bue %}<a class="btn" href="/carnet/noter?vin={{ w.id }}">Noter ce vin</a>{% endif %}
     {% elif nouveau %}<button class="btn" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Un autre vin</button>{% endif %}
     <a class="btn" href="/vins/{{ w.id }}">Voir la bouteille</a>
   </div>

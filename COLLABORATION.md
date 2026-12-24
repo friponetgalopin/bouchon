@@ -17,6 +17,27 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Carnet de dégustation (Claude)
+
+- Fait : `/carnet`, ouvert depuis le Profil, depuis la page d'une bouteille et juste après « Boire ». On note un vin de
+  la cave ou bu ailleurs : un avis (cinq verres), ce qui a gêné, le plat, quelques mots. Table ajoutée : `tasting`.
+  Dès quatre vins différents, la page décrit les goûts, trie la cave (pour toi, à découvrir, pour tes invités) et
+  propose des appellations jamais goûtées.
+- Flux : formulaire → `POST /carnet` → `tasting` ; `GET /carnet` → `tasting` + `wine` + fichiers d'appellations →
+  `gouts.calculer()` → page. Aucune tâche de fond, rien ne part vers l'extérieur.
+- Décision : des moyennes, pas de modèle — l'effet d'un trait (type, cépage, goût, région, maturité) est l'écart entre
+  les vins qui le portent et le niveau habituel de la personne, ramené vers zéro quand il y a peu de vins. Chaque
+  phrase se vérifie dans « Toutes tes moyennes » — écarté : une note prédite avec décimale, trop précise pour ce qu'on
+  sait. Les goûts ne sont jamais écrits en base.
+- Décision : un vin bu dix fois compte une fois ; une bouteille abîmée ne compte pas ; un reproche (« trop boisé »)
+  retire 1,5 point à ce trait seulement, pas au vin.
+- Décision : le vin est recopié dans `tasting`, comme dans `movement` : une note survit à la suppression du vin et à
+  un import. Tant que le vin est en cave, sa fiche à jour sert aux calculs.
+- Pour les autres écrans : `degustation.gouts(conn, cave)` puis `gouts.affinite(g, vin, annee)`.
+- Limite : les goûts sont ceux de l'appellation, pas de la bouteille ; ils valent ce que vaut `app/profils.csv`, qui
+  reste à faire relire. Le carnet n'est pas dans l'export .xlsx (→ TODO.md).
+- Pas vérifié : un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)
 
 - Fait : 591 appellations (504 françaises, dont 70 IGP) dans `app/appellations.txt`, rattachées à 78 profils dans

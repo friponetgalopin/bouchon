@@ -36,3 +36,20 @@ def test_ajout_de_l_etoile_et_du_type(tmp_path, monkeypatch):
     w = conn.execute("SELECT domaine, quantite, etoile, couleur FROM wine").fetchone()
     assert tuple(w) == ("Mas", 4, 0, "")
     conn.close()
+
+
+def test_ajout_du_carnet(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "ancien.sqlite3")
+    db.init()
+    conn = db.connect()
+    conn.execute("DROP TABLE tasting")
+    conn.execute("INSERT INTO cellar(name, code) VALUES ('A', 'ABC123')")
+    conn.execute("INSERT INTO wine(cellar_id, domaine, quantite) VALUES (1, 'Mas', 4)")
+    conn.execute("INSERT INTO movement(cellar_id, wine_id, vin) VALUES (1, 1, 'Mas')")
+    db.init()
+    db.init()
+    assert tuple(conn.execute("SELECT domaine, quantite FROM wine").fetchone()) == ("Mas", 4)
+    assert conn.execute("SELECT count(*) FROM movement").fetchone()[0] == 1
+    assert conn.execute("SELECT count(*) FROM tasting").fetchone()[0] == 0
+    conn.close()
