@@ -10,9 +10,9 @@ agneau;l'agneau;agneau, epaule d'agneau, carre d'agneau, souris d'agneau, cotele
 gigot;le gigot;gigot, gigot d'agneau, gigot de sept heures;agneau;4;;;;
 navarin;le navarin;navarin, agneau printanier;agneau;3;;;;
 canard;le canard;canard, magret, magret de canard, confit de canard, confit, canette, parmentier de canard, aiguillettes de canard;;4;saignant gras;rouge;;
-canard-orange;le canard à l'orange;canard a l'orange, canard laque;canard;3;gras sucre-sale;rouge > blanc;;
+canard-orange;le canard à l'orange;canard a l'orange, canard laque;canard;3;gras sucre-sale;rouge > blanc > bulles;;
 gibier;le gibier;gibier, chevreuil, sanglier, biche, cerf, civet, lievre, venaison, civet de sanglier, civet de lievre;viande-rouge;5;;;;
-gibier-plumes;le gibier à plumes;gibier a plumes, faisan, perdreau, perdrix, caille, cailles, pigeon, becasse, pintade aux choux;gibier;4;;;;
+gibier-plumes;le gibier à plumes;gibier a plumes, faisan, perdreau, perdrix, caille, cailles, pigeon, becasse, pintade aux choux;gibier;4;tendre;rouge > blanc;;
 veau;le veau;veau, roti de veau, escalope de veau, cote de veau, osso buco, saltimbocca, paupiette, paupiettes, ris de veau;viande-blanche;3;;rouge > blanc;;
 blanquette;la blanquette;blanquette, blanquette de veau, veau a la creme;veau;3;creme;blanc > rouge;;
 viande-blanche;la viande blanche;viande blanche, lapin, lapin a la moutarde;;3;;rouge > blanc > rosé;;
@@ -26,7 +26,7 @@ poulet-basquaise;le poulet basquaise;poulet basquaise, basquaise, axoa, piperade
 poularde-vin-jaune;la poularde au vin jaune;poularde au vin jaune, poulet au vin jaune, coq au vin jaune;volaille-creme;4;creme;blanc;;
 coq-au-vin;le coq au vin;coq au vin;plats-mijotes;4;;;;
 grillades;les grillades;grillades, grillade, barbecue, bbq, brochettes, viande grillee, merguez, plancha, churrasco, brochette;;3;gras;rouge > rosé;Qu'est-ce que tu grilles ?;cote-de-boeuf, agneau, volaille-rotie, poisson-grille
-charcuterie;la charcuterie;charcuterie, saucisson, jambon, jambon cru, terrine, pate de campagne, rillettes, planche, planche de charcuterie, andouillette, boudin, boudin noir, pate en croute, coppa, charcuterie corse;;2;gras;rouge > blanc > rosé > bulles;;
+charcuterie;la charcuterie;charcuterie, saucisson, jambon, jambon cru, terrine, pate de campagne, rillettes, planche, planche de charcuterie, andouillette, boudin, boudin noir, pate en croute, coppa, charcuterie corse;;2;gras;rouge > rosé > blanc > bulles;;
 jambon-iberique;le jambon ibérique;jambon iberique, pata negra, bellota, chorizo, charcuterie iberique, tapas;charcuterie;3;;rouge > blanc > bulles;;
 plats-mijotes;le plat mijoté;plats mijotes, plat mijote, ragout, mijote, tajine d'agneau;;4;saignant;rouge;;
 cassoulet;le cassoulet;cassoulet, saucisse lentilles, petit sale, petit sale aux lentilles, haricots tarbais;plats-mijotes;4;gras;;;
@@ -70,17 +70,17 @@ poulet-curry;le poulet au curry;poulet au curry, curry de poulet, colombo, poule
 couscous;le couscous;couscous, tajine, tagine, pastilla, chakchouka;;3;epice;rouge > rosé > blanc;;
 cuisine-chinoise;le plat asiatique;cuisine chinoise, chinois, nems, dim sum, rouleaux de printemps, bo bun, pad thai, ramen, porc au caramel, vietnamien, japonais;cuisine-epicee;2;epice sucre-sale;blanc > rosé > bulles;;
 fromages;le fromage;fromages, fromage, plateau de fromages, plateau de fromage;;3;;blanc > rouge;Lequel domine ?;fromages-chevre, fromages-dure, fromages-bleus, fromages-mous
-fromages-chevre;le fromage de chèvre;fromages de chevre, fromage de chevre, chevre, crottin, chevre chaud, salade de chevre chaud, feta;fromages;2;acide;blanc > rosé;;
+fromages-chevre;le fromage de chèvre;fromages de chevre, fromage de chevre, chevre, crottin, chevre chaud, salade de chevre chaud, feta;fromages;2;acide;blanc > rouge > rosé;;
 fromages-brebis;le fromage de brebis;fromages de brebis, brebis, ossau iraty, manchego, pecorino, brocciu;fromages;3;doux-possible;blanc > rouge > doux;;
 fromages-dure;le fromage à pâte dure;fromages a pate dure, fromages secs, beaufort, gruyere, emmental, cantal, parmesan, salers, cheddar, gouda, mimolette, abondance;fromages;3;;blanc > rouge;;
 comte;le comté;comte;fromages-dure;4;;blanc > rouge;;
-fromages-bleus;le bleu;fromages bleus, bleu, roquefort, gorgonzola, fourme d'ambert, stilton, bleu d'auvergne;fromages;4;sel;doux > blanc;;
-fromages-mous;le fromage à pâte molle;fromages doux, fromages a pate molle, camembert, brie, munster, epoisses, saint nectaire, reblochon, pont l'eveque, maroilles, livarot, coulommiers, mont d'or, vacherin, camembert roti;fromages;3;creme;blanc > rouge > bulles;;
+fromages-bleus;le bleu;fromages bleus, bleu, roquefort, gorgonzola, fourme d'ambert, stilton, bleu d'auvergne;fromages;4;sel;doux > rouge > blanc;;
+fromages-mous;le fromage à pâte molle;fromages doux, fromages a pate molle, camembert, brie, munster, epoisses, saint nectaire, reblochon, pont l'eveque, maroilles, livarot, coulommiers, mont d'or, vacherin, camembert roti;fromages;3;;rouge > blanc > bulles;;
 fondue;la fondue;fondue, fondue savoyarde, raclette, tartiflette, truffade, aligot, croziflette;fromages;2;gras creme;blanc > rouge;;
 aperitif;l'apéritif;aperitif, apero, aperitif dinatoire, aperos, gougeres, olives, amuse bouche, cocktail;;1;;bulles > blanc > rosé > rouge;;
 desserts;le dessert;dessert, desserts, gateau, patisserie, gateau d'anniversaire, creme brulee, ile flottante, glace;;3;sucre;doux > bulles;Quel dessert ?;desserts-fruits, chocolat, tarte-noix
 desserts-fruits;le dessert aux fruits;desserts aux fruits, tarte aux fruits, tarte aux pommes, tarte tatin, tatin, crumble, salade de fruits, tarte au citron, tarte aux abricots, clafoutis, galette des rois, melon, pavlova;desserts;2;;;;
-desserts-rouges;le dessert aux fruits rouges;desserts aux fruits rouges, fruits rouges, fraises, fraisier, tarte aux fraises, framboises, foret noire;desserts-fruits;2;;;;
+desserts-rouges;le dessert aux fruits rouges;desserts aux fruits rouges, fruits rouges, fraises, fraisier, tarte aux fraises, framboises, foret noire;desserts-fruits;2;sucre fruits-rouges;doux > bulles > rosé;;
 chocolat;le chocolat;chocolat, fondant au chocolat, mousse au chocolat, gateau au chocolat, moelleux au chocolat, buche au chocolat, brownie, truffes au chocolat;desserts;5;sucre cacao;;;
 tarte-noix;la tarte aux noix;tarte aux noix, fruits secs, noix, tiramisu, dessert au cafe, caramel, gateau aux noix, paris brest, opera, pecan;desserts;4;;;;
 buche;la bûche de Noël;buche, buche de noel, panettone, pain d'epices, treize desserts;desserts;3;;;;

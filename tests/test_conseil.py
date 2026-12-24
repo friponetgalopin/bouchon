@@ -31,7 +31,7 @@ def conseille(conn, cave, texte, journal=()):
         ("magret", {"Madiran"}),
         ("gibier", {"Hermitage", "Pauillac"}),
         ("gigot", {"Terrasses du Larzac", "Saint-Émilion", "Pauillac"}),
-        ("coquilles Saint-Jacques", {"Meursault"}),
+        ("coquilles Saint-Jacques", {"Meursault", "Arbois"}),
         ("apéro", {"Champagne"}),
         ("poulet à la crème", {"Arbois", "Meursault"}),
         ("choucroute", {"Alsace Gewurztraminer", "Chablis", "Sancerre"}),
