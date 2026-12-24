@@ -7,6 +7,7 @@
   {% include "partials/_code.html" %}
   {% include "partials/_chiffres.html" %}
   <div class="reglages">
+    <a href="/bilan">{{ icone("verre") }}<span>Bilan<small>L'année en bouteilles, la cave en chiffres, le journal</small></span></a>
     <details id="importer"{% if not nb_vins %} open{% endif %}>
       <summary>{{ icone("envoyer") }}<span>Importer un tableur<small>Fichier .xlsx ou .csv</small></span></summary>
       {% include "partials/_import.html" %}

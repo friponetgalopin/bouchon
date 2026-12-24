@@ -52,6 +52,22 @@ Format d'une entrée :
 - Fait : `profils.csv` gagne force, tanin, acidité, sucre et une appellation d'exemple ; riesling, gewurztraminer et pinot
   gris d'Alsace ont chacun leur profil (la garde estimée du riesling et des deux autres change un peu).
 - Attention : plats, accords et notes de structure sont rédigés de mémoire, sans source — à faire relire.
+## 2026-12-24 — Bilan : l'année en bouteilles, la cave en chiffres, le journal (Claude)
+
+- Fait : `/bilan`, ouvert par une ligne de Profil, en trois vues. Année : un bouchon par bouteille bue, mois par mois,
+  taché à la couleur du vin ; valeur bue, bouteilles ouvertes avant, pendant ou après leur garde, doyenne, écart avec
+  l'an d'avant. Cave (`/bilan/cave`) : rythme sur 12 mois, bouteilles pressées face à ce rythme, prix payé et valeur,
+  répartitions qui ouvrent la cave filtrée. Journal (`/bilan/journal`) : recherche, sens, mois, année.
+- Données : lecture seule de `movement` et `wine`, aucune colonne ajoutée. Calculs dans `app/bilan.py`.
+- Décision : une ligne de journal sans date, sans nombre ou sans sens se lit dans le journal mais ne compte dans aucun
+  total — la deviner fausserait l'année. Chaque chiffre partiel dit sur combien de bouteilles il porte.
+- Décision : une garde estimée d'après l'appellation ne sert pas à dire qu'une bouteille a été ouverte trop tôt ou trop
+  tard. L'écart avec l'an d'avant et le rythme ne s'affichent que si le journal couvre la période.
+- Décision : le liège sert aussi aux bouteilles bues, parce que c'est le même bouchon, une fois sorti.
+- Décision : une cave filtrée affiche « Enlever les filtres et voir toute la cave » — sur téléphone, rien ne disait
+  qu'elle l'était.
+- Limite : la valeur bue est la valeur actuelle du vin, le journal ne garde pas celle du jour. Un vin supprimé, ou un
+  import dont le nom ne correspond pas, donne « type inconnu » et sort de la valeur.
 - Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
 
 ## 2026-12-23 — Préremplir un vin d'après son appellation (Claude)

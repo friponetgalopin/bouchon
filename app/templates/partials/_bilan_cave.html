@@ -1,0 +1,46 @@
+{% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
+{% macro barres(titre, parts, champ) %}
+{% if parts %}
+<section>
+  <h2>{{ titre }}</h2>
+  <ul class="barres">
+    {% for part in parts %}
+    {% set nom, n = part[0], part[-1] %}
+    {% set lien = nom not in ("Autres", "À renseigner") %}
+    <li>{% if lien %}<a href="/?f=1&amp;masquer=1&amp;{% if champ == 'decennie' %}de={{ nom }}&amp;a={{ nom|int + 9 }}{% else %}{{ champ }}={{ nom|urlencode }}{% endif %}">{% endif %}<span>{{ "Années " ~ nom if champ == "decennie" and lien else nom|capitalize if champ == "couleur" else nom }}</span><progress class="jauge s-{{ part[1] if champ == 'statut' else 'stock' }}" max="{{ parts|map('last')|max }}" value="{{ n }}" aria-hidden="true"></progress><b>{{ n }}</b>{% if lien %}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endmacro %}
+{% if not bouteilles %}
+<div class="empty"><p>Aucune bouteille en cave. Le bilan se remplit dès la première.</p></div>
+{% else %}
+<div>
+  <p class="phrase">{{ bouteilles }} bouteille{{ s(bouteilles) }}{% if total %}, {{ total|euros }}{% endif %}.</p>
+  {% if total and cotees < bouteilles %}<p class="muted">Valeur connue pour {{ cotees }} des {{ bouteilles }} bouteilles.</p>{% endif %}
+</div>
+<dl class="lignes retenir">
+  {% if rythme %}
+  <div><dt>Ton rythme</dt><dd>{{ rythme.par_an }} bouteille{{ s(rythme.par_an) }} en 12 mois<small>Sans rien racheter, de quoi boire pendant {{ "%d ans"|format((rythme.mois / 12)|round) if rythme.mois >= 24 else "%d mois"|format([rythme.mois, 1]|max) }}</small></dd></div>
+  {% if rythme.pressees %}<div><dt>Les pressées</dt><dd>{{ rythme.pressees }} à boire avant fin {{ rythme.echeance }}<small>{% if rythme.pressees <= rythme.possibles %}À ton rythme, tu en ouvriras environ {{ rythme.possibles }} d'ici là : ça passe si tu commences par elles{% else %}À ton rythme, tu en ouvriras environ {{ rythme.possibles }} d'ici là : {{ rythme.pressees - rythme.possibles }} de trop{% endif %}</small></dd></div>{% endif %}
+  {% endif %}
+  {% if moitie %}<div><dt>L'essentiel</dt><dd>{{ moitie }} vin{{ s(moitie) }} sur {{ references }}<small>{{ "font" if moitie > 1 else "fait" }} à {{ "eux seuls" if moitie > 1 else "lui seul" }} la moitié de la valeur</small></dd></div>{% endif %}
+  {% if payees %}<div><dt>Depuis l'achat</dt><dd>{{ "+" if vaut > paye else "−" if vaut < paye }}{{ (vaut - paye)|abs|euros }}<small>{{ paye|euros }} payés, {{ vaut|euros }} aujourd'hui{% if payees < bouteilles %}, prix et valeur connus pour {{ payees }} bouteille{{ s(payees) }}{% endif %}</small></dd></div>{% endif %}
+</dl>
+<div class="bilan-colonnes">
+  {{ barres("Où en est la garde", statuts, "statut") }}
+  {{ barres("Types", types, "couleur") }}
+  {{ barres("Régions", regions, "region") }}
+  {{ barres("Appellations", appellations, "appellation") }}
+  {{ barres("Millésimes", decennies, "decennie") }}
+  {% if precieuses %}
+  <section>
+    <h2>Les plus chères</h2>
+    <ol class="cheres">
+      {% for w in precieuses %}<li><a href="/vins/{{ w.id }}"><span>{{ w.domaine or "Domaine à compléter" }}{% if w.cuvee %} – {{ w.cuvee }}{% endif %}{% if w.millesime %} {{ w.millesime }}{% endif %}</span><b>{{ w.valeur|euros(True) }}</b></a></li>{% endfor %}
+    </ol>
+  </section>
+  {% endif %}
+</div>
+{% endif %}
