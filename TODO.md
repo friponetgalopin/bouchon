@@ -36,6 +36,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [M] Page Journal : récapitulatif sur 12 mois, saisie d'un mouvement, historique filtrable
 - [ ] [M] Page Synthèse : chiffres clés, à ouvrir en priorité, statuts, décennies, top 10, appellations, régions
 - [ ] [S] Tout effacer (cave et journal)
+- [ ] [XS] Carte des vins : l'imprimer pour de vrai et la faire scanner par un invité, puis fusionner la branche
 
 ## Améliorations
 

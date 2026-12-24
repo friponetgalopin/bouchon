@@ -1,0 +1,8 @@
+{% include "partials/_carte_compte.html" %}
+{% for titre, classe, groupe in choix %}
+<section class="choix-section robe-{{ classe }}">
+  <h3>{{ titre }}</h3>
+  {% if classe == "autre" %}<p class="muted small">Indique leur type sur la page du vin pour les ranger avec les autres.</p>{% endif %}
+  <ul>{% for w in groupe %}{% include "partials/_carte_ligne.html" %}{% endfor %}</ul>
+</section>
+{% endfor %}

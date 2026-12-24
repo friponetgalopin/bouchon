@@ -1,0 +1,4 @@
+<div id="carte-compte" class="carte-compte"{% if hors_liste %} hx-swap-oob="true"{% endif %}>
+  <p role="status"><strong>{{ sur }} vin{{ "s" if sur > 1 }}</strong> sur la carte{% if gardes %}, {{ gardes }} gardé{{ "s" if gardes > 1 }} pour toi{% endif %}</p>
+  {% if a_la_main %}<button class="lien" type="button" hx-post="/carte/automatique" hx-target="#carte-choix" hx-disabled-elt="this" hx-confirm="Oublier tes choix ? La carte reprendra tout ce qui est bon à boire, sauf les vins exceptionnels.">Revenir au choix automatique</button>{% endif %}
+</div>

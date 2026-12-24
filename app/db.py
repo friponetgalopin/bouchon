@@ -62,6 +62,27 @@ CREATE TABLE IF NOT EXISTS movement (
 );
 CREATE INDEX IF NOT EXISTS movement_cellar ON movement(cellar_id);
 CREATE INDEX IF NOT EXISTS movement_wine ON movement(wine_id);
+
+-- La carte des vins montrée aux invités. jeton : secret du lien, NULL tant qu'elle n'est pas partagée.
+CREATE TABLE IF NOT EXISTS carte (
+    cellar_id  INTEGER PRIMARY KEY REFERENCES cellar(id) ON DELETE CASCADE,
+    titre      TEXT NOT NULL DEFAULT '',
+    sous_titre TEXT NOT NULL DEFAULT '',
+    decrire    INTEGER NOT NULL DEFAULT 1,  -- 1 = une ligne de goût sous chaque vin
+    jeton      TEXT UNIQUE
+);
+
+-- Un vin mis ou retiré à la main, et son mot. La ligne survit au vin : après un import, cle le retrouve,
+-- sinon une bouteille gardée pour soi reviendrait sous les yeux des invités.
+CREATE TABLE IF NOT EXISTS carte_vin (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    wine_id   INTEGER UNIQUE REFERENCES wine(id) ON DELETE SET NULL,
+    cle       TEXT NOT NULL,             -- domaine, cuvée et millésime normalisés
+    choix     TEXT NOT NULL DEFAULT '',  -- oui | non, vide = choix automatique
+    mot       TEXT NOT NULL DEFAULT ''   -- écrit pour les invités, distinct de wine.notes
+);
+CREATE INDEX IF NOT EXISTS carte_vin_cellar ON carte_vin(cellar_id);
 """
 
 
