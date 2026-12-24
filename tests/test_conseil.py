@@ -34,7 +34,7 @@ def conseille(conn, cave, texte, journal=()):
         ("coquilles Saint-Jacques", {"Meursault"}),
         ("apéro", {"Champagne"}),
         ("poulet à la crème", {"Arbois", "Meursault"}),
-        ("choucroute", {"Alsace Gewurztraminer", "Chablis", "Sancerre"}),
+        ("choucroute", {"Alsace Gewurztraminer", "Chablis", "Sancerre", "Arbois"}),
     ],
 )
 def test_accords(conn, cave, texte, permis):

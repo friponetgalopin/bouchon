@@ -29,9 +29,10 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 Étapes suivantes, validées une par une :
 
 - [ ] [M] Fichier des appellations : couleur, cépages, goût, garde et accords préremplis
-- [ ] [M] Faire relire par un connaisseur `app/profils.csv` et `app/appellations.txt` (accords, durées de garde)
+- [ ] [M] Vérifier les 268 appellations absentes de `app/sources.csv` (surtout IGP et vins étrangers)
+- [ ] [S] Recouper les 223 gardes à source unique et trancher les 24 divergentes (colonne `etat` de `app/sources.csv`), d'abord Monbazillac, Saussignac, Irouléguy
 - [ ] [M] Conseiller : une phrase, une bouteille de la cave et ses raisons (remplace l'écran « Ce soir »)
-- [ ] [S] Faire relire par un connaisseur `app/plats.csv` et les quatre notes de structure de `app/profils.csv`
+- [ ] [S] Faire relire les 21 plats sans `source`, la colonne `accords_a_relire` et les quatre notes de structure de `app/profils.csv`
 - [ ] [M] Repas complet : un menu, un vin de la cave par plat
 - [ ] [XS] Faire relire les pénalités d'ordre de service et les temps au frigo (`app/repas.py`)
 - [ ] [S] Prévenir quand un vin étoilé arrive en fin de garde

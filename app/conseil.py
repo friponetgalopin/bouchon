@@ -134,7 +134,7 @@ def accorder(w: dict, plat: phrase.Plat) -> list[Avis]:
     if "cacao" in traits and sucre >= 3 and tanin >= 2:
         dire(10, "", "Elle a la carrure et la douceur qu'il faut au chocolat.")
     if "sucre" in traits:
-        if sucre >= 3:
+        if sucre >= 3 or (sucre == 2 and "fruits-rouges" in traits):  # un cabernet d'Anjou avec des fraises
             dire(12, "", "Elle est aussi douce que le dessert.")
         else:
             dire(-35, "Trop sèches pour un dessert", "Un dessert sucré rend un vin sec maigre et acide.")

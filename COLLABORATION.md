@@ -17,6 +17,15 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Mise en ligne de l'ensemble (Claude)
+
+- Fait : PR 10 (les neuf pistes), 11 (vins connus) et 12 (gardes vérifiées) réunies et publiées, à la demande de Gaëtan.
+  Sept tables et une colonne (`wine.couleur`) s'ajoutent au premier démarrage ; aucune table existante n'est vidée.
+- Revenir en arrière : `git revert -m 1 <commit de fusion>` puis push sur `main`. L'ancien code tourne sur la base
+  agrandie : essayé sur une base créée par l'ancien `main`. Notes et casiers restent en base, invisibles d'ici là.
+- Attention : pas de sauvegarde faite avant publication, faute d'accès au serveur. Celle de la nuit (STACK.md §14)
+  dépend de `RESTIC_REPOSITORY`, à vérifier.
+
 ## 2026-12-24 — Une base de vins connus (Claude)
 
 - Fait : en tapant dans « Domaine » (ajout d'un vin, note du carnet), les vins connus s'affichent dessous ; un toucher
@@ -34,6 +43,40 @@ Format d'une entrée :
 - Limite : les cuvées ne sont pas exhaustives, aucun registre public ouvert trouvé ne les recense. Une base existe
   chez Liv-ex (LWIN, plus de 200 000 vins, CC BY), mais son téléchargement passe par leur site.
 - Pas vérifié : un vrai téléphone ; la justesse fiche par fiche.
+
+## 2026-12-24 — Gardes, cépages et accords vérifiés sur sources (Claude)
+
+- Fait : 252 appellations sur 520 lues sur une source, soit 417 couples appellation et couleur sur 919. Garde chiffrée
+  par la source pour 347 : 72 gardées telles quelles, 275 changées par rapport à la mémoire. Pour les 70 autres, la source dit « à boire jeune » ou rien.
+- Données : `app/sources.csv` (nouveau) garde pour chaque ligne la garde, les cépages et les accords lus, avec l'adresse
+  de la page. `appellations.py` le lit et remplace la garde du profil. Une appellation absente n'est pas vérifiée. Rien
+  en base, rien ne sort du serveur.
+- Sources : fiches d'appellation du Guide Hachette ; L'Hôtellerie-Restauration, iDealwine et le BIVB pour les plats.
+  Les pages ont été lues par un outil qui les résume. Les cépages y sont en vrac : leur tri par couleur est de Claude.
+- Décision : la source dit jusqu'à quand garder, pas quand ouvrir. La fin vient d'elle ; le début reste celui du profil,
+  sauf s'il dépasse le bas de sa fourchette. On retient la durée ordinaire, pas celle des grands millésimes — prudent.
+- Décision : six profils recalés sur la médiane des appellations vérifiées (`bourgogne-grand`, `bourgogne-village`,
+  `bourgogne-blanc-village`, `beaujolais-cru`, `chenin-sec`, `moelleux-bordeaux`). Déduit, pas sourcé ; ne joue que là où
+  aucune garde n'a été lue.
+- Corrigé : Côtes de Bordeaux n'existe qu'en rouge ; cinq rosés manquaient ; sept lignes de cépages.
+- Corrigé dans le conseiller : rouge d'abord sur camembert, brie, munster et époisses ; rouge en second, après les doux,
+  sur les bleus ; rosé avant blanc sur la charcuterie ; plus de bonus aux tanins sur le gibier à plumes ; un cabernet
+  d'Anjou n'est plus « trop sec » pour des fraises (`conseil.py`).
+- À relire : `plats.csv` a une colonne `source`, vide pour 21 plats sur 85. `profils.csv` a une colonne
+  `accords_a_relire` : 62 accords sur 242. Force, tanin, acidité et sucre restent rédigés de mémoire.
+- Deuxième source cherchée pour les gardes : sur 347, 100 recoupées, 24 divergentes, 223 à source unique (colonne `etat`).
+  Elle vient surtout des deux tableaux d'iDealwine, par type de vin et non par appellation, qui se disent indicatifs ;
+  sinon du comité des vins du Jura, d'un guide des AOP de Loire (éditeur non identifié) et de Vinatis.
+- Décision : `fin_seconde` va de la fin de la « jeunesse » à la fin de la « maturité » d'iDealwine (jusqu'à celle des
+  premiers crus pour les villages de Bourgogne). Recoupée si la première source y tombe, à un an près en bas.
+- Décision : quand elles divergent, l'appli prend la borne de la deuxième source la plus proche de la première (Arbois
+  blanc 8 ans et non 3, Corton-Charlemagne 20 et non 30) — écarté : la plus longue, qui ferait attendre trop tard.
+- Attention : Monbazillac reste à 10 ans et « divergente » : Vinatis donne la même fourchette que Hachette, peut-être
+  recopiée, et jusqu'à 20 ans sur certains millésimes ; l'INAO parle d'un « prodigieux vin de garde », sans chiffre.
+- Chiffres : 520 appellations, et 591 noms reconnus avec les autres écritures (Moulis, Moulis-en-Médoc). Le 591 annoncé
+  le 23/12 comptait ces noms.
+- Attention : le Meursault de la cave de test passe de 2019 à 2014. Avec 2019, « un seul vin pour tout le repas »
+  choisissait un Maury et laissait le plat principal sans verre ; corrigé depuis dans `repas.py`.
 
 ## 2026-12-24 — Export complet, Firefox et WebKit (Claude)
 

@@ -1,82 +1,82 @@
-cle;type;debut;fin;servir;cepages;gout;avec;corps;tanin;acidite;sucre;exemple
-medoc-grand;rouge;6;20;17 °C, à carafer jeune;cabernet sauvignon, merlot;Puissant, tannique, cassis et cèdre;Bœuf, agneau, gibier;5;5;3;0;Pauillac
-medoc;rouge;4;12;17 °C;cabernet sauvignon, merlot;Structuré, fruits noirs et boisé;Entrecôte, agneau, fromages à pâte dure;4;4;3;0;Haut-Médoc
-libournais-grand;rouge;5;18;17 °C, à carafer jeune;merlot, cabernet franc;Ample et velouté, prune et truffe;Bœuf, canard, champignons;5;4;3;0;Pomerol
-libournais;rouge;3;9;16 °C;merlot, cabernet franc;Rond, fruits rouges et prune;Viande rouge, volaille rôtie, charcuterie;3;3;3;0;Saint-Émilion
-bordeaux-souple;rouge;2;6;16 °C;merlot, cabernet sauvignon;Souple, fruits rouges;Grillades, volaille rôtie, plats du quotidien;3;3;3;0;Côtes de Bordeaux
-graves-blanc;blanc;3;12;11 °C;sauvignon, sémillon;Ample, agrumes, boisé fin;Poisson en sauce, coquilles Saint-Jacques, volaille;3;0;3;0;Graves
-bordeaux-blanc;blanc;0;3;9 °C;sauvignon, sémillon;Vif, agrumes et buis;Fruits de mer, poisson grillé, apéritif;1;0;4;0;Entre-Deux-Mers
-sauternes;doux;5;30;9 °C;sémillon, sauvignon;Liquoreux, abricot, miel et safran;Foie gras, roquefort, tarte aux fruits;4;0;3;5;Sauternes
-moelleux-bordeaux;doux;2;12;9 °C;sémillon, sauvignon;Doux, fruits confits et fleurs;Fromages bleus, desserts aux fruits, volaille à la crème;3;0;3;4;Loupiac
-bourgogne-grand;rouge;8;25;16 °C;pinot noir;Profond et fin, cerise, épices, sous-bois;Gibier à plumes, bœuf, volaille truffée;4;3;4;0;Clos de Vougeot
-bourgogne-village;rouge;4;12;15 °C;pinot noir;Fin, cerise et framboise, tanins soyeux;Volaille, veau, champignons;3;2;4;0;Volnay
-bourgogne-souple;rouge;2;6;15 °C;pinot noir;Léger, petits fruits rouges;Volaille, charcuterie, fromages doux;2;2;4;0;Bourgogne
-bourgogne-blanc-grand;blanc;5;18;13 °C;chardonnay;Dense et long, beurre, noisette, pierre;Homard, turbot, volaille à la crème;4;0;4;0;Corton-Charlemagne
-bourgogne-blanc-village;blanc;3;10;12 °C;chardonnay;Ample et frais, fruits blancs et noisette;Poisson en sauce, coquilles Saint-Jacques, volaille;3;0;4;0;Meursault
-bourgogne-blanc-souple;blanc;1;4;11 °C;chardonnay;Frais, pomme et fleurs blanches;Poisson, fromages de chèvre, apéritif;2;0;4;0;Mâcon-Villages
-chablis;blanc;2;7;11 °C;chardonnay;Droit, citron et pierre;Huîtres, poisson grillé, fromages de chèvre;2;0;5;0;Chablis
-chablis-grand;blanc;4;15;12 °C;chardonnay;Tendu et profond, citron, silex;Homard, turbot, volaille à la crème;3;0;5;0;Chablis Premier Cru
-aligote;blanc;0;3;9 °C;aligoté;Vif, citron vert;Fruits de mer, escargots, apéritif;1;0;5;0;Bourgogne Aligoté
-beaujolais;rouge;0;3;13 °C;gamay;Léger, fraise et bonbon;Charcuterie, volaille, plats du quotidien;2;1;4;0;Beaujolais-Villages
-beaujolais-cru;rouge;2;8;14 °C;gamay;Fruité, cerise et violette, souple;Volaille rôtie, charcuterie, viande blanche;3;2;4;0;Morgon
-rhone-nord-grand;rouge;6;20;17 °C, à carafer jeune;syrah;Puissant, fruits noirs, violette et poivre;Gibier, bœuf, agneau;5;4;3;0;Cornas
-rhone-nord;rouge;2;9;16 °C;syrah;Épicé, mûre, violette et poivre;Agneau, grillades, viande rouge;3;3;3;0;Saint-Joseph
-rhone-sud-grand;rouge;5;18;17 °C;grenache, syrah, mourvèdre;Généreux, fruits mûrs, épices et garrigue;Agneau, gibier, plats mijotés;5;4;2;0;Châteauneuf-du-Pape
-rhone-sud;rouge;2;8;16 °C;grenache, syrah, mourvèdre;Chaleureux, fruits rouges et épices;Agneau, grillades, plats mijotés;4;3;2;0;Vacqueyras
-rhone-souple;rouge;1;5;16 °C;grenache, syrah;Souple, fruits rouges et poivre;Grillades, charcuterie, plats du quotidien;3;2;2;0;Côtes du Rhône
-rhone-blanc-grand;blanc;3;12;12 °C;marsanne, roussanne;Ample, fleurs, miel et amande;Volaille à la crème, poisson en sauce, homard;4;0;2;0;Hermitage
-viognier;blanc;1;5;12 °C;viognier;Parfumé, abricot et violette;Poisson en sauce, cuisine épicée, fromages de chèvre;3;0;2;0;Condrieu
-rhone-blanc;blanc;1;4;11 °C;grenache blanc, clairette, roussanne;Rond, fruits blancs et fleurs;Poisson, volaille, légumes du soleil;3;0;2;0;Lirac
-provence-rouge;rouge;2;7;16 °C;grenache, syrah, mourvèdre;Fruits noirs, garrigue et épices;Agneau, grillades, légumes du soleil;4;3;2;0;Coteaux d'Aix-en-Provence
-bandol-rouge;rouge;6;20;17 °C, à carafer jeune;mourvèdre, grenache;Puissant, fruits noirs, cuir et épices;Agneau, gibier, daube;5;5;3;0;Bandol
-provence-blanc;blanc;1;4;10 °C;vermentino, clairette, ugni blanc;Frais, agrumes et fleurs;Poisson grillé, fruits de mer, légumes du soleil;2;0;3;0;Cassis
-rose;rosé;0;2;9 °C;grenache, cinsault, syrah;Frais, fruits rouges et agrumes;Salades, grillades, cuisine du soleil;2;0;3;0;Côtes de Provence
-rose-garde;rosé;1;4;11 °C;grenache, mourvèdre, cinsault;Charpenté, fruits rouges et épices;Grillades, bouillabaisse, cuisine épicée;3;1;3;0;Tavel
-languedoc;rouge;2;8;16 °C;syrah, grenache, mourvèdre;Généreux, fruits noirs, garrigue;Agneau, grillades, plats mijotés;4;3;2;0;Pic Saint-Loup
-languedoc-souple;rouge;1;4;16 °C;carignan, grenache, syrah;Souple, fruits rouges et épices;Grillades, charcuterie, plats du quotidien;3;2;3;0;Languedoc
-languedoc-blanc;blanc;1;4;11 °C;grenache blanc, roussanne, marsanne;Rond, fruits blancs et fenouil;Poisson, volaille, légumes du soleil;3;0;2;0;La Clape
-blanc-vif;blanc;0;3;9 °C;cépages locaux;Vif, agrumes et fleurs;Fruits de mer, poisson grillé, apéritif;1;0;4;0;Picpoul de Pinet
-muscat-mute;doux;0;4;8 °C;muscat;Doux, raisin frais et fleur d'oranger;Desserts aux fruits, fromages bleus, melon;3;0;2;5;Muscat de Beaumes-de-Venise
-mute-rouge;doux;3;25;14 °C;grenache noir;Doux et puissant, cacao, figue et noix;Chocolat, fromages bleus, fruits rouges;5;3;2;4;Maury
-mute-ambre;doux;3;30;12 °C;grenache blanc, macabeu;Doux, noix, caramel et fruits secs;Tarte aux noix, foie gras, fromages secs;4;0;3;4;Rivesaltes
-sud-ouest-tannique;rouge;5;15;17 °C, à carafer;tannat, cabernet franc;Dense et tannique, fruits noirs et réglisse;Canard, cassoulet, bœuf;5;5;3;0;Madiran
-cahors;rouge;4;12;17 °C;malbec;Dense, mûre, violette et réglisse;Canard, bœuf, plats mijotés;4;4;3;0;Cahors
-sud-ouest;rouge;2;6;16 °C;merlot, cabernet franc, cépages locaux;Fruité, charpente moyenne;Canard, charcuterie, grillades;3;3;3;0;Fronton
-gascogne-blanc;blanc;1;4;10 °C;gros manseng, petit manseng, courbu;Vif, agrumes et fruits exotiques;Poisson, fruits de mer, fromages de brebis;2;0;4;0;Jurançon Sec
-jurancon;doux;3;15;9 °C;petit manseng, gros manseng;Doux et vif, ananas, miel et coing;Foie gras, fromages de brebis, desserts aux fruits;3;0;5;4;Jurançon
-loire-cabernet;rouge;2;9;15 °C;cabernet franc;Frais, framboise, violette et poivron;Volaille, viande rouge, charcuterie;3;3;4;0;Chinon
-loire-leger;rouge;1;4;14 °C;gamay, pinot noir;Léger, petits fruits rouges;Charcuterie, volaille, plats du quotidien;2;1;4;0;Saint-Pourçain
-loire-sauvignon;blanc;1;5;10 °C;sauvignon;Vif, agrumes, buis et silex;Fromages de chèvre, poisson, fruits de mer;2;0;4;0;Sancerre
-muscadet;blanc;1;5;9 °C;melon de Bourgogne;Très vif, citron et note iodée;Huîtres, fruits de mer, poisson grillé;1;0;5;0;Muscadet Sèvre et Maine
-chenin-sec;blanc;2;10;11 °C;chenin;Droit, coing, pomme et miel;Poisson en sauce, volaille, fromages de chèvre;3;0;5;0;Savennières
-chenin-doux;doux;5;30;9 °C;chenin;Liquoreux et frais, coing, miel et abricot;Foie gras, fromages bleus, tarte aux fruits;4;0;5;5;Coteaux du Layon
-rose-tendre;rosé;0;3;9 °C;grolleau, cabernet franc;Tendre, fraise et bonbon;Apéritif, cuisine épicée, desserts aux fruits rouges;1;0;3;2;Cabernet d'Anjou
-alsace-blanc;blanc;1;6;10 °C;riesling, pinot gris, gewurztraminer, pinot blanc;Aromatique, fruits blancs et fleurs;Choucroute, poisson, cuisine épicée;2;0;4;1;Alsace
-alsace-riesling;blanc;2;10;10 °C;riesling;Droit et vif, citron, fleurs et pierre;Choucroute, poisson, fruits de mer;2;0;5;0;Alsace Riesling
-alsace-gewurz;blanc;1;7;10 °C;gewurztraminer;Très parfumé, rose, litchi et épices, souvent un peu doux;Cuisine épicée, munster, foie gras;3;0;2;2;Alsace Gewurztraminer
-alsace-pinot-gris;blanc;1;7;11 °C;pinot gris;Ample et rond, fruits jaunes, miel et fumé;Volaille à la crème, champignons, foie gras;3;0;3;1;Alsace Pinot Gris
-alsace-grand;blanc;4;15;11 °C;riesling, gewurztraminer, pinot gris, muscat;Profond et aromatique, agrumes et épices;Homard, poisson en sauce, volaille à la crème;4;0;4;1;Alsace Grand Cru
-alsace-rouge;rouge;2;6;14 °C;pinot noir;Léger à charnu, cerise et framboise;Volaille, charcuterie, veau;2;2;4;0;Alsace Pinot Noir
-jura-blanc;blanc;3;12;13 °C;chardonnay, savagnin;Ample, noix, pomme et épices;Comté, volaille à la crème, champignons;3;0;4;0;Côtes du Jura
-vin-jaune;blanc;8;50;15 °C, à ouvrir à l'avance;savagnin;Intense et sec, noix, curry et pomme sèche;Comté, poularde au vin jaune, morilles;5;0;4;0;Château-Chalon
-jura-rouge;rouge;2;8;14 °C;poulsard, trousseau, pinot noir;Léger, fruits rouges et épices;Charcuterie, volaille, fromages;2;2;4;0;Arbois
-savoie-blanc;blanc;1;4;9 °C;jacquère, altesse;Vif et léger, pomme et fleurs;Fondue, poisson de lac, charcuterie;1;0;4;0;Savoie
-savoie-rouge;rouge;1;6;14 °C;mondeuse, gamay, pinot noir;Fruité, poivre et violette;Charcuterie, fromages, viande rouge;3;2;4;0;Savoie Mondeuse
-corse-rouge;rouge;2;8;16 °C;niellucciu, sciaccarellu;Épicé, fruits rouges et maquis;Agneau, charcuterie corse, gibier;3;3;3;0;Patrimonio
-corse-blanc;blanc;1;4;10 °C;vermentino;Frais, agrumes et amande;Poisson grillé, fruits de mer, fromages de brebis;2;0;3;0;Corse
-champagne;bulles;1;8;9 °C;pinot noir, chardonnay, meunier;Fines bulles, agrumes et brioche;Apéritif, fruits de mer, volaille;2;0;5;0;Champagne
-bulles;bulles;0;3;8 °C;cépages de la région;Bulles vives, pomme et fleurs;Apéritif, fruits de mer, desserts aux fruits;1;0;4;0;Crémant de Loire
-bulles-douces;bulles;0;2;7 °C;muscat, clairette;Bulles tendres, raisin et pêche;Desserts aux fruits, apéritif;1;0;3;3;Clairette de Die
-igp-rouge;rouge;1;4;16 °C;cépages variés;Souple et fruité;Grillades, charcuterie, plats du quotidien;3;2;3;0;IGP Pays d'Oc
-igp-blanc;blanc;0;3;10 °C;cépages variés;Frais et fruité;Poisson, salades, apéritif;2;0;3;0;IGP Pays d'Oc
-nebbiolo-grand;rouge;8;25;17 °C, à carafer;nebbiolo;Tannique et parfumé, rose, cerise et goudron;Gibier, bœuf braisé, truffe;5;5;4;0;Barolo
-italie-garde;rouge;5;18;17 °C;sangiovese;Structuré, cerise, cuir et herbes;Bœuf, gibier, fromages à pâte dure;4;4;4;0;Brunello di Montalcino
-italie;rouge;2;8;16 °C;sangiovese;Vif, cerise et herbes;Pâtes en sauce, pizza, viande grillée;3;3;4;0;Chianti
-italie-riche;rouge;5;18;17 °C, à carafer;corvina, rondinella;Riche, cerise confite et cacao;Gibier, bœuf braisé, fromages à pâte dure;5;4;3;0;Amarone della Valpolicella
-espagne-garde;rouge;4;15;17 °C;tempranillo;Structuré, fruits noirs, vanille et cuir;Agneau, bœuf, charcuterie ibérique;4;4;3;0;Rioja
-espagne-riche;rouge;4;15;17 °C;grenache, carignan;Puissant, fruits noirs et pierre chaude;Agneau, gibier, plats mijotés;5;4;2;0;Priorat
-porto;doux;2;30;15 °C;touriga nacional, touriga franca;Doux et puissant, fruits noirs et cacao;Fromages bleus, chocolat, fruits secs;5;3;2;4;Porto
-xeres;blanc;0;3;9 °C;palomino;Très sec, amande et iode;Jambon ibérique, olives, fruits de mer;3;0;3;0;Xérès
-riesling-allemand;blanc;2;15;10 °C;riesling;Vif, citron et pêche, parfois un peu doux;Cuisine épicée, poisson, volaille;2;0;5;1;Mosel
-monde-rouge;rouge;3;10;17 °C;cabernet sauvignon, merlot;Riche, fruits noirs mûrs et vanille;Bœuf, grillades, agneau;4;3;2;0;Napa Valley
-monde-blanc;blanc;1;4;10 °C;sauvignon, chardonnay;Expressif, fruits exotiques et agrumes;Poisson, cuisine épicée, volaille;2;0;3;0;Marlborough
+cle;type;debut;fin;servir;cepages;gout;avec;corps;tanin;acidite;sucre;exemple;accords_a_relire
+medoc-grand;rouge;6;20;17 °C, à carafer jeune;cabernet sauvignon, merlot;Puissant, tannique, cassis et cèdre;Bœuf, agneau, gibier;5;5;3;0;Pauillac;
+medoc;rouge;4;12;17 °C;cabernet sauvignon, merlot;Structuré, fruits noirs et boisé;Entrecôte, agneau, fromages à pâte dure;4;4;3;0;Haut-Médoc;
+libournais-grand;rouge;5;18;17 °C, à carafer jeune;merlot, cabernet franc;Ample et velouté, prune et truffe;Bœuf, canard, champignons;5;4;3;0;Pomerol;champignons
+libournais;rouge;3;9;16 °C;merlot, cabernet franc;Rond, fruits rouges et prune;Viande rouge, volaille rôtie, charcuterie;3;3;3;0;Saint-Émilion;
+bordeaux-souple;rouge;2;6;16 °C;merlot, cabernet sauvignon;Souple, fruits rouges;Grillades, volaille rôtie, plats du quotidien;3;3;3;0;Côtes de Bordeaux;plats du quotidien
+graves-blanc;blanc;3;12;11 °C;sauvignon, sémillon;Ample, agrumes, boisé fin;Poisson en sauce, coquilles Saint-Jacques, volaille;3;0;3;0;Graves;
+bordeaux-blanc;blanc;0;3;9 °C;sauvignon, sémillon;Vif, agrumes et buis;Fruits de mer, poisson grillé, apéritif;1;0;4;0;Entre-Deux-Mers;
+sauternes;doux;5;30;9 °C;sémillon, sauvignon;Liquoreux, abricot, miel et safran;Foie gras, roquefort, tarte aux fruits;4;0;3;5;Sauternes;
+moelleux-bordeaux;doux;2;9;9 °C;sémillon, sauvignon;Doux, fruits confits et fleurs;Fromages bleus, desserts aux fruits, volaille à la crème;3;0;3;4;Loupiac;
+bourgogne-grand;rouge;8;20;16 °C;pinot noir;Profond et fin, cerise, épices, sous-bois;Gibier à plumes, bœuf, volaille truffée;4;3;4;0;Clos de Vougeot;
+bourgogne-village;rouge;4;10;15 °C;pinot noir;Fin, cerise et framboise, tanins soyeux;Volaille, veau, champignons;3;2;4;0;Volnay;
+bourgogne-souple;rouge;2;6;15 °C;pinot noir;Léger, petits fruits rouges;Volaille, charcuterie, fromages doux;2;2;4;0;Bourgogne;
+bourgogne-blanc-grand;blanc;5;18;13 °C;chardonnay;Dense et long, beurre, noisette, pierre;Homard, turbot, volaille à la crème;4;0;4;0;Corton-Charlemagne;
+bourgogne-blanc-village;blanc;3;6;12 °C;chardonnay;Ample et frais, fruits blancs et noisette;Poisson en sauce, coquilles Saint-Jacques, volaille;3;0;4;0;Meursault;
+bourgogne-blanc-souple;blanc;1;4;11 °C;chardonnay;Frais, pomme et fleurs blanches;Poisson, fromages de chèvre, apéritif;2;0;4;0;Mâcon-Villages;
+chablis;blanc;2;7;11 °C;chardonnay;Droit, citron et pierre;Huîtres, poisson grillé, fromages de chèvre;2;0;5;0;Chablis;
+chablis-grand;blanc;4;15;12 °C;chardonnay;Tendu et profond, citron, silex;Homard, turbot, volaille à la crème;3;0;5;0;Chablis Premier Cru;
+aligote;blanc;0;3;9 °C;aligoté;Vif, citron vert;Fruits de mer, escargots, apéritif;1;0;5;0;Bourgogne Aligoté;
+beaujolais;rouge;0;3;13 °C;gamay;Léger, fraise et bonbon;Charcuterie, volaille, plats du quotidien;2;1;4;0;Beaujolais-Villages;
+beaujolais-cru;rouge;2;6;14 °C;gamay;Fruité, cerise et violette, souple;Volaille rôtie, charcuterie, viande blanche;3;2;4;0;Morgon;
+rhone-nord-grand;rouge;6;20;17 °C, à carafer jeune;syrah;Puissant, fruits noirs, violette et poivre;Gibier, bœuf, agneau;5;4;3;0;Cornas;
+rhone-nord;rouge;2;9;16 °C;syrah;Épicé, mûre, violette et poivre;Agneau, grillades, viande rouge;3;3;3;0;Saint-Joseph;agneau
+rhone-sud-grand;rouge;5;18;17 °C;grenache, syrah, mourvèdre;Généreux, fruits mûrs, épices et garrigue;Agneau, gibier, plats mijotés;5;4;2;0;Châteauneuf-du-Pape;agneau
+rhone-sud;rouge;2;8;16 °C;grenache, syrah, mourvèdre;Chaleureux, fruits rouges et épices;Agneau, grillades, plats mijotés;4;3;2;0;Vacqueyras;
+rhone-souple;rouge;1;5;16 °C;grenache, syrah;Souple, fruits rouges et poivre;Grillades, charcuterie, plats du quotidien;3;2;2;0;Côtes du Rhône;plats du quotidien
+rhone-blanc-grand;blanc;3;12;12 °C;marsanne, roussanne;Ample, fleurs, miel et amande;Volaille à la crème, poisson en sauce, homard;4;0;2;0;Hermitage;
+viognier;blanc;1;5;12 °C;viognier;Parfumé, abricot et violette;Poisson en sauce, asperges, fromages de chèvre;3;0;2;0;Condrieu;
+rhone-blanc;blanc;1;4;11 °C;grenache blanc, clairette, roussanne;Rond, fruits blancs et fleurs;Poisson, volaille, légumes du soleil;3;0;2;0;Lirac;volaille, légumes du soleil
+provence-rouge;rouge;2;7;16 °C;grenache, syrah, mourvèdre;Fruits noirs, garrigue et épices;Agneau, grillades, légumes du soleil;4;3;2;0;Coteaux d'Aix-en-Provence;
+bandol-rouge;rouge;6;20;17 °C, à carafer jeune;mourvèdre, grenache;Puissant, fruits noirs, cuir et épices;Agneau, gibier, daube;5;5;3;0;Bandol;
+provence-blanc;blanc;1;4;10 °C;vermentino, clairette, ugni blanc;Frais, agrumes et fleurs;Poisson grillé, fruits de mer, légumes du soleil;2;0;3;0;Cassis;
+rose;rosé;0;2;9 °C;grenache, cinsault, syrah;Frais, fruits rouges et agrumes;Salades, grillades, cuisine du soleil;2;0;3;0;Côtes de Provence;
+rose-garde;rosé;1;4;11 °C;grenache, mourvèdre, cinsault;Charpenté, fruits rouges et épices;Grillades, bouillabaisse, cuisine épicée;3;1;3;0;Tavel;cuisine épicée
+languedoc;rouge;2;8;16 °C;syrah, grenache, mourvèdre;Généreux, fruits noirs, garrigue;Agneau, grillades, plats mijotés;4;3;2;0;Pic Saint-Loup;
+languedoc-souple;rouge;1;4;16 °C;carignan, grenache, syrah;Souple, fruits rouges et épices;Grillades, charcuterie, plats du quotidien;3;2;3;0;Languedoc;plats du quotidien
+languedoc-blanc;blanc;1;4;11 °C;grenache blanc, roussanne, marsanne;Rond, fruits blancs et fenouil;Poisson, volaille, légumes du soleil;3;0;2;0;La Clape;volaille, légumes du soleil
+blanc-vif;blanc;0;3;9 °C;cépages locaux;Vif, agrumes et fleurs;Fruits de mer, poisson grillé, apéritif;1;0;4;0;Picpoul de Pinet;poisson grillé, apéritif
+muscat-mute;doux;0;4;8 °C;muscat;Doux, raisin frais et fleur d'oranger;Desserts aux fruits, fromages bleus, melon;3;0;2;5;Muscat de Beaumes-de-Venise;
+mute-rouge;doux;3;25;14 °C;grenache noir;Doux et puissant, cacao, figue et noix;Chocolat, fromages bleus, fruits rouges;5;3;2;4;Maury;
+mute-ambre;doux;3;30;12 °C;grenache blanc, macabeu;Doux, noix, caramel et fruits secs;Tarte aux noix, foie gras, crème brûlée;4;0;3;4;Rivesaltes;tarte aux noix
+sud-ouest-tannique;rouge;5;15;17 °C, à carafer;tannat, cabernet franc;Dense et tannique, fruits noirs et réglisse;Canard, cassoulet, bœuf;5;5;3;0;Madiran;bœuf
+cahors;rouge;4;12;17 °C;malbec;Dense, mûre, violette et réglisse;Canard, bœuf, plats mijotés;4;4;3;0;Cahors;bœuf
+sud-ouest;rouge;2;6;16 °C;merlot, cabernet franc, cépages locaux;Fruité, charpente moyenne;Canard, charcuterie, grillades;3;3;3;0;Fronton;
+gascogne-blanc;blanc;1;4;10 °C;gros manseng, petit manseng, courbu;Vif, agrumes et fruits exotiques;Poisson, fruits de mer, fromages de brebis;2;0;4;0;Jurançon Sec;
+jurancon;doux;3;15;9 °C;petit manseng, gros manseng;Doux et vif, ananas, miel et coing;Foie gras, fromages de brebis, desserts aux fruits;3;0;5;4;Jurançon;
+loire-cabernet;rouge;2;9;15 °C;cabernet franc;Frais, framboise, violette et poivron;Volaille, viande rouge, charcuterie;3;3;4;0;Chinon;
+loire-leger;rouge;1;4;14 °C;gamay, pinot noir;Léger, petits fruits rouges;Charcuterie, volaille, plats du quotidien;2;1;4;0;Saint-Pourçain;
+loire-sauvignon;blanc;1;5;10 °C;sauvignon;Vif, agrumes, buis et silex;Fromages de chèvre, poisson, fruits de mer;2;0;4;0;Sancerre;
+muscadet;blanc;1;5;9 °C;melon de Bourgogne;Très vif, citron et note iodée;Huîtres, fruits de mer, poisson grillé;1;0;5;0;Muscadet Sèvre et Maine;
+chenin-sec;blanc;2;5;11 °C;chenin;Droit, coing, pomme et miel;Poisson en sauce, volaille, fromages de chèvre;3;0;5;0;Savennières;
+chenin-doux;doux;5;30;9 °C;chenin;Liquoreux et frais, coing, miel et abricot;Foie gras, fromages bleus, tarte aux fruits;4;0;5;5;Coteaux du Layon;
+rose-tendre;rosé;0;3;9 °C;grolleau, cabernet franc;Tendre, fraise et bonbon;Apéritif, cuisine épicée, desserts aux fruits rouges;1;0;3;2;Cabernet d'Anjou;apéritif
+alsace-blanc;blanc;1;6;10 °C;riesling, pinot gris, gewurztraminer, pinot blanc;Aromatique, fruits blancs et fleurs;Choucroute, poisson, cuisine épicée;2;0;4;1;Alsace;
+alsace-riesling;blanc;2;10;10 °C;riesling;Droit et vif, citron, fleurs et pierre;Choucroute, poisson, fruits de mer;2;0;5;0;Alsace Riesling;
+alsace-gewurz;blanc;1;7;10 °C;gewurztraminer;Très parfumé, rose, litchi et épices, souvent un peu doux;Cuisine épicée, munster, foie gras;3;0;2;2;Alsace Gewurztraminer;
+alsace-pinot-gris;blanc;1;7;11 °C;pinot gris;Ample et rond, fruits jaunes, miel et fumé;Volaille à la crème, choucroute, foie gras;3;0;3;1;Alsace Pinot Gris;
+alsace-grand;blanc;4;15;11 °C;riesling, gewurztraminer, pinot gris, muscat;Profond et aromatique, agrumes et épices;Homard, poisson en sauce, volaille à la crème;4;0;4;1;Alsace Grand Cru;homard, poisson en sauce, volaille à la crème
+alsace-rouge;rouge;2;6;14 °C;pinot noir;Léger à charnu, cerise et framboise;Volaille, charcuterie, veau;2;2;4;0;Alsace Pinot Noir;volaille, veau
+jura-blanc;blanc;3;12;13 °C;chardonnay, savagnin;Ample, noix, pomme et épices;Comté, volaille à la crème, champignons;3;0;4;0;Côtes du Jura;champignons
+vin-jaune;blanc;8;50;15 °C, à ouvrir à l'avance;savagnin;Intense et sec, noix, curry et pomme sèche;Comté, poularde au vin jaune, morilles;5;0;4;0;Château-Chalon;
+jura-rouge;rouge;2;8;14 °C;poulsard, trousseau, pinot noir;Léger, fruits rouges et épices;Charcuterie, volaille, fromages;2;2;4;0;Arbois;volaille, fromages
+savoie-blanc;blanc;1;4;9 °C;jacquère, altesse;Vif et léger, pomme et fleurs;Fondue, poisson de lac, charcuterie;1;0;4;0;Savoie;
+savoie-rouge;rouge;1;6;14 °C;mondeuse, gamay, pinot noir;Fruité, poivre et violette;Charcuterie, fromages, viande rouge;3;2;4;0;Savoie Mondeuse;
+corse-rouge;rouge;2;8;16 °C;niellucciu, sciaccarellu;Épicé, fruits rouges et maquis;Agneau, charcuterie corse, gibier;3;3;3;0;Patrimonio;
+corse-blanc;blanc;1;4;10 °C;vermentino;Frais, agrumes et amande;Poisson grillé, fruits de mer, fromages de brebis;2;0;3;0;Corse;
+champagne;bulles;1;8;9 °C;pinot noir, chardonnay, meunier;Fines bulles, agrumes et brioche;Apéritif, fruits de mer, volaille;2;0;5;0;Champagne;
+bulles;bulles;0;3;8 °C;cépages de la région;Bulles vives, pomme et fleurs;Apéritif, fruits de mer, desserts aux fruits;1;0;4;0;Crémant de Loire;
+bulles-douces;bulles;0;2;7 °C;muscat, clairette;Bulles tendres, raisin et pêche;Desserts aux fruits, apéritif;1;0;3;3;Clairette de Die;
+igp-rouge;rouge;1;4;16 °C;cépages variés;Souple et fruité;Grillades, charcuterie, plats du quotidien;3;2;3;0;IGP Pays d'Oc;grillades, charcuterie, plats du quotidien
+igp-blanc;blanc;0;3;10 °C;cépages variés;Frais et fruité;Poisson, salades, apéritif;2;0;3;0;IGP Pays d'Oc;poisson, salades, apéritif
+nebbiolo-grand;rouge;8;25;17 °C, à carafer;nebbiolo;Tannique et parfumé, rose, cerise et goudron;Gibier, bœuf braisé, truffe;5;5;4;0;Barolo;gibier, bœuf braisé, truffe
+italie-garde;rouge;5;18;17 °C;sangiovese;Structuré, cerise, cuir et herbes;Bœuf, gibier, fromages à pâte dure;4;4;4;0;Brunello di Montalcino;bœuf, gibier, fromages à pâte dure
+italie;rouge;2;8;16 °C;sangiovese;Vif, cerise et herbes;Pâtes en sauce, pizza, viande grillée;3;3;4;0;Chianti;pâtes en sauce, pizza, viande grillée
+italie-riche;rouge;5;18;17 °C, à carafer;corvina, rondinella;Riche, cerise confite et cacao;Gibier, bœuf braisé, fromages à pâte dure;5;4;3;0;Amarone della Valpolicella;gibier, bœuf braisé, fromages à pâte dure
+espagne-garde;rouge;4;15;17 °C;tempranillo;Structuré, fruits noirs, vanille et cuir;Agneau, bœuf, charcuterie ibérique;4;4;3;0;Rioja;agneau, bœuf, charcuterie ibérique
+espagne-riche;rouge;4;15;17 °C;grenache, carignan;Puissant, fruits noirs et pierre chaude;Agneau, gibier, plats mijotés;5;4;2;0;Priorat;agneau, gibier, plats mijotés
+porto;doux;2;30;15 °C;touriga nacional, touriga franca;Doux et puissant, fruits noirs et cacao;Fromages bleus, chocolat, fruits secs;5;3;2;4;Porto;fruits secs
+xeres;blanc;0;3;9 °C;palomino;Très sec, amande et iode;Jambon ibérique, olives, fruits de mer;3;0;3;0;Xérès;jambon ibérique, olives, fruits de mer
+riesling-allemand;blanc;2;15;10 °C;riesling;Vif, citron et pêche, parfois un peu doux;Cuisine épicée, poisson, volaille;2;0;5;1;Mosel;cuisine épicée, poisson, volaille
+monde-rouge;rouge;3;10;17 °C;cabernet sauvignon, merlot;Riche, fruits noirs mûrs et vanille;Bœuf, grillades, agneau;4;3;2;0;Napa Valley;bœuf, grillades, agneau
+monde-blanc;blanc;1;4;10 °C;sauvignon, chardonnay;Expressif, fruits exotiques et agrumes;Poisson, cuisine épicée, volaille;2;0;3;0;Marlborough;poisson, cuisine épicée, volaille
