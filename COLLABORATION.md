@@ -17,6 +17,24 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-24 — Une base de vins connus (Claude)
+
+- Fait : en tapant dans « Domaine » (ajout d'un vin, note du carnet), les vins connus s'affichent dessous ; un toucher
+  remplit domaine, cuvée, appellation, région et type, « Annuler » remet ce qui était écrit. Les vins de la cave
+  passent d'abord. Flux : frappe → `GET /partials/connus?domaine=` → `connus.chercher` (fichiers lus en mémoire au
+  démarrage, et `wine` pour sa propre cave) → `_connus.html`. Rien n'est écrit en base, rien ne sort du serveur.
+- Fait : 28 036 fiches dans `app/connus/`, un fichier par source et par licence (`SOURCES.md`) : X-Wines 24 261, Open Food
+  Facts 341, Sirene 3 434 (le nom du domaine seul). Refaits par `scripts/vins_connus.py`.
+- Fait : 53 appellations et mentions géographiques ajoutées dans `appellations_ajouts.txt`. Les 157 noms que l'INAO
+  donne pour Bordeaux, le Languedoc et le Roussillon y sont tous ; il en manquait 53.
+- Décision : priorité à ces trois régions (demande du porteur), le reste de la France gardé, l'étranger écarté.
+- Décision : des fichiers en mémoire (environ 40 Mo pour l'application, une seconde au démarrage) — écarté : une table
+  SQLite, qu'il faudrait remplir et migrer alors que ces données viennent du dépôt.
+- Décision : rien de plus dans la page sans réseau ; les propositions demandent le réseau.
+- Limite : les cuvées ne sont pas exhaustives, aucun registre public ouvert trouvé ne les recense. Une base existe
+  chez Liv-ex (LWIN, plus de 200 000 vins, CC BY), mais son téléchargement passe par leur site.
+- Pas vérifié : un vrai téléphone ; la justesse fiche par fiche.
+
 ## 2026-12-24 — Export complet, Firefox et WebKit (Claude)
 
 - Fait : l'export .xlsx a deux onglets de plus, relus par l'import. Carnet (`tasting`) et Casiers (`rack`, puis une ligne

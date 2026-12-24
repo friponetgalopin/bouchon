@@ -2136,7 +2136,7 @@ Canard-Duchêne;Brut Millésime;Champagne;;bulles
 Canard-Duchêne;Charles VII Grande Cuvée Brut;Champagne;;bulles
 Canard-Duchêne;Cuvée Léonie Brut;Champagne;;bulles
 Canard-Duchêne;P181 Extra-Brut;Champagne;;bulles
-Cantalric;Jean de Meyrac -Coteaux de Miramont;IGP Aude;;rosé
+Cantalric;Jean de Meyrac;IGP Aude Coteaux de Miramont;;rosé
 Cantalric;Seigneur de Miramont;;Languedoc;rouge
 Cap Royal;;Bordeaux Supérieur;;rouge
 Caprice des Anges;Gris de Gris;IGP Vallée du Paradis;;rosé
@@ -3289,12 +3289,12 @@ Château Bel-Air;;Bordeaux;;rouge
 Château Bel-Air;;Bordeaux Supérieur;;rouge
 Chateau Bel-Air;;Côtes de Bourg;;rouge
 Château Bel Air;;Fronsac;;rouge
+Château Bel-Air;;Graves de Vayres;;rouge
 Château Bel-Air;;Lussac-Saint-Émilion;;rouge
 Château Bel-Air;;Pomerol;;rouge
 Chateau Bel-Air;;Puisseguin-Saint-Émilion;;rouge
 Château Bel-Air;Château L'Ermitage de Bel-Air Pomerol;Pomerol;;rouge
 Château Bel-Air;Cuvée Jean Gabriel;Lussac-Saint-Émilion;;rouge
-Château Bel-Air;de Vayres;Graves;;rouge
 Château Bel Air Gloria;;Haut-Médoc;;rouge
 Château Bel Air l'Escudier;;Côtes de Bourg;;rouge
 Château Bel-Air Lagrave;;Moulis;;rouge
@@ -5282,7 +5282,7 @@ Château Haut-Bergey;L'Etoile de Bergey;Pessac-Léognan;;blanc
 Château Haut-Bergey;L'Etoile de Bergey;Pessac-Léognan;;rouge
 Château Haut-Bernat;;Puisseguin-Saint-Émilion;;rouge
 Château Haut Bernon;;Puisseguin-Saint-Émilion;;rouge
-Château Haut Bessac;de Vayres;Graves;;rouge
+Château Haut Bessac;;Graves de Vayres;;rouge
 Chateau Haut-Beychevelle-Gloria;;Saint-Julien;;rouge
 Château Haut Beynat;;Castillon Côtes de Bordeaux;;rouge
 Château Haut Beyzac;;Haut-Médoc;;rouge
@@ -6328,7 +6328,7 @@ Château Les Vieux Ormes;;Lalande-de-Pomerol;;rouge
 Château Les Vieux Rocs;Château Des Ormes;Sauternes;;doux
 Château Les Vimieres;Le Tronquéra;Margaux;;rouge
 Château Lescalle;;Bordeaux Supérieur;;rouge
-Château Lesparre;de Vayres;Graves;;rouge
+Château Lesparre;;Graves de Vayres;;rouge
 Château Lespault Martillac;;Pessac-Léognan;;blanc
 Château Lespault Martillac;;Pessac-Léognan;;rouge
 Château Lestac;;Listrac-Médoc;;rouge
@@ -6607,8 +6607,8 @@ Château Montviel;;Pomerol;;rouge
 Château Morillon;;Saint-Émilion Grand Cru;;rouge
 Château Morillon;Merlot;Bordeaux Supérieur;;rouge
 Château Morin;;Saint-Estèphe;;rouge
+Château Morlan-Tuilière-Vignobles Simonneau;;Entre-deux-Mers Haut-Benauge;;blanc
 Château Morlan-Tuilière-Vignobles Simonneau;Clos Pagnaud;Bordeaux;;rouge
-Château Morlan-Tuilière-Vignobles Simonneau;Haut-Benauge;Entre-Deux-Mers;;blanc
 Château Mouchet;;Puisseguin-Saint-Émilion;;rouge
 Château Moula;;Saint-Estèphe;;rouge
 Chateau Moulerens;L'Excellence de Moulerens;Margaux;;rouge
@@ -6820,7 +6820,7 @@ Château Picau Perna;;Saint-Émilion;;rouge
 Château Pichon Baron;;Pauillac;;rouge
 Château Pichon Baron;Les Griffons;Pauillac;;rouge
 Château Pichon Baron;Les Tourelles de Longueville;Pauillac;;rouge
-Château Pichon Le Mayne;de Vayres;Graves;;rouge
+Château Pichon Le Mayne;;Graves de Vayres;;rouge
 Château Pichon Longueville Comtesse de Lalande;;Pauillac;;rouge
 Château Pichon Longueville Comtesse de Lalande;de Pichon Lalande;Saint-Julien;;rouge
 Château Pichon Longueville Comtesse de Lalande;Réserve (de la Comtesse);Pauillac;;rouge
@@ -7510,7 +7510,7 @@ Château Trillol;;Corbières;;rouge
 Château Trillol;Grenache-Syrah;Corbières;;rouge
 Château Trimoulet;;Saint-Émilion Grand Cru;;rouge
 Château Trimoulet;Cuvée Emilius;Saint-Émilion Grand Cru;;rouge
-Château Triniac;Latour de France;Côtes du Roussillon Villages;;rouge
+Château Triniac;;Côtes du Roussillon Villages Latour-de-France;;rouge
 Château Tronquoy-Lalande;;Saint-Estèphe;;rouge
 Château Tronquoy-Lalande;Tronquoy de Sainte-Anne;Saint-Estèphe;;rouge
 Château Troplong Mondot;;Saint-Émilion Grand Cru;;rouge
@@ -9316,7 +9316,7 @@ Domaine de Cambaret;Cuvée Tradition;Coteaux Varois en Provence;;rouge
 Domaine de Cambaret;Gravètes;Coteaux Varois en Provence;;blanc
 Domaine de Cambaret;Origine;Coteaux Varois en Provence;;rouge
 Domaine de Cambes;;Bordeaux;;rouge
-Domaine de Cambis;Carnet de Voyage Berlou;Saint-Chinian;;rouge
+Domaine de Cambis;Carnet de Voyage;Saint-Chinian Berlou;;rouge
 Domaine de Cambis;La Vie en Rosé;Saint-Chinian;;rosé
 Domaine de Cantarelle;;Coteaux Varois en Provence;;rosé
 Domaine de Cantarelle;D'aix Elodie;Coteaux d'Aix-en-Provence;;rosé
@@ -14372,13 +14372,13 @@ Georges Vigouroux;Le Temps des Vendanges Malbec-Merlot;Cahors;;rouge
 Georges Vigouroux;Pigmentum Malbec;Cahors;;rouge
 Georges Vigouroux;Vivre Sa Vie Malbec-Merlot;Cahors;;rouge
 Gerard Bauchet;Selection Brut;Champagne;;bulles
-Gérard Bertrand;Adissan Art de Vivre;Clairette du Languedoc;;blanc
 Gérard Bertrand;Aigle Noir Sauvignon;;;blanc
 Gérard Bertrand;Aigle Noir Syrah;;;rouge
 Gérard Bertrand;An 118;IGP Coteaux de Narbonne;;blanc
 Gérard Bertrand;An 118;IGP Coteaux de Narbonne;;rouge
 Gérard Bertrand;An 1189;Pic Saint-Loup;;rouge
 Gérard Bertrand;An 873;Minervois;;rouge
+Gérard Bertrand;Art de Vivre;Clairette du Languedoc Adissan;;blanc
 Gérard Bertrand;Autrement Grenache;;;rosé
 Gérard Bertrand;Autrement Sauvignon;;;blanc
 Gérard Bertrand;Cap Insula (Grenache-Syrah-Mourvedre);Languedoc;;rouge
@@ -21573,7 +21573,7 @@ Pierre de Chabliseau;Vieilles Vignes Pinot Noir;Bourgogne;;rouge
 Pierre Delatour;;Saint-Julien;;rouge
 Pierre Deshors-La Tour de Pierre;Les Detours de Pierre Nuit Blanche;IGP Puy-de-Dôme;;blanc
 Pierre Domi;Coeur de Rosé Brut Premier Cru;Champagne;;bulles
-Pierre Drillon;Château Embeyres Lalande de Vitrac Cuvée Prestige;Graves;;rouge
+Pierre Drillon;Château Embeyres Lalande de Vitrac Cuvée Prestige;Graves de Vayres;;rouge
 Pierre Dumontet;Château du Cornet;Bordeaux;;rouge
 Pierre Dupond;Jomard Pinot Noir;Bourgogne;;rouge
 Pierre Ferraud & Fils;Les Charmes;Morgon;;rouge
@@ -22472,9 +22472,9 @@ Ropiteau Freres;Pinot Noir;Bourgogne;;rouge
 Ropiteau Freres;Reserve Pinot Noir;Meursault;;rouge
 Roquebrun;Chemin des Olivettes;Languedoc;;rouge
 Roquebrun;Col de la Serre;Saint-Chinian;;rouge
-Roquebrun;La Grange des Combes -Roquebrun;Saint-Chinian;;rouge
+Roquebrun;La Grange des Combes -Roquebrun;Saint-Chinian Roquebrun;;rouge
 Roquebrun;Terrasses de Cabrio GSM;Saint-Chinian;;rouge
-Roquebrun;Terrasses de Maynard -Roquebrun;Saint-Chinian;;rouge
+Roquebrun;Terrasses de Maynard -Roquebrun;Saint-Chinian Roquebrun;;rouge
 Roquebrun;Terrasses du Frigoulet;Languedoc;;rouge
 Rosé all day;Winemaker's Series Cabernet Franc;IGP Pays d'Oc;;rosé
 Rose Infinie;;Côtes de Provence;;rosé
@@ -23735,9 +23735,9 @@ Vignobles Briolais;Chateau Haut-Mousseau;Côtes de Bourg;;rouge
 Vignobles Bulliat;;Morgon;;rouge
 Vignobles Cap Leucate;Muscat de Noël;Muscat de Rivesaltes;;doux
 Vignobles Chaigne et Fils;Château Ballan Larquette;Bordeaux;;rouge
-Vignobles Chatelier;Château Cantelaudette Cuvée Prestige de Vayres;Graves;;blanc
-Vignobles Chatelier;Château Cantelaudette Cuvée Prestige de Vayres;Graves;;rouge
-Vignobles Chatelier;Château Cantelaudette Grand Vin de Vayres;Graves;;rouge
+Vignobles Chatelier;Château Cantelaudette Cuvée Prestige;Graves de Vayres;;blanc
+Vignobles Chatelier;Château Cantelaudette Cuvée Prestige;Graves de Vayres;;rouge
+Vignobles Chatelier;Château Cantelaudette Grand Vin;Graves de Vayres;;rouge
 Vignobles Chéneau;Chateau de Beau Soleil Sur Lie;Muscadet Sèvre et Maine;;blanc
 Vignobles Choquet;Château Lagrange Les Tours;Bordeaux Supérieur;;rouge
 Vignobles Choquet;Château Lagrange les Tours 'Les Cent Rangs';Bordeaux Supérieur;;rouge

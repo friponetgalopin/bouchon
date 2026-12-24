@@ -1,0 +1,62 @@
+# Appellations et mentions géographiques de Bordeaux, du Languedoc et du Roussillon absentes d'appellations.txt.
+# Noms et couleurs : INAO, « Aires et produits AOC/AOP et IGP » (Licence Ouverte, 9 octobre 2025, data.gouv.fr).
+# Goût, accords et garde : ceux de l'appellation parente, à faire relire. Même format qu'appellations.txt.
+
+== Bordeaux
+Entre-deux-Mers Haut-Benauge | bordeaux-blanc | bordeaux-souple
+Graves de Vayres | bordeaux-souple | bordeaux-blanc
+
+== Languedoc
+Clairette du Languedoc Adissan | languedoc-blanc: clairette
+Clairette du Languedoc Aspiran | languedoc-blanc: clairette
+Clairette du Languedoc Cabrières | languedoc-blanc: clairette
+Clairette du Languedoc Ceyras | languedoc-blanc: clairette
+Clairette du Languedoc Fontès | languedoc-blanc: clairette
+Clairette du Languedoc Le Bosc | languedoc-blanc: clairette
+Clairette du Languedoc Lieuran-Cabrières | languedoc-blanc: clairette
+Clairette du Languedoc Nizas | languedoc-blanc: clairette
+Clairette du Languedoc Paulhan | languedoc-blanc: clairette
+Clairette du Languedoc Péret | languedoc-blanc: clairette
+Clairette du Languedoc Saint-André-de-Sangonis | languedoc-blanc: clairette
+IGP Aude Coteaux de Miramont | igp-rouge | igp-blanc | rose
+IGP Aude Coteaux de la Cabrerisse | igp-rouge | igp-blanc | rose
+IGP Aude Côtes de Lastours | igp-rouge | igp-blanc | rose
+IGP Aude Côtes de Prouilhe | igp-rouge | igp-blanc | rose
+IGP Aude Hauterive | igp-rouge | igp-blanc | rose
+IGP Aude La côte rêvée | igp-rouge | igp-blanc | rose
+IGP Aude Pays de Cucugnan | igp-rouge | igp-blanc | rose
+IGP Aude Val de Cesse | igp-rouge | igp-blanc | rose
+IGP Aude Val de Dagne | igp-rouge | igp-blanc | rose
+IGP Coteaux de Peyriac Haut de Badens | igp-rouge | igp-blanc | rose
+IGP Côtes de Thau Cap d'Agde | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Bénovie | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Bérange | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Cassan | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Cessenon | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Collines de la Moure | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Coteaux de Bessilles | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Coteaux de Fontcaude | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Coteaux de Laurens | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Coteaux de Murviel | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Coteaux du Salagou | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Côtes du Brian | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Côtes du Ceressou | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Mont Baudile | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Monts de la Grage | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Pays de Bessan | igp-rouge | igp-blanc | rose
+IGP Pays d'Hérault Pays de Caux | igp-rouge | igp-blanc | rose
+IGP Saint-Guilhem-le-Désert Cité d'Aniane | languedoc-souple | languedoc-blanc | rose
+IGP Saint-Guilhem-le-Désert Val de Montferrand | languedoc-souple | languedoc-blanc | rose
+IGP Terres du Midi | igp-rouge | igp-blanc | rose
+IGP Vicomté d'Aumelas Vallée Dorée | igp-rouge | igp-blanc | rose
+Languedoc Saint-Georges-d'Orques | languedoc-souple
+Saint-Chinian Berlou | languedoc | languedoc-blanc | rose
+Saint-Chinian Roquebrun | languedoc | languedoc-blanc | rose
+
+== Roussillon
+Côtes du Roussillon Villages Caramany | languedoc: carignan, grenache, syrah
+Côtes du Roussillon Villages Latour-de-France | languedoc: carignan, grenache, syrah
+Côtes du Roussillon Villages Les Aspres | languedoc: carignan, grenache, syrah
+Côtes du Roussillon Villages Lesquerde | languedoc: carignan, grenache, syrah
+Côtes du Roussillon Villages Tautavel | languedoc: carignan, grenache, syrah
+IGP Côtes Catalanes Pyrénées-Orientales | languedoc-souple: grenache, carignan | languedoc-blanc: grenache gris, macabeu | rose

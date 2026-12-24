@@ -47,6 +47,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
+- [ ] [XS] Relire goût, accords et garde d'`app/appellations_ajouts.txt`, repris de l'appellation parente
+- [ ] [XS] Vins connus : `telecharger_sirene` s'arrête à 10 000 exploitants dans l'Hérault, le reste a été relu à part (raccourci)
 - [ ] [S] Export .xlsx : ajouter la carte (vins écartés, mots pour les invités) et les parties à l'aveugle
 - [ ] [S] Sans réseau : choisir la place de la bouteille bue quand un vin en occupe plusieurs
 - [ ] [S] Horizon : proposer à l'achat d'après les goûts du carnet

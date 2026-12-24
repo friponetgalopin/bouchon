@@ -7,7 +7,7 @@ from tests.test_cave import J, vin
 
 
 def lignes():
-    texte = (appellations.ICI / "appellations.txt").read_text()
+    texte = "\n".join((appellations.ICI / f).read_text() for f in ("appellations.txt", "appellations_ajouts.txt"))
     return [x for x in texte.splitlines() if x.strip() and not x.startswith(("#", "=="))]
 
 
@@ -30,6 +30,8 @@ def test_fichier_coherent():
         ("Chablis 1er cru Montmains", "Chablis Premier Cru"),
         ("Pays d’Oc", "IGP Pays d'Oc"),
         ("Alsace Grand Cru Rangen", "Alsace Grand Cru"),
+        ("Graves de Vayres", "Graves de Vayres"),
+        ("Pays d'Hérault Coteaux du Salagou", "IGP Pays d'Hérault Coteaux du Salagou"),
         ("Pomerolle", None),
         ("", None),
     ],
