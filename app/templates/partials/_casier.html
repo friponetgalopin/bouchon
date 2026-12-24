@@ -1,0 +1,33 @@
+{# Un casier dessiné. consigne : ranger ou déplacer en cours, un toucher agit ; sinon il ouvre la place. #}
+{% macro bouteilles(r, place) %}
+{% if r.par_place == 1 %}{% if place.groupes %}{% set w = place.groupes[0].w %}<span class="cul s-{{ w.classe }}">{{ "%02d"|format(w.millesime % 100) if w.millesime else (w.domaine or "?")[0]|upper }}</span>{% else %}<span class="cul vide"></span>{% endif %}
+{% else %}<span class="lot">{% for g in place.groupes[:3] %}<span class="pile s-{{ g.w.classe }}">{{ "%02d"|format(g.w.millesime % 100) if g.w.millesime else (g.w.domaine or "?")[0]|upper }}<b>×{{ g.n }}</b></span>{% endfor %}{% if place.groupes|length > 3 %}<span class="small">+ {{ place.groupes|length - 3 }} vins</span>{% endif %}</span><span class="compte">{{ place.n }}/{{ r.par_place }}</span>{% endif %}
+{% endmacro %}
+
+{% macro casier(r, consigne=None, inerte=False, cherche=False) %}
+{% set seul = r.rangees == 1 and r.colonnes == 1 %}
+<div class="casier{{ ' casier-lots' if r.par_place > 1 }}{{ ' cherche' if cherche }}" id="casier-{{ r.id }}" tabindex="-1">
+<table>
+  {% if not seul %}<thead><tr><td></td>{% for j in range(1, r.colonnes + 1) %}<th scope="col">{{ j }}</th>{% endfor %}</tr></thead>{% endif %}
+  <tbody>
+  {% for lettre, places in r.lignes %}
+  <tr>
+    {% if not seul %}<th scope="row">{{ lettre }}</th>{% endif %}
+    {% for p in places %}
+    <td>
+      {% if inerte %}<span class="place">{{ bouteilles(r, p) }}</span>
+      {% else %}
+      {% set adresse = "%d/%d/%d"|format(r.id, p.rangee, p.colonne) %}
+      <button type="button" id="place-{{ r.id }}-{{ p.rangee }}-{{ p.colonne }}" class="place{{ ' trouve' if p.trouve }}{{ ' depart' if consigne and consigne.p and (consigne.p.rack_id, consigne.p.rangee, consigne.p.colonne) == (r.id, p.rangee, p.colonne) }}"
+        aria-label="{{ p.nom }}, {% for g in p.groupes %}{{ g.n ~ ' ' if r.par_place > 1 }}{{ g.w.domaine }} {{ g.w.cuvee }} {{ g.w.millesime or '' }}, {{ g.w.statut }}{{ ', ' if not loop.last }}{% else %}libre{% endfor %}"
+        {% if consigne %}hx-post="/casiers/{{ adresse }}/{{ consigne.geste }}" hx-vals='{{ consigne.vals|tojson }}' hx-include="#suite" hx-target="#plan"
+        {%- else %}hx-get="/partials/casiers/{{ adresse }}" hx-target="#fenetre-contenu" aria-haspopup="dialog"{% endif %}>{{ bouteilles(r, p) }}</button>
+      {% endif %}
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endmacro %}

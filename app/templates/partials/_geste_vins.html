@@ -5,7 +5,7 @@
 <ul class="liste">
   {% for w in vins %}
   <li>
-    <a class="liste-nom" href="/vins/{{ w.id }}"><span>{{ nom(w) }}</span><small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.phrase }}, {{ w.quantite }} en cave</small></a>
+    <a class="liste-nom" href="/vins/{{ w.id }}"><span>{{ nom(w) }}</span><small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.phrase }}, {{ w.quantite }} en cave{% if w.ou %}<br>{{ w.ou }}{% endif %}</small></a>
     {% if w.etoile %}{{ etoile() }}{% endif %}
     <button class="btn" type="button" aria-label="{{ verbe }} une bouteille de {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }}" hx-post="/vins/{{ w.id }}/{{ geste }}" hx-target="#fenetre-contenu" hx-disabled-elt="#geste-vins button">{{ verbe }}</button>
   </li>

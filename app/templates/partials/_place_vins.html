@@ -1,0 +1,11 @@
+{% from "macros.html" import nom %}
+{% if candidats %}
+<ul class="liste">
+  {% for w in candidats %}
+  <li><span class="liste-nom"><span>{{ nom(w) }}</span><small>{{ w.a_ranger }} à ranger</small></span><button class="btn" type="button" aria-label="Ranger ici {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }}" hx-post="/casiers/{{ adresse }}/ranger" hx-vals='{"vin": {{ w.id }}}' hx-target="#plan" hx-disabled-elt="#place-vins button">Ranger</button></li>
+  {% endfor %}
+</ul>
+{% if reste %}<p class="muted small">{{ reste }} autre{{ "s" if reste > 1 }} : précise ta recherche.</p>{% endif %}
+{% elif q %}<div class="empty"><p>Aucune bouteille à ranger ne correspond à « {{ q }} ».</p></div>
+{% else %}<p class="muted">Aucune bouteille à ranger : toutes ont déjà leur place.</p>
+{% endif %}

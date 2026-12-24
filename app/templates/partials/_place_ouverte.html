@@ -1,0 +1,28 @@
+{# Une place du plan : ce qu'elle contient, et ce qu'on peut y mettre #}
+{% from "macros.html" import etoile, icone, nom %}
+<div class="fenetre-tete">
+  <h2>{{ titre }}</h2>
+  <form method="dialog"><button class="btn btn-icone" type="submit" aria-label="Fermer">{{ icone("fermer") }}</button></form>
+</div>
+<div class="fiche-corps">
+  {% for g in ici %}
+  <section class="ici">
+    <a class="ici-nom" href="/vins/{{ g.w.id }}"><span>{{ nom(g.w) }}</span><small{% if g.w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{% if g.ids|length > 1 %}{{ g.ids|length }} bouteilles ici. {% endif %}{{ g.w.phrase }}</small></a>
+    {% if g.w.etoile %}{{ etoile() }}{% endif %}
+    <div class="ici-actions">
+      <button class="btn btn-primary" type="button" hx-post="/casiers/places/{{ g.ids[0] }}/boire" hx-target="#fenetre-contenu" hx-disabled-elt=".ici-actions button">{{ icone("verre") }}Boire</button>
+      <a class="btn" href="/casiers?deplacer={{ g.ids[0] }}">Déplacer</a>
+      <button class="btn" type="button" hx-post="/casiers/retirer" hx-vals='{"place": {{ g.ids[0] }}}' hx-target="#plan" hx-disabled-elt=".ici-actions button">Sortir du casier</button>
+    </div>
+  </section>
+  {% endfor %}
+  {% if libres > 0 %}
+  {% if rack.par_place > 1 %}<h3 class="titre-liste">{{ libres }} place{{ "s" if libres > 1 }} libre{{ "s" if libres > 1 }}</h3>{% endif %}
+  {% if candidats|length > 6 %}
+  <form hx-get="/partials/casiers/{{ adresse }}/vins" hx-target="#place-vins" hx-trigger="input delay:200ms, submit" hx-sync="this:replace">
+    <label class="recherche"><span class="visually-hidden">Chercher un vin à ranger</span>{{ icone("loupe") }}<input type="search" name="q" placeholder="Chercher un vin à ranger" autocomplete="off"></label>
+  </form>
+  {% endif %}
+  <div id="place-vins" class="stack-3">{% include "partials/_place_vins.html" %}</div>
+  {% endif %}
+</div>

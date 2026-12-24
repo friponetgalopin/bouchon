@@ -85,6 +85,33 @@ CREATE TABLE IF NOT EXISTS tasting (
 );
 CREATE INDEX IF NOT EXISTS tasting_cellar ON tasting(cellar_id);
 CREATE INDEX IF NOT EXISTS tasting_wine ON tasting(wine_id);
+
+-- Un casier : des rangées (A, B… de haut en bas), des colonnes (1, 2… de gauche à droite), n bouteilles par place.
+CREATE TABLE IF NOT EXISTS rack (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id  INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    nom        TEXT NOT NULL,
+    rangees    INTEGER NOT NULL,
+    colonnes   INTEGER NOT NULL,
+    par_place  INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS rack_cellar ON rack(cellar_id);
+
+-- Une ligne = une bouteille rangée. movement_id renseigné = bue, place libre, gardée pour « Annuler ».
+CREATE TABLE IF NOT EXISTS slot (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id   INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    rack_id     INTEGER NOT NULL REFERENCES rack(id) ON DELETE CASCADE,
+    rangee      INTEGER NOT NULL,
+    colonne     INTEGER NOT NULL,
+    wine_id     INTEGER NOT NULL REFERENCES wine(id) ON DELETE CASCADE,
+    movement_id INTEGER REFERENCES movement(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS slot_cellar ON slot(cellar_id);
+CREATE INDEX IF NOT EXISTS slot_rack ON slot(rack_id);
+CREATE INDEX IF NOT EXISTS slot_wine ON slot(wine_id);
+CREATE INDEX IF NOT EXISTS slot_movement ON slot(movement_id);
 """
 
 

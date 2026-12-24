@@ -1,0 +1,53 @@
+{% from "macros.html" import icone, nom %}
+{% from "partials/_casier.html" import casier %}
+{% if not plan %}
+<div class="empty depart-casiers">
+  <p>Aucun casier pour l'instant. Dessine le premier, puis touche ses places pour y ranger tes bouteilles.</p>
+</div>
+{% include "partials/_formes.html" %}
+{% else %}
+{% if trouves is not none and not consigne %}
+<div class="reponse" role="status">
+  {% set ranges = trouves|selectattr("places")|list %}
+  {% if ranges|length > 8 %}<p>{{ ranges|sum(attribute="places", start=[])|length }} bouteilles entourées sur le plan, de {{ ranges|length }} vins.</p>
+  {% elif ranges %}
+  <ul class="liste">{% for w in ranges %}<li><a class="liste-nom" href="#place-{{ w.places[0].rack_id }}-{{ w.places[0].rangee }}-{{ w.places[0].colonne }}"><span>{{ nom(w) }}</span><small>{{ w.ou }}{% if w.a_ranger %}, {{ w.a_ranger }} à ranger{% endif %}</small></a></li>{% endfor %}</ul>
+  {% elif trouves %}<p>{{ "Ce vin est en cave, mais n'est dans aucun casier." if trouves|length == 1 else "%d vins en cave correspondent, mais aucun n'est dans un casier."|format(trouves|length) }}</p>
+  {% else %}<p>Aucun vin en cave ne correspond{% if q %} à « {{ q }} »{% endif %}.</p>{% endif %}
+  <p><a href="/casiers">Montrer tout le plan</a></p>
+</div>
+{% endif %}
+{% for r in plan %}
+<section class="casier-bloc" aria-labelledby="nom-{{ r.id }}">
+  <header>
+    <h2 id="nom-{{ r.id }}">{{ r.nom }}</h2>
+    <span class="muted small">{{ r.n }} sur {{ r.total }}</span>
+    {% if not consigne %}<button class="lien" type="button" hx-get="/partials/casiers/{{ r.id }}/modifier" hx-target="#fenetre-contenu" aria-label="Modifier {{ r.nom }}">Modifier</button>{% endif %}
+  </header>
+  {{ casier(r, consigne, cherche=trouves is not none) }}
+</section>
+{% endfor %}
+{% if not consigne %}
+{% if a_ranger %}
+<details class="a-ranger"{% if not nb_rangees %} open{% endif %}>
+  <summary>{{ nb_a_ranger }} bouteille{{ "s" if nb_a_ranger > 1 }} à ranger</summary>
+  <ul class="liste">{% for w in a_ranger %}<li><a class="liste-nom" href="/vins/{{ w.id }}"><span>{{ nom(w) }}</span><small>{{ w.a_ranger }} à ranger{% if w.ou %}, le reste : {{ w.ou }}{% endif %}</small></a><a class="btn" href="/casiers?ranger={{ w.id }}" aria-label="Ranger {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }}">Ranger</a></li>{% endfor %}</ul>
+</details>
+{% elif nb_rangees %}<p class="muted">Toutes tes bouteilles ont leur place.</p>
+{% else %}<p class="muted">Ta cave n'a aucune bouteille à ranger. <a href="/">Ajouter des vins</a></p>{% endif %}
+<details class="a-ranger">
+  <summary>Ajouter un casier</summary>
+  {% include "partials/_formes.html" %}
+</details>
+{% endif %}
+{% endif %}
+{% if consigne or message %}
+<div class="consigne">
+  <div role="status">
+    {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annuler %}<button class="lien" type="button" hx-post="{{ annuler[0] }}" hx-vals='{{ annuler[1]|tojson }}' hx-target="#plan">Annuler</button>{% endif %}</p>{% endif %}
+    {% if consigne %}<p>{% if consigne.geste == "ranger" %}Touche la place de {{ nom(consigne.w) }}<br><span class="muted">Encore {{ consigne.w.a_ranger }} bouteille{{ "s" if consigne.w.a_ranger > 1 }} à ranger</span>{% else %}Touche la nouvelle place de {{ nom(consigne.w) }}<br><span class="muted">Sur une place prise, les deux bouteilles s'échangent</span>{% endif %}</p>{% endif %}
+  </div>
+  {% if consigne and consigne.geste == "ranger" and consigne.w.a_ranger > 1 %}<label class="case"><input id="suite" type="checkbox" name="suite" value="1"><span>Ranger les {{ consigne.w.a_ranger }} à la suite</span></label>{% endif %}
+  <a class="btn" href="/casiers">{{ "Terminer" if consigne else "Fermer" }}</a>
+</div>
+{% endif %}
