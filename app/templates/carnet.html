@@ -7,11 +7,12 @@
 <li class="gout">
   <span class="gout-nom">{{ e.libelle }}</span>
   {# De 1 à 5 : le trait vertical est la moyenne de la personne, le point la note moyenne de ces vins #}
-  <svg class="gout-axe {{ 'gout-plus' if e.moyenne >= g.moyenne else 'gout-moins' }}" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true">
-    <path class="gout-fond" d="M0 6H100"/>
-    <path class="gout-ecart" d="M{{ ((g.moyenne - 1) * 25)|round(1) }} 6H{{ ((e.moyenne - 1) * 25)|round(1) }}"/>
-    <path class="gout-moyenne" d="M{{ ((g.moyenne - 1) * 25)|round(1) }} 0V12"/>
-    <path class="gout-point" d="M{{ ((e.moyenne - 1) * 25)|round(1) }} 6h0"/>
+  <svg class="gout-axe {{ 'gout-plus' if e.moyenne >= g.moyenne else 'gout-moins' }}" aria-hidden="true">
+    {% set moi, eux = ((g.moyenne - 1) * 25)|round(1), ((e.moyenne - 1) * 25)|round(1) %}
+    <line class="gout-fond" x2="100%" y1="50%" y2="50%"/>
+    <line class="gout-ecart" x1="{{ moi }}%" x2="{{ eux }}%" y1="50%" y2="50%"/>
+    <line class="gout-moyenne" x1="{{ moi }}%" x2="{{ moi }}%" y2="100%"/>
+    <circle class="gout-point" cx="{{ eux }}%" cy="50%" r="5"/>
   </svg>
   <span class="gout-note"><b>{{ "%.1f"|format(e.moyenne)|replace(".", ",") }}</b> sur {{ e.vins }} vin{{ "s" if e.vins > 1 }}</span>
 </li>

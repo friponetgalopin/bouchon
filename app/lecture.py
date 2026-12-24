@@ -4,10 +4,11 @@ import csv
 import io
 import math
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from app import appellations, garde, vins
+from app import appellations, casiers, degustation, garde, gouts, vins
 
 COLONNES = {
     "cave": {
@@ -34,7 +35,34 @@ COLONNES = {
         "nombre": "Nombre de bouteilles",
         "commentaire": "Commentaire",
     },
+    "carnet": {
+        "date": "Date",
+        "note": "Note",
+        "domaine": "Domaine",
+        "cuvee": "Cuvée",
+        "millesime": "Millésime",
+        "appellation": "Appellation",
+        "region": "Région",
+        "couleur": "Couleur",
+        "garde_debut": "Garde (début)",
+        "garde_fin": "Garde (fin)",
+        "reproches": "Reproches",
+        "plat": "Plat",
+        "commentaire": "Commentaire",
+    },
+    # D'abord une ligne par casier, sans place ; puis une ligne par bouteille rangée, dans l'ordre du rangement.
+    "casiers": {
+        "nom": "Casier",
+        "rangees": "Rangées",
+        "colonnes": "Colonnes",
+        "par_place": "Bouteilles par place",
+        "place": "Place",
+        "domaine": "Domaine",
+        "cuvee": "Cuvée",
+        "millesime": "Millésime",
+    },
 }
+REPERES = {"cave": "domaine", "journal": "vin", "carnet": "note", "casiers": "nom"}  # sans elle, ce n'est pas l'onglet
 VARIANTES = {
     "cave": {
         "annee": "millesime",
@@ -47,6 +75,8 @@ VARIANTES = {
         "garde fin": "garde_fin",
     },
     "journal": {"mouvement (entree/sortie)": "mouvement", "bouteilles": "nombre", "annee": "millesime"},
+    "carnet": {},
+    "casiers": {},
 }
 CALCULEES = {"statut", "annees restantes", "jauge de garde", "valeur de la ligne"}
 ORIGINE_TABLEUR = date(1899, 12, 30)
@@ -134,6 +164,32 @@ def _lire_etoile(v) -> int:
     return int(garde.normaliser(lire_texte(v)) in ("oui", "x", "1", "vrai", "true"))
 
 
+def _lire_note(v) -> int | None:
+    """« Très bon » ou 4."""
+    s = garde.normaliser(lire_texte(v))
+    avis = {garde.normaliser(libelle): n for n, libelle in degustation.NOTES.items()}
+    if s and s not in avis and s not in {str(n) for n in degustation.NOTES}:
+        raise Illisible(f"note inconnue « {v} »")
+    return None if not s else avis[s] if s in avis else int(s)
+
+
+def _lire_reproches(v) -> str:
+    """« Trop acide, Trop jeune » → les clés de gouts.REPROCHES."""
+    cles = {garde.normaliser(libelle): cle for cle, (libelle, _) in gouts.REPROCHES.items()}
+    mots = [m for mot in lire_texte(v).split(",") if (m := garde.normaliser(mot))]
+    if inconnus := [m for m in mots if m not in cles]:
+        raise Illisible(f"reproche inconnu « {inconnus[0]} »")
+    return ",".join(cles[m] for m in mots)
+
+
+def _lire_place(v) -> tuple[int, int] | None:
+    """« B4 » → (2, 4)."""
+    s = lire_texte(v).upper()
+    if s and not re.fullmatch(r"[A-Z][0-9]{1,2}", s):
+        raise Illisible(f"place illisible « {v} »")
+    return (ord(s[0]) - 64, int(s[1:])) if s else None
+
+
 LECTEURS = {
     "etoile": _lire_etoile,
     "couleur": _lire_couleur,
@@ -147,6 +203,10 @@ LECTEURS = {
     "date_achat": lire_date,
     "date": lire_date,
     "mouvement": _lire_mouvement,
+    "note": _lire_note,
+    "reproches": _lire_reproches,
+    "place": _lire_place,
+    **dict.fromkeys(casiers.LIMITES, lire_entier),
 }
 
 
@@ -225,8 +285,8 @@ def analyser(brut: list[list], table: str, jour: date) -> Analyse:
     noms = COLONNES[table]
     positions, ignorees = reconnaitre(brut[0] if brut else [], table)
     champs = set(positions.values())
-    if not champs & ({"domaine"} if table == "cave" else {"vin"}):
-        attendu = "Domaine" if table == "cave" else "Vin"
+    if REPERES[table] not in champs:
+        attendu = noms[REPERES[table]]
         raise Illisible(f"Aucune colonne « {attendu} » sur la première ligne : vérifie l'onglet ou le fichier choisi.")
     if len(brut) > MAX_LIGNES:
         raise Illisible(f"Ce fichier dépasse {MAX_LIGNES} lignes : découpe-le.")
@@ -254,32 +314,60 @@ def analyser(brut: list[list], table: str, jour: date) -> Analyse:
                 if c != "domaine":
                     ligne[c] = None
             ligne["quantite"] = ligne["quantite"] or 0
-        elif ligne["nombre"] is not None and ligne["nombre"] < 1:
+        elif table == "carnet":
+            if refus := _refus_note(ligne, jour):
+                a.illisibles.append((numero, *refus))
+                continue
+        elif table == "journal" and ligne["nombre"] is not None and ligne["nombre"] < 1:
             a.illisibles.append((numero, noms["nombre"], f"au moins 1 attendu, lu « {ligne['nombre']} »"))
             ligne["nombre"] = None
         a.lignes.append(ligne)
+    if table == "casiers":
+        _verifier_casiers(a)
     return a
 
 
-def decouper_vin(vin: str) -> list[tuple[str, str]]:
-    """Lectures possibles de « Domaine – Cuvée ». Le nom entier d'abord : un domaine peut contenir un tiret."""
-    lectures = [(vin, "")]
-    for m in re.finditer(r"\s+[–—-]\s+|–|—", vin):
-        lectures.append((vin[: m.start()], vin[m.end() :]))
-    return lectures
+def _refus_note(ligne: dict, jour: date) -> tuple[str, str] | None:
+    """(colonne, problème) si cette ligne du carnet ne peut pas être reprise."""
+    m = ligne["millesime"]
+    if ligne["note"] is None:
+        return "Note", "note absente ou illisible, ligne non reprise"
+    if not ligne["date"] or not "1900" <= ligne["date"] <= jour.isoformat():
+        return "Date", "jour passé attendu, ligne non reprise"
+    if not ligne["domaine"] and not ligne["appellation"]:
+        return "Domaine", "ni domaine ni appellation, ligne non reprise"
+    if m is not None and not 1900 <= m <= jour.year + 1:
+        return "Millésime", f"année refusée « {m} », ligne non reprise"
+    if any(not 1900 <= ligne[c] <= 2200 for c in ("garde_debut", "garde_fin") if ligne[c] is not None):
+        return "Garde (début)", "années de 1900 à 2200 attendues, ligne non reprise"
+    return None
 
 
-def rapprocher(lignes: list[dict], cave: list[dict]) -> tuple[list[int | None], list[tuple[int, str, str]]]:
-    """Pour chaque mouvement, la position de son vin dans `cave`, ou None avec le motif."""
-    index: dict[tuple, list[int]] = {}
-    for i, w in enumerate(cave):
-        index.setdefault(garde.cle_vin(w["domaine"], w["cuvee"], w["millesime"]), []).append(i)
-    liens, sans_lien = [], []
-    for n, ligne in enumerate(lignes):
-        cles = {garde.cle_vin(d, c, ligne["millesime"]) for d, c in decouper_vin(ligne["vin"])}
-        trouves = {i for cle in cles for i in index.get(cle, [])}
-        liens.append(trouves.pop() if len(trouves) == 1 else None)
-        if liens[-1] is None:
-            nom = f"{ligne['vin']} {ligne['millesime'] or ''}".strip()
-            sans_lien.append((ligne.get("numero", n), nom, "ambigu" if trouves else "introuvable"))
-    return liens, sans_lien
+def _verifier_casiers(a: Analyse) -> None:
+    """Ne garde que des casiers valides et des bouteilles qui y tiennent : les mêmes règles que sur la page Casiers."""
+    connus, prises, gardees = {}, Counter(), []
+    for ligne in a.lignes:
+        cle, place = garde.normaliser(ligne["nom"]), ligne["place"]
+        casier = connus.get(cle)
+        if not ligne["domaine"] and not place:
+            erreurs = casiers.refus(ligne, set(connus))
+            if len(connus) >= casiers.MAX_CASIERS:
+                erreurs = {"nom": f"{casiers.MAX_CASIERS} casiers au plus."}
+            for c, message in erreurs.items():
+                a.illisibles.append((ligne["numero"], COLONNES["casiers"][c], message))
+            if erreurs:
+                continue
+            connus[cle] = ligne
+        elif not casier:
+            a.illisibles.append((ligne["numero"], "Casier", f"casier inconnu « {ligne['nom']} »"))
+            continue
+        elif not place or not (1 <= place[0] <= casier["rangees"] and 1 <= place[1] <= casier["colonnes"]):
+            a.illisibles.append((ligne["numero"], "Place", "cette place n'existe pas dans le casier"))
+            continue
+        elif prises[cle, place] >= casier["par_place"]:
+            a.illisibles.append((ligne["numero"], "Place", "place déjà pleine"))
+            continue
+        else:
+            prises[cle, place] += 1
+        gardees.append(ligne)
+    a.lignes = gardees

@@ -41,6 +41,26 @@ Format d'une entrée :
 - Attention : le Meursault de la cave de test passe de 2019 à 2014. Avec 2019, « un seul vin pour tout le repas »
   choisissait un Maury et laissait le plat principal sans verre (`repas.py`, → TODO.md).
 
+## 2026-12-24 — Export complet, Firefox et WebKit (Claude)
+
+- Fait : l'export .xlsx a deux onglets de plus, relus par l'import. Carnet (`tasting`) et Casiers (`rack`, puis une ligne
+  par bouteille de `slot`, dans l'ordre du rangement). Aller-retour dans une cave neuve testé : `tests/test_sauvegarde.py`.
+- Flux : `/cave.xlsx` → `export.classeur` ; fichier → `lecture.analyser` (contrôle de chaque ligne) → aperçu →
+  `donnees.enregistrer`, en une transaction → `wine`, `movement`, `rack`, `slot`, `tasting`. Rien ne part vers l'extérieur.
+- Décision : un onglet présent remplace ce qui est en base, après la même case de confirmation que la cave ; un onglet
+  absent ou mis sur « Ne pas importer » ne touche à rien. Fusionner deux carnets a été écarté : une note corrigée depuis
+  l'export reviendrait en double.
+- Corrigé : après un import de la cave, les notes perdaient leur vin et Carnet redemandait de noter une bouteille déjà
+  notée. `degustation.relier` refait le lien par domaine, cuvée et millésime.
+- Corrigé, vu dans Firefox et WebKit : un casier large faisait déborder toute la page Casiers ; un trait vertical
+  apparaissait à côté de la vue active (Firefox) ; les points des goûts du Carnet s'étiraient en ovales (WebKit).
+- Essayé dans Firefox 162 et WebKitGTK 2.52, au format téléphone : toutes les pages, boire, annuler, noter, ouvrir une place, repas,
+  carte des invités, quiz, import, réseau coupé puis revenu.
+- Attention : « Annuler » une bouteille bue avant un import ne lui rend plus sa place, elle revient à ranger. La carte et
+  les parties ne sont pas dans l'export (→ TODO.md).
+- Pas vérifié : la vraie cave, et ce que seul un vrai téléphone montre. WebKitGTK partage le moteur de Safari, pas l'iPhone :
+  installation sur l'écran d'accueil, copie gardée après plusieurs jours, clavier, encoche, mode avion.
+
 ## 2026-12-24 — Les neuf pistes assemblées (Claude)
 
 - Fait : bilan, carnet, horizon, quiz, conseiller, casiers, carte des vins, cave sans réseau et repas complet réunis sur
@@ -61,8 +81,7 @@ Format d'une entrée :
 - Décision : annuler une bouteille bue remet le stock et la place, et retire la ligne du journal. Une note déjà écrite
   dans le carnet reste : elle se supprime à la main.
 - Attention : une bouteille bue sans réseau libère la dernière place remplie ; on ne peut pas dire laquelle depuis là.
-- Attention : l'export .xlsx ne contient ni le carnet, ni les casiers, ni la carte, ni les parties (→ TODO.md).
-- Pas vérifié : la vraie cave, un vrai téléphone, Safari et Firefox.
+- Pas vérifié : la vraie cave, un vrai téléphone.
 
 ## 2026-12-24 — Le repas complet (Claude)
 

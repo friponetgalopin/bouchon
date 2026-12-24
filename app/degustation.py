@@ -104,3 +104,12 @@ def modifier(conn: sqlite3.Connection, cellar_id: int, tasting_id: int, valeurs:
 
 def supprimer(conn: sqlite3.Connection, cellar_id: int, tasting_id: int) -> None:
     conn.execute("DELETE FROM tasting WHERE id = ? AND cellar_id = ?", (tasting_id, cellar_id))
+
+
+def relier(conn: sqlite3.Connection, cellar_id: int) -> None:
+    """Après un import, les notes retrouvent leur vin : sans ce lien, un vin déjà noté serait redemandé."""
+    cave = conn.execute("SELECT * FROM wine WHERE cellar_id = ?", (cellar_id,))
+    par_cle = {garde.cle_vin(w["domaine"], w["cuvee"], w["millesime"]): w["id"] for w in cave if w["domaine"]}
+    for d in conn.execute("SELECT * FROM tasting WHERE cellar_id = ? AND wine_id IS NULL", (cellar_id,)).fetchall():
+        if w := par_cle.get(garde.cle_vin(d["domaine"], d["cuvee"], d["millesime"])):
+            conn.execute("UPDATE tasting SET wine_id = ? WHERE id = ?", (w, d["id"]))
