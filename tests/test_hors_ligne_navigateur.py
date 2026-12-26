@@ -76,8 +76,8 @@ def capture(page, nom):
 def entrer(page, serveur, conn, cave):
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
     page.goto(serveur.url + "/code")
-    page.get_by_label("Code d'accès").fill(code)
-    page.get_by_role("button", name="Entrer").click()
+    page.get_by_label("Le code de ta cave").fill(code)
+    page.get_by_role("button", name="Ouvrir la cave").click()
     page.wait_for_url(serveur.url + "/")
     page.evaluate("navigator.serviceWorker.ready")
     attendre(page, "Attente.copie().then((c) => Boolean(c))")
@@ -122,14 +122,14 @@ def test_boire_et_rentrer_sans_reseau(page, serveur, conn, cave):
     page.get_by_label("Bouteilles").fill("6")
     capture(page, "nouveau")
     page.get_by_role("button", name="Enregistrer").click()
-    sync_api.expect(page.get_by_text("2 gestes")).to_be_visible()
+    sync_api.expect(page.get_by_text("2 mouvements")).to_be_visible()
     page.get_by_label("Chercher un vin").fill("estephe")
     sync_api.expect(page.get_by_role("link", name=re.compile("Montrose"))).to_be_visible()
     sync_api.expect(page.get_by_role("link", name=re.compile("Jullien"))).to_be_hidden()
     page.get_by_label("Chercher un vin").fill("")
     capture(page, "liste")
     page.reload()  # fermer et rouvrir ne perd rien
-    sync_api.expect(page.get_by_text("2 gestes")).to_be_visible()
+    sync_api.expect(page.get_by_text("2 mouvements")).to_be_visible()
 
     serveur.lancer()
     page.get_by_role("button", name="Réessayer").click()
@@ -155,7 +155,7 @@ def test_reponse_perdue_en_plein_envoi(page, serveur, conn, cave):
     page.route("**/api/gestes", perdre)
     page.get_by_role("button", name="Boire").click()
     page.wait_for_url("**/hors-ligne#vin-*")
-    sync_api.expect(page.get_by_text("Une bouteille bue, à envoyer au retour du réseau")).to_be_visible()
+    sync_api.expect(page.get_by_text("Une bouteille bue, à reporter au retour du réseau")).to_be_visible()
     assert stock(conn, a) == 2
     page.unroute("**/api/gestes")  # le service worker, lui, a pu renvoyer le geste tout de suite
     page.evaluate("horsLigne.synchroniser()")
@@ -173,10 +173,10 @@ def test_refus_reste_a_l_ecran(page, serveur, conn, cave):
     conn.execute("UPDATE wine SET quantite = 0")  # bue depuis un autre appareil
     serveur.lancer()
     page.goto(serveur.url + "/")
-    sync_api.expect(page.get_by_text("1 geste sans réseau à revoir")).to_be_visible()
+    sync_api.expect(page.get_by_text("1 mouvement sans réseau à revoir")).to_be_visible()
     capture(page, "bandeau")
     page.get_by_role("link", name="Voir", exact=True).click()
-    sync_api.expect(page.get_by_text("Stock insuffisant")).to_be_visible()
+    sync_api.expect(page.get_by_text("Il n'y a plus de bouteille")).to_be_visible()
     capture(page, "refus")
     page.get_by_role("button", name=re.compile("Retirer")).click()
     attendre(page, FILE_VIDE)
@@ -192,7 +192,7 @@ def test_changer_de_cave_ne_montre_ni_n_envoie_l_autre(page, serveur, conn, cave
     capture(page, "profil")
 
     serveur.couper()
-    page.get_by_role("button", name="Verrouiller la cave").click()
+    page.get_by_role("button", name="Refermer la cave").click()
     sync_api.expect(page.get_by_text("la cave reste ouverte")).to_be_visible()
     page.goto(f"{serveur.url}/vins/{a}")
     page.get_by_role("button", name="Boire").click()
@@ -204,7 +204,7 @@ def test_changer_de_cave_ne_montre_ni_n_envoie_l_autre(page, serveur, conn, cave
     serveur.couper()
     page.goto(serveur.url + "/")
     sync_api.expect(page.get_by_role("link", name=re.compile("Tempier"))).to_be_visible()
-    assert "Jullien" not in page.content() and "À envoyer" not in page.locator("body").inner_text()
+    assert "Jullien" not in page.content() and "À reporter" not in page.locator("body").inner_text()
     assert stock(conn, a) == 3
     serveur.lancer()
     entrer(page, serveur, conn, cave)  # de retour dans la première : le geste part enfin
@@ -212,7 +212,7 @@ def test_changer_de_cave_ne_montre_ni_n_envoie_l_autre(page, serveur, conn, cave
     assert stock(conn, a) == 2
 
     page.goto(serveur.url + "/profil")
-    page.get_by_role("button", name="Verrouiller la cave").click()
+    page.get_by_role("button", name="Refermer la cave").click()
     page.wait_for_url("**/code")
     assert page.evaluate("Attente.copie()") is None
     serveur.couper()

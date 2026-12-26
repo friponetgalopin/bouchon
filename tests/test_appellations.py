@@ -66,8 +66,8 @@ def test_du_formulaire_a_la_page(logged, conn, cave):
     saisie = {"domaine": "Mas", "appellation": "Sancerre", "millesime": "2023", "quantite": "1"}
     assert "Choisis le type de vin" in logged.post("/partials/vins/verifier", data=saisie).text
     r = logged.post("/partials/vins/verifier", data=saisie | {"couleur": "blanc"}).text
-    assert "Rempli pour toi" in r and "Sauvignon" in r and "2024 à 2028, estimation" in r
-    assert "Rempli pour toi" not in logged.post("/partials/vins/verifier", data=saisie | {"garde_fin": "abc"}).text
+    assert "après l&#39;appellation" in r and "Sauvignon" in r and "2024 à 2028, estimation" in r
+    assert "après l" not in logged.post("/partials/vins/verifier", data=saisie | {"garde_fin": "abc"}).text
     assert "Appellation inconnue" in logged.post("/partials/vins/verifier", data={"appellation": "Zzz"}).text
     logged.post("/vins", data=saisie)
     assert "/vins/1/type" in logged.get("/vins/1").text

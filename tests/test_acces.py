@@ -97,7 +97,7 @@ def test_une_cave_ne_voit_ni_ne_touche_une_autre(logged, conn, cave):
     assert logged.post(f"/mouvements/{mouvement}/annuler").status_code == 409
     # Un import remplace ma cave, jamais celle des autres.
     fichier = {"fichier": ("c.csv", b"Domaine,Quantite\nNeuf,1\n")}
-    assert "Import terminé" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
     apres = [tuple(r) for t in ("wine", "movement") for r in conn.execute(f"SELECT * FROM {t} WHERE cellar_id={autre}")]
     assert avant == apres
 
@@ -113,7 +113,9 @@ def test_creer_sa_cave(client, conn, monkeypatch):
     r = client.post("/nouvelle-cave")
     nouvelle = conn.execute("SELECT * FROM cellar ORDER BY id DESC").fetchone()
     assert (
-        "Ta cave est vide" in r.text and nouvelle["code"] in r.text and nouvelle["code"] in client.get("/profil").text
+        "premières bouteilles" in r.text
+        and nouvelle["code"] in r.text
+        and nouvelle["code"] in client.get("/profil").text
     )
     for _ in range(4):
         client.post("/nouvelle-cave")

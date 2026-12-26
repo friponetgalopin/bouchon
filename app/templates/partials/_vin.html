@@ -20,15 +20,15 @@
     {% if w.types %}<div><dt>Type</dt><dd class="vin-types">{% for t in w.types %}<button class="btn" type="button" hx-post="/vins/{{ w.id }}/type" hx-vals='{"couleur": "{{ t }}"}' hx-target="#vin" hx-disabled-elt=".vin-types button">{{ t|capitalize }}</button>{% endfor %}</dd></div>{% elif w.couleur %}<div><dt>Type</dt><dd>{{ w.couleur|capitalize }}</dd></div>{% endif %}
     {% if w.profil %}
     <div><dt>Cépages</dt><dd>{{ w.profil.cepages|capitalize }}</dd></div>
-    <div><dt>Goût</dt><dd>{{ w.profil.gout }}</dd></div>
-    <div><dt>Avec</dt><dd>{{ w.profil.avec }}</dd></div>
-    <div><dt>Servir</dt><dd>{{ w.profil.servir }}</dd></div>
+    <div><dt>En bouche</dt><dd>{{ w.profil.gout }}</dd></div>
+    <div><dt>À table</dt><dd>{{ w.profil.avec }}</dd></div>
+    <div><dt>Service</dt><dd>{{ w.profil.servir }}</dd></div>
     {% endif %}
     {% if w.valeur is not none %}<div><dt>Valeur</dt><dd>{{ w.valeur|euros(True) }} pièce{% if w.quantite > 1 %}, {{ w.total|euros }} en tout{% endif %}</dd></div>{% endif %}
     {% if w.prix_achat is not none or w.date_achat %}<div><dt>Achat</dt><dd>{{ w.prix_achat|euros(True) }}{% if w.date_achat %} le {{ w.date_achat|jjmmaaaa }}{% endif %}</dd></div>{% endif %}
     {% if w.notes %}<div><dt>Notes</dt><dd class="vin-notes">{{ w.notes }}</dd></div>{% endif %}
   </dl>
-  {% if w.couleur %}<a class="btn large" href="/conseil?vin={{ w.id }}">Trouver un plat pour ce vin</a>{% endif %}
+  {% if w.couleur %}<a class="btn large" href="/conseil?vin={{ w.id }}">Quel plat avec ce vin ?</a>{% endif %}
   {% if w.profil %}<p class="muted small">Cépages, goût, accords et service : ce qui est courant en {{ w.connue }}, pas forcément pour cette bouteille.</p>{% endif %}
   <div hx-get="/partials/carnet/vin/{{ w.id }}" hx-trigger="load" hx-target="this"></div>
   <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">

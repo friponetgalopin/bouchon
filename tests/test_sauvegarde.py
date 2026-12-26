@@ -96,7 +96,7 @@ def test_aller_retour_sans_perte_dans_une_cave_neuve(logged, conn, cave):
     r = logged.post("/donnees/apercu", files=fichier)
     assert "Casiers : 3 casiers, 5 bouteilles rangées" in r.text and "Carnet : 2 notes" in r.text
     assert "à vérifier" not in r.text and "Je remplace" not in r.text and "Trop tannique, Trop jeune" in r.text
-    assert "Import terminé." in logged.post("/donnees/import", files=fichier).text
+    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier).text
     avant = etat(conn, autre)
     assert etat(conn, cave) == avant and avant["places"] and avant["carnet"][0]["du_vin"]
     assert ouvertes(conn, cave) == ouvertes(conn, autre) and len(ouvertes(conn, cave)[0]) == 3
@@ -110,14 +110,14 @@ def test_remplacer_demande_confirmation_et_un_vieux_fichier_ne_touche_a_rien(log
     avant = etat(conn, cave)
     r = logged.post("/donnees/import", files=fichier)
     assert "mon carnet actuel (2 notes), mes casiers actuels (3 casiers)" in r.text and "Coche la case" in r.text
-    assert "Import terminé." in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
     assert etat(conn, cave) == avant
     sans = {"confirme": "1", "onglet_carnet": "(aucun)", "onglet_casiers": "(aucun)"}
     noter(conn, cave, None, 3, domaine="Bu ailleurs")
     r = logged.post("/donnees/import", files=fichier, data=sans)
-    assert "Import terminé." in r.text and len(etat(conn, cave)["carnet"]) == 3
+    assert "est rentré en cave" in r.text and len(etat(conn, cave)["carnet"]) == 3
     r = logged.post("/donnees/import", files=xlsx(Cave=CAVE), data={"confirme": "1"})
-    assert "Import terminé." in r.text and len(etat(conn, cave)["carnet"]) == 3
+    assert "est rentré en cave" in r.text and len(etat(conn, cave)["carnet"]) == 3
     assert len(etat(conn, cave)["casiers"]) == 3
 
 
@@ -127,7 +127,7 @@ def test_remplacer_la_carte_garde_le_lien_des_invites(logged, conn, cave):
     avant = ouvertes(conn, cave)
     r = logged.post("/donnees/import", files=fichier)
     assert "ma carte des vins actuelle (3 vins)" in r.text and "aveugle actuelles (3 parties)" in r.text
-    assert "Import terminé." in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
     assert ouvertes(conn, cave) == avant and carte.reglages(conn, cave)["jeton"] == f"secret-{cave}"
     # Un vieux fichier, sans ces onglets : les choix et les parties suivent les vins restants.
     a = conn.execute("SELECT id FROM wine WHERE domaine = 'Clos Lormont'").fetchone()["id"]
@@ -160,7 +160,7 @@ def test_parties_et_carte_trafiquees(logged, conn, cave):
     r = logged.post("/donnees/apercu", files=fichier).text
     for attendu in ("partie illisible, non reprise", "date absente", "« oui » ou « non » attendu", "coupé à 140"):
         assert attendu in r, attendu
-    assert "Import terminé." in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
     jeux, reglages, _, cles = ouvertes(conn, cave)
     assert len(jeux) == 1 and reglages["decrire"] == 0 and cles == [("x||", "", "m" * 140)]
 
@@ -200,7 +200,7 @@ def test_carnet_et_casiers_mal_remplis_sont_signales(logged, conn, cave):
                     "casier inconnu « Cellier »", "1 bouteille sans vin", "reproche inconnu « trop bleu »",
                     "jour passé attendu", "note inconnue « 18/20 »"):  # fmt: skip
         assert attendu in r, attendu
-    assert "Import terminé." in logged.post("/donnees/import", files=fichier).text
+    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier).text
     e = etat(conn, cave)
     assert [p["colonne"] for p in e["places"]] == [1] and len(e["casiers"]) == 1
     assert [(n["note"], n["reproches"], n["du_vin"]) for n in e["carnet"]] == [

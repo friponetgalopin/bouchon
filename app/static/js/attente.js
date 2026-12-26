@@ -102,7 +102,7 @@ const Attente = (() => {
         if (!geste.annule) envoyes += 1;
         if (corps.place_perdue) perdues += 1;
       } else if (!corps.autre) {
-        const motif = typeof corps.detail === "string" ? corps.detail : "Ce geste est illisible.";
+        const motif = typeof corps.detail === "string" ? corps.detail : "Ce mouvement est illisible.";
         await changer(geste.n, { refus: motif });
       }
     }

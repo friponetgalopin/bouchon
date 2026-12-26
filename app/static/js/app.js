@@ -62,7 +62,7 @@ document.addEventListener("click", (event) => {
     zone.append(fait);
   }
   elements[annulable ? "millesime" : "domaine"].focus();
-  elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « Rempli pour toi »
+  elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « D'après l'appellation »
 });
 
 // Erreurs HTMX → toast (le serveur renvoie un texte court pour les requêtes HTMX en erreur).

@@ -146,7 +146,7 @@ def importer(
     if a_confirmer and not confirme:
         return _apercu(request, conn, cave, envoi, mode, "Coche la case de confirmation pour lancer l'import.")[0]
     doublons = enregistrer(conn, cave, envoi, mode)
-    message = "Import terminé." + (f" {doublons} doublon(s) ignoré(s)." if doublons else "")
+    message = "Ton tableur est rentré en cave." + (f" {doublons} doublon(s) ignoré(s)." if doublons else "")
     response = render(request, "partials/_import.html", message=message, **_chiffres(conn, cave))
     response.headers["HX-Retarget"], response.headers["HX-Reswap"] = "#import", "outerHTML"
     return response

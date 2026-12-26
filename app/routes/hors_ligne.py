@@ -120,7 +120,7 @@ def _annuler(conn: sqlite3.Connection, cave: int, cle: str) -> int | None:
 def recevoir(g: Geste, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     """Un geste à la fois, dans l'ordre. 409 : refusé, et le téléphone le montre au lieu de l'oublier."""
     if g.cave != cave:  # noté pendant qu'une autre cave était ouverte sur ce téléphone : il attend son retour
-        return JSONResponse({"detail": "Ce geste concerne une autre cave.", "autre": True}, status_code=409)
+        return JSONResponse({"detail": "Ce mouvement concerne une autre cave.", "autre": True}, status_code=409)
     place_perdue = False
     try:
         if g.annule:

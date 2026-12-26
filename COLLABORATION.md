@@ -17,6 +17,15 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-26 — Des textes au ton de la cave (Claude)
+
+- Fait : 23 retouches de mots choisies avec le porteur du projet, plus les phrases voisines. Les mots d'informatique
+  (lignes, stock, critère, geste) laissent la place à ceux de la cave ; les onglets « Horizon » et « Chiffres »
+  deviennent « Garde » et « Inventaire ». Aucune table, route ni donnée ne change ; `/horizon` et `/bilan/cave` restent.
+- Décision : sans réseau, on dit « mouvement », pas « note », pour ne pas confondre avec les notes de dégustation.
+- Décision : « Marquer comme exceptionnel », les boutons courants (Enregistrer, Annuler, Supprimer, Boire) et les
+  statuts de garde ne bougent pas — clairs et déjà justes. Les onglets et colonnes du .xlsx non plus : l'import les lit.
+
 ## 2026-12-25 — Export complet, et la place choisie sans réseau (Claude)
 
 - Fait : deux onglets de plus dans l'export .xlsx, relus par l'import. « Carte » : titre, réglage, vins écartés ou

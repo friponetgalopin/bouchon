@@ -59,7 +59,7 @@ def test_jour_illisible_ou_futur(logged, conn, cave, jour):
 def test_refus_dit_pourquoi(logged, conn, cave):
     w = vin(conn, cave, domaine="Mas", quantite=0)
     r = envoyer(logged, cave, vin=w)
-    assert r.status_code == 409 and "Stock insuffisant" in r.json()["detail"]
+    assert r.status_code == 409 and "Il n'y a plus de bouteille" in r.json()["detail"]
     assert "plus dans ta cave" in envoyer(logged, cave, vin=999).json()["detail"]
     assert envoyer(logged, cave, vin=w, geste="jeter").status_code == 409
     assert envoyer(logged, cave, cle="x", vin=w).status_code == 422

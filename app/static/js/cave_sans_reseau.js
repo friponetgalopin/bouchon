@@ -127,8 +127,8 @@ document.addEventListener("alpine:init", () => {
 
     // ——— les gestes en attente ———
     get aFile() { return this.gestes.length > 0; },
-    get titreFile() { return this.gestes.every((g) => g.refus) ? "Pas enregistré" : "À envoyer"; },
-    get compteFile() { return `${this.gestes.length} geste${this.gestes.length > 1 ? "s" : ""}`; },
+    get titreFile() { return this.gestes.every((g) => g.refus) ? "Pas enregistré" : "À reporter"; },
+    get compteFile() { return `${this.gestes.length} mouvement${this.gestes.length > 1 ? "s" : ""}`; },
     get file() {
       const verbes = { boire: "Boire", ajouter: "Ajouter", nouveau: "Nouveau vin" };
       return this.gestes.map((g) => ({
@@ -157,7 +157,7 @@ document.addEventListener("alpine:init", () => {
       try {
         await horsLigne.noter({ ...geste, cave: this.copie.cave });
       } catch {
-        horsLigne.toast("Cet appareil n'a pas pu garder ton geste. Vérifie qu'il lui reste de la place.");
+        horsLigne.toast("Cet appareil n'a pas pu garder ce mouvement. Vérifie qu'il lui reste de la place.");
         return false;
       }
       await this.relire();
@@ -172,7 +172,7 @@ document.addEventListener("alpine:init", () => {
       const rang = ranger(w, this.gestes);
       const sorties = this.sorties(rang);
       const lignes = [
-        ["En cave", bouteilles(w.stock)], ["Place", dire(rang.places)], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["Goût", w.gout], ["Avec", w.avec], ["Servir", w.servir], ["Notes", w.notes],
+        ["En cave", bouteilles(w.stock)], ["Place", dire(rang.places)], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["En bouche", w.gout], ["À table", w.avec], ["Service", w.servir], ["Notes", w.notes],
       ];
       return {
         ...w,
@@ -213,7 +213,7 @@ document.addEventListener("alpine:init", () => {
       const dernier = this.gestes.findLast((g) => g.vin === this.vin.id && !g.refus);
       this.fait = "";
       if (dernier) await this.annuler(dernier.n);
-      else horsLigne.toast("Ce geste est déjà enregistré. Reviens à la cave pour le corriger.");
+      else horsLigne.toast("Ce mouvement est déjà enregistré. Reviens à la cave pour le corriger.");
     },
 
     // ——— un nouveau vin ———
@@ -244,7 +244,7 @@ document.addEventListener("alpine:init", () => {
       if (!(await this.noter({ geste: "nouveau", champs, nom: `${nom}, ${bouteilles(n)}` }))) return;
       form.reset();
       location.hash = "#cave";
-      horsLigne.toast("Vin noté, à envoyer au retour du réseau");
+      horsLigne.toast("Vin noté, à reporter au retour du réseau");
     },
   }));
 });
