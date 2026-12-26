@@ -65,6 +65,12 @@ document.addEventListener("click", (event) => {
   elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « D'après l'appellation »
 });
 
+// Autres bouteilles : une catégorie touchée s'écrit dans « Ce que c'est ».
+document.addEventListener("click", (event) => {
+  const bouton = event.target.closest("[data-genre]");
+  if (bouton) bouton.form.elements.genre.value = bouton.textContent;
+});
+
 // Erreurs HTMX → toast (le serveur renvoie un texte court pour les requêtes HTMX en erreur).
 const toast = (message) => window.dispatchEvent(new CustomEvent("toast", { detail: message }));
 document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || "Erreur"));

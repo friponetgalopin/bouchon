@@ -1,0 +1,11 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% block title %}Autres bouteilles — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/autres.css') }}">{% endblock %}
+{% block page %}
+<div class="titre">
+  <h1>Autres bouteilles</h1>
+  <button class="btn" type="button" hx-get="/partials/autres/nouvelle" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter une bouteille</button>
+</div>
+<section id="autres" class="autres" aria-label="Autres bouteilles" hx-get="/partials/autres" hx-trigger="autres-maj from:body" hx-target="this">{% include "partials/_autres.html" %}</section>
+{% endblock %}

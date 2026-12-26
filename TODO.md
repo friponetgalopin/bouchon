@@ -48,6 +48,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [S] Rayon « Autres bouteilles » (`/autres`) : fait, à cocher une fois en ligne
 - [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
 - [ ] [S] Vins connus : ajouter les domaines d'OpenStreetMap (ODbL), son serveur a refusé les connexions le 26 décembre
 - [ ] [S] Appellations : faire relire le goût et la garde des IGP et de la Corrèze ajoutées de mémoire (lignes à profils d'`appellations_ajouts.txt`)

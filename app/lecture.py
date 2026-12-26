@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from app import appellations, carte, casiers, degustation, garde, gouts, parties, vins
+from app import appellations, autres, carte, casiers, degustation, garde, gouts, parties, vins
 from app.colonnes import COLONNES, REPERES, VARIANTES
 
 CALCULEES = {"statut", "annees restantes", "jauge de garde", "valeur de la ligne"}
@@ -279,6 +279,12 @@ def analyser(brut: list[list], table: str, jour: date) -> Analyse:
             if not ligne["date"]:
                 a.illisibles.append((numero, "Date", "date absente, partie non reprise"))
                 continue
+        elif table == "autres":
+            if refus := autres.valider(ligne):
+                probleme = "nom vide" if "nom" in refus else f"quantité refusée « {ligne['quantite']} »"
+                a.illisibles.append((numero, noms[next(iter(refus))], f"{probleme}, ligne non reprise"))
+                continue
+            ligne["quantite"] = ligne["quantite"] or 0
         elif table == "journal" and ligne["nombre"] is not None and ligne["nombre"] < 1:
             a.illisibles.append((numero, noms["nombre"], f"au moins 1 attendu, lu « {ligne['nombre']} »"))
             ligne["nombre"] = None

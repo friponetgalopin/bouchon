@@ -268,6 +268,8 @@
     & li { display: grid; gap: var(--space-2); align-content: start; justify-items: start; grid-template-rows: auto 1fr auto; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
   }
 
+  .departs + p { margin-top: var(--space-4); }
+
   /* La porte : le seul écran lie-de-vin */
   .lieu-porte { background: var(--color-accent); color: var(--color-paper); & :focus-visible { outline-color: var(--color-paper); } }
   .seuil { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; min-height: 100svh; padding: var(--space-4) var(--space-3); }

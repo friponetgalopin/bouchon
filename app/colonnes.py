@@ -72,7 +72,9 @@ COLONNES = {
         "score": "Score",
         "detail": "Détail",
     },
+    "autres": {"nom": "Nom", "genre": "Ce que c'est", "quantite": "Quantité", "notes": "Notes"},
 }
+AUTRES = "Autres bouteilles"  # le seul onglet dont le nom n'est pas la clé : « Autres » seul est trop courant
 # La colonne sans laquelle ce n'est pas le bon onglet.
 REPERES = {
     "cave": "domaine",
@@ -81,6 +83,7 @@ REPERES = {
     "casiers": "nom",
     "carte": "decrire",
     "parties": "detail",
+    "autres": "nom",
 }
 VARIANTES = {
     "cave": {
@@ -98,4 +101,5 @@ VARIANTES = {
     "casiers": {},
     "carte": {},
     "parties": {},
+    "autres": {"type": "genre", "bouteilles": "quantite"},
 }
