@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ "Introuvable" if code == 404 else "Erreur" }} — {{ config.TITLE }}{% endblock %}
 {% block body %}
-<main class="page center stack-s">
+<main class="page etiq center stack-s">
   <p class="muted tabular">{{ code }}</p>
   <h1>{{ "Cette étagère est vide." if code == 404 else "Un pépin de notre côté. Réessaie dans un instant." if code >= 500 else "Une erreur est survenue." }}</h1>
   <p><a href="/">Retour à la cave</a></p>

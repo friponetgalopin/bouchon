@@ -28,6 +28,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 Étapes suivantes, validées une par une :
 
+- [ ] [M] Appliquer la réécriture des textes, une fois validée (retour du 2026-12-26)
+- [ ] [XS] Redessiner le mot « Bouchon » du logo avec Jacques François
 - [ ] [M] Fichier des appellations : couleur, cépages, goût, garde et accords préremplis
 - [ ] [M] Vérifier les 268 appellations absentes de `app/sources.csv` (surtout IGP et vins étrangers)
 - [ ] [S] Recouper les 223 gardes à source unique et trancher les 24 divergentes (colonne `etat` de `app/sources.csv`), d'abord Monbazillac, Saussignac, Irouléguy

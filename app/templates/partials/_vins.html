@@ -1,4 +1,4 @@
-{% from "macros.html" import badge, etoile, jauge, nom %}
+{% from "macros.html" import badge, etoile, jauge %}
 {% if partiel %}<span id="nb-filtres" hx-swap-oob="true">{% if actifs %}({{ actifs }}){% endif %}</span>{% endif %}
 <dl class="chiffres grand-ecran">
   <div><dt>Références</dt><dd>{{ vins|length }}</dd></div>
@@ -30,7 +30,7 @@
 </div>
 {% else %}
 {% macro ligne(w) %}
-<li><a href="/vins/{{ w.id }}"><span class="liste-nom"><span>{{ nom(w) }}</span><small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.phrase }}</small></span>{% if w.etoile %}{{ etoile() }}{% endif %}<b>{{ w.quantite }}<span class="visually-hidden"> en cave</span></b></a></li>
+<li><a href="/vins/{{ w.id }}"><span class="annee">{{ w.millesime or "" }}</span><span class="liste-nom"><span><strong>{{ w.domaine or "Domaine à compléter" }}</strong></span>{% if w.cuvee or w.appellation %}<span>{{ [w.cuvee, w.appellation]|select|join(", ") }}</span>{% endif %}<small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.phrase }}</small></span>{% if w.etoile %}{{ etoile() }}{% endif %}<b>{{ w.quantite }}<span class="visually-hidden"> en cave</span></b></a></li>
 {% endmacro %}
 {% for titre, groupe in groupes %}
 {% set visibles = 4 if not filtres.q and groupe|length > 5 and groupes|length > 1 else groupe|length %}

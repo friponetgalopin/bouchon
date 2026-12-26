@@ -1,14 +1,14 @@
 {% set cible = "#vin" %}
 {% from "macros.html" import etoile_grande, icone, jauge %}
-<div class="vin-tete {{ 'vin-etoile' if w.etoile else 's-' ~ w.classe }}">
-  <p class="vin-nav"><a href="/">{{ icone("retour") }}Cave</a><button class="lien" type="button" hx-get="/partials/vins/{{ w.id }}/modifier" hx-target="#fenetre-contenu">Modifier</button></p>
+<p class="vin-nav"><a href="/">{{ icone("retour") }}Cave</a><button class="lien" type="button" hx-get="/partials/vins/{{ w.id }}/modifier" hx-target="#fenetre-contenu">Modifier</button></p>
+<div class="vin-tete etiq{{ ' vin-etoile' if w.etoile }}">
   {% if w.etoile %}{{ etoile_grande() }}{% endif %}
   {% if w.millesime %}<p class="vin-millesime">{{ w.millesime }}</p>{% endif %}
   <h1>{{ w.domaine or "Domaine à compléter" }}</h1>
   {% if w.cuvee %}<p>{{ w.cuvee }}</p>{% endif %}
   {% if w.appellation or w.region %}<p>{{ [w.appellation, w.region]|select|join(", ") }}</p>{% endif %}
 </div>
-<div class="vin-corps">
+<div class="vin-corps etiq">
   <div class="vin-garde s-{{ w.classe }}">
     <p><strong>{{ w.statut }}</strong>{% if w.garde_fin %}<span>{% if w.statut == "Trop jeune" %}à partir de {{ w.garde_debut }}{% elif w.estimee and w.reste < 0 %}sans tarder{% elif w.statut == "Passé" %}depuis fin {{ w.garde_fin }}{% else %}jusqu'à fin {{ w.garde_fin }}{% endif %}{% if w.estimee %}, estimation{% endif %}</span>{% endif %}</p>
     {% if w.jauge is not none %}{{ jauge(w) }}<p class="vin-bornes"><span>{{ w.garde_debut }}</span><span>{{ w.garde_fin }}</span></p>{% endif %}

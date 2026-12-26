@@ -42,7 +42,8 @@ def _annee(request: Request, conn=Depends(db.get_db), cave: int = Depends(curren
 
 
 def _cave(conn=Depends(db.get_db), cave: int = Depends(current_cellar)) -> dict:
-    return bilan.cave(*_lire(conn, cave), garde.today())
+    nom = conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"]
+    return {"nom": nom, **bilan.cave(*_lire(conn, cave), garde.today())}
 
 
 def _titre(m: dict) -> str:

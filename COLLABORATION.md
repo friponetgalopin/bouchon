@@ -17,6 +17,23 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-26 — L'appli devient une étiquette (Claude)
+
+- Fait : toute l'interface est du papier blanc à filet doré collé sur du verre bouteille. Barre du bas en texte seul,
+  bouchon couché dedans : il ne recouvre plus la page. La fiche d'un vin est une étiquette puis une contre-étiquette.
+- Fait : l'Inventaire montre les bouteilles empilées sous la voûte (`bilan.pile`, un rond par bouteille jusqu'à 400),
+  puis ce qui est à boire et la provenance. Retirés : rythme, moitié de la valeur, garde par stade, appellations,
+  millésimes par décennie, dix plus chères. Lecture seule : `wine`, `movement` et le nom dans `cellar`.
+- Fait : dans la liste des vins, le millésime a sa colonne à gauche et le titre du groupe reste en vue au défilement.
+- Décision : direction choisie par le porteur du projet sur trois maquettes de l'Inventaire — écarté : le livre de cave
+  et le tarif de caviste. La règle qui réserve le lie-de-vin plein écran à la porte tombe : la porte est en verre.
+- Décision : Jacques François (titres, millésimes), Alegreya Sans (texte), Pinyon Script (le nom de la cave, rien
+  d'autre) remplacent Fraunces et Inter dans `vendor.toml`. Jacques François n'a qu'une graisse : pas de gras simulé.
+- Question ouverte : les textes. Une réécriture complète est proposée au porteur du projet, pas encore appliquée, sauf
+  ceux de l'Inventaire.
+- Limite : le mot « Bouchon » du logo est un tracé fait avec l'ancienne police.
+- Pas vérifié : un vrai téléphone, Safari et Firefox.
+
 ## 2026-12-26 — Un rayon « Autres bouteilles » (Claude)
 
 - Fait : page `/autres`, dernier onglet de Cave, pour ce qui n'est pas du vin. Quatre champs : nom (seul obligatoire),

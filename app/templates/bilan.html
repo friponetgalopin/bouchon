@@ -1,7 +1,7 @@
 {% extends "base_app.html" %}
 {% from "macros.html" import icone %}
 {% block title %}{{ {"annee": "Année", "cave": "Inventaire", "journal": "Journal"}[vue] }} — {{ config.TITLE }}{% endblock %}
-{% block head %}<link rel="stylesheet" href="{{ static('css/bilan.css') }}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/bilan.css') }}">{% if vue == "cave" %}<link rel="stylesheet" href="{{ static('css/inventaire.css') }}">{% endif %}{% endblock %}
 {% block page %}
 <div class="bilan">
   <h1 class="visually-hidden">{{ {"annee": "Année", "cave": "Inventaire", "journal": "Journal"}[vue] }}</h1>

@@ -1,5 +1,6 @@
-"""Ce que racontent le journal et la cave : l'année bue, la synthèse du stock. Rien n'est écrit en base."""
+"""Ce que racontent le journal et la cave : l'année bue, l'inventaire du stock. Rien n'est écrit en base."""
 
+import math
 import sqlite3
 from collections import Counter
 from datetime import date, timedelta
@@ -9,6 +10,7 @@ from app import appellations, garde, vins
 INCONNU = "Type inconnu"
 TYPES = (*appellations.TYPES, INCONNU)
 HAUTEUR = 24  # bouchons au plus dans une colonne ; au-delà, un bouchon vaut plusieurs bouteilles
+MAX_PILE = 400  # ronds sous la voûte ; plus petits, ils ne se voient plus
 MOMENTS = {"Trop jeune": "tot", "Passé": "tard", garde.SANS_STATUT: None}
 
 
@@ -146,71 +148,64 @@ def annee(journal: list[dict], choisie: int | None, jour: date) -> dict:
     }
 
 
-def _parts(en_stock: list[dict], cle, combien: int = 6) -> list[tuple[str, int]]:
-    """Bouteilles par valeur de `cle`, les plus nombreuses d'abord, le reste sous « Autres »."""
+def _parts(en_stock: list[dict], champ: str) -> list[tuple[str, int]]:
+    """Bouteilles par valeur de `champ`, les plus nombreuses d'abord, sans valeur en dernier."""
     compte = Counter()
     for w in en_stock:
-        compte[cle(w)] += w["quantite"]
-    renseignees = [(nom, n) for nom, n in compte.most_common() if nom]
-    parts = renseignees[:combien]
-    if reste := sum(n for _, n in renseignees[combien:]):
-        parts.append(("Autres", reste))
-    if compte[""]:
-        parts.append(("À renseigner", compte[""]))
-    return parts
+        compte[w[champ]] += w["quantite"]
+    return sorted(compte.items(), key=lambda c: (not c[0], -c[1], c[0]))
 
 
-def _rythme(compte: list[dict], en_stock: list[dict], jour: date) -> dict | None:
-    """Bouteilles bues sur 12 mois glissants, et ce que ça donne face au stock. None sans un an de journal."""
-    debut = (jour - timedelta(days=365)).isoformat()
-    if not compte or min(m["date"] for m in compte) > debut:
-        return None
-    par_an = _bouteilles([m for m in compte if m["mouvement"] == vins.SORTIE and debut < m["date"] <= jour.isoformat()])
-    if not par_an:
-        return None
-    # « À boire vite » va jusqu'à la fin de l'année prochaine : c'est le temps qui reste pour les bouteilles pressées.
-    echeance = date(jour.year + 1, 12, 31)
-    pressees = sum(w["quantite"] for w in en_stock if w["statut"] in garde.URGENTS)
-    return {
-        "par_an": par_an,
-        "mois": round(sum(w["quantite"] for w in en_stock) / par_an * 12),
-        "pressees": pressees,
-        "echeance": echeance.year,
-        "possibles": round(par_an * (echeance - jour).days / 365),
-    }
+def pile(types: list[tuple[str, int]]) -> dict:
+    """Les bouteilles vues de dos, empilées sous une voûte de 300 de large : (x, y, type) du bas vers le haut."""
+    total = sum(n for _, n in types)
+    un = -(-total // MAX_PILE) or 1  # au-delà, un rond vaut plusieurs bouteilles
+    fonds = [
+        TYPES.index(t or INCONNU)
+        for t, n in sorted(types, key=lambda c: TYPES.index(c[0] or INCONNU))
+        for _ in range(-(-n // un))
+    ]
+    for large in range(12, 60):
+        rayon, places = 280 / large / 2, []
+        for rang in range(large):
+            y = 176 - rayon - rang * rayon * math.sqrt(3)
+            for i in range(large - rang % 2):
+                x = 150 + (2 * i - (large - rang % 2 - 1)) * rayon
+                if y > 150 or math.hypot(x - 150, y - 150) < 146 - rayon:
+                    places.append((round(x, 1), round(y, 1)))
+        if len(places) >= len(fonds):
+            break
+    if len(fonds) < large:  # une rangée à peine entamée se range au milieu
+        places = [(round(150 + (2 * i - len(fonds) + 1) * rayon, 1), places[0][1]) for i in range(len(fonds))]
+    return {"rayon": round(rayon * 0.9, 1), "ronds": [(*xy, t) for xy, t in zip(places, fonds, strict=False)], "un": un}
 
 
 def cave(tous: list[dict], journal: list[dict], jour: date) -> dict:
-    """La synthèse du stock d'aujourd'hui."""
+    """L'inventaire d'aujourd'hui."""
     en_stock = [w for w in tous if w["quantite"] > 0]
-    total = sum(w["total"] for w in en_stock)
-    cotes = sorted((w for w in en_stock if w["valeur"]), key=lambda w: -w["valeur"])
     achetes = [w for w in en_stock if w["valeur"] is not None and w["prix_achat"] is not None]
-    moitie, cumul = 0, 0
-    for w in sorted(cotes, key=lambda w: -w["total"]):
-        if cumul * 2 >= total:
-            break
-        moitie, cumul = moitie + 1, cumul + w["total"]
-    statuts = Counter()
-    for w in en_stock:
-        statuts[w["statut"]] += w["quantite"]
-    decennies = _parts(en_stock, lambda w: str(w["millesime"] // 10 * 10) if w["millesime"] else "", combien=20)
+    annees = [w["millesime"] for w in en_stock if w["millesime"]]
+    debut = (jour - timedelta(days=365)).isoformat()
+    sorties = [m for m in comptables(journal) if m["mouvement"] == vins.SORTIE]
+    presses = [w for w in en_stock if w["statut"] in garde.URGENTS]
+    types = _parts(en_stock, "couleur")
     return {
         "references": len(en_stock),
         "bouteilles": sum(w["quantite"] for w in en_stock),
-        "total": total,
+        "premier": min(annees, default=None),
+        "dernier": max(annees, default=None),
+        "total": sum(w["total"] for w in en_stock),
         "cotees": sum(w["quantite"] for w in en_stock if w["valeur"] is not None),
         "payees": sum(w["quantite"] for w in achetes),
         "paye": sum(w["quantite"] * w["prix_achat"] for w in achetes),
         "vaut": sum(w["total"] for w in achetes),
-        "moitie": moitie if len(cotes) >= 8 else None,
-        "rythme": _rythme(comptables(journal), en_stock, jour),
-        "statuts": [(s, c, statuts[s]) for s, c in (*garde.STATUTS.items(), (garde.SANS_STATUT, "sans")) if statuts[s]],
-        "types": _parts(en_stock, lambda w: w["couleur"]),
-        "regions": _parts(en_stock, lambda w: w["region"]),
-        "appellations": _parts(en_stock, lambda w: w["appellation"], combien=8),
-        "decennies": sorted(decennies, key=lambda d: (not d[0].isdigit(), d[0])),
-        "precieuses": cotes[:10],
+        "bues": _bouteilles([m for m in sorties if debut < m["date"] <= jour.isoformat()]),
+        # « À boire vite » va jusqu'à la fin de l'année prochaine
+        "echeance": jour.year + 1,
+        "presses": sorted(presses, key=lambda w: (w["garde_fin"], w["domaine"])),
+        "types": [(TYPES.index(t or INCONNU), t, n) for t, n in types],
+        "regions": _parts(en_stock, "region"),
+        "pile": pile(types),
     }
 
 
