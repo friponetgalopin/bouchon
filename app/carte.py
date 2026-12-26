@@ -53,7 +53,7 @@ def _cle(w) -> str:
 def raison(w: dict) -> str:
     """Pourquoi ce vin n'est pas proposé d'office ; vide s'il l'est."""
     if w["etoile"]:
-        return "Exceptionnel, gardé pour toi"
+        return "Exceptionnel, hors carte"
     if w["statut"] in ("Trop jeune", "Passé"):
         return garde.phrase(w["statut"], w["garde_debut"], w["garde_fin"], w["estimee"])
     return ""

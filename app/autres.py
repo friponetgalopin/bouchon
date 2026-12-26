@@ -48,9 +48,9 @@ def un(conn: sqlite3.Connection, cellar_id: int, autre_id: int) -> sqlite3.Row |
 def valider(ligne: dict) -> dict[str, str]:
     erreurs = {}
     if not ligne["nom"]:
-        erreurs["nom"] = "Donne-lui un nom."
+        erreurs["nom"] = "Nom à indiquer."
     if (ligne["quantite"] or 0) < 0:
-        erreurs["quantite"] = "Entre un nombre positif, ou laisse vide."
+        erreurs["quantite"] = "Nombre positif attendu, ou rien."
     return erreurs
 
 

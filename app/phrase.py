@@ -25,7 +25,7 @@ COURANTS = """
     accompagner accompagne va vont irait aller si peux peut puis comme plus moins mais ou dans qui se sa son par
     surprends idee table maison maman papa pere mere parents frere soeur famille enfants euro personne invite
     invitent plaisir envie merci stp svp bonjour salut quand encore meme juste avant apres tout tous toute rien
-    type genre style sinon belle beau sans sauf ni
+    type genre style jour sinon belle beau sans sauf ni
 """
 EN_LETTRES = ("deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze")
 NOMBRES = {n: i for i, n in enumerate(EN_LETTRES, 2)}

@@ -87,7 +87,7 @@ def lire_envoi(
         r["erreur"] = str(e)
     except Exception as e:  # fichier abîmé ou d'un autre format : openpyxl lève des erreurs très variées
         log.warning("Import illisible (%s)", type(e).__name__)
-        r["erreur"] = "Ce fichier ne s'ouvre pas. Envoie un fichier .xlsx ou .csv, exporté depuis ton tableur."
+        r["erreur"] = "Ce fichier ne s'ouvre pas. Formats lus : .xlsx et .csv."
     return r
 
 
@@ -148,10 +148,15 @@ def importer(
     if envoi["erreur"] or not any(envoi[t] for t in COLONNES):
         return reponse
     if a_confirmer and not confirme:
-        return _apercu(request, conn, cave, envoi, mode, "Coche la case de confirmation pour lancer l'import.")[0]
+        return _apercu(request, conn, cave, envoi, mode, "Case de confirmation à cocher avant l'import.")[0]
     doublons = enregistrer(conn, cave, envoi, mode)
-    message = "Ton tableur est rentré en cave." + (f" {doublons} doublon(s) ignoré(s)." if doublons else "")
-    response = render(request, "partials/_import.html", message=message, **_chiffres(conn, cave))
+    chiffres = _chiffres(conn, cave)
+    message = "Tableur importé"
+    if envoi["cave"]:
+        v, b = chiffres["references"], chiffres["bouteilles"]
+        message += f" : {v} vin{'s' if v > 1 else ''}, {b} bouteille{'s' if b > 1 else ''}"
+    message += f". Doublons ignorés : {doublons}." if doublons else "."
+    response = render(request, "partials/_import.html", message=message, **chiffres)
     response.headers["HX-Retarget"], response.headers["HX-Reswap"] = "#import", "outerHTML"
     return response
 

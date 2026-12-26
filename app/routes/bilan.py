@@ -7,24 +7,11 @@ from fastapi import APIRouter, Depends, Request
 
 from app import bilan, db, garde, vins
 from app.acces import current_cellar
+from app.web import MOIS_ENTIERS as MOIS
 from app.web import render
 
 router = APIRouter()
 PAQUET = 100
-MOIS = [
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
-]
 
 
 def _entier(texte: str, maxi: int) -> int | None:

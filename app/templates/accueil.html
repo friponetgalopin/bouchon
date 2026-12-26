@@ -2,22 +2,22 @@
 {% from "macros.html" import icone %}
 {% block vues %}{% endblock %}
 {% block page %}
-<h1>Ta cave attend ses premières bouteilles</h1>
-<p class="bandeau bandeau-ok bandeau-code"><span>Ton code : <strong class="code-donne">{{ code }}</strong></span><span>Note-le : c'est lui qui rouvre ta cave, ici ou sur un autre appareil.</span></p>
+<h1>Rentrer les premières bouteilles</h1>
+<p class="bandeau bandeau-ok bandeau-code"><span>Ton code : <strong class="code-donne">{{ code }}</strong></span><span>À garder : il rouvre la cave sur un autre appareil.</span></p>
 <ul class="departs">
   <li>
-    <h2>Importer ton tableur</h2>
-    <p>Un fichier .xlsx exporté d'ici ou de ton tableur, ou un .csv.</p>
+    <h2>Importer un tableur</h2>
+    <p>Fichier .xlsx ou .csv.</p>
     <a class="btn btn-primary" href="/profil#importer">Importer un fichier</a>
   </li>
   <li>
-    <h2>Rentrer tes vins à la main</h2>
-    <p>Seul le domaine est obligatoire, le reste peut attendre.</p>
+    <h2>Rentrer les vins à la main</h2>
+    <p>Seul le domaine est obligatoire.</p>
     <button class="btn" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
   </li>
   <li>
-    <h2>Essayer d'abord</h2>
-    <p>Trois vins fictifs, que ton import remplacera.</p>
+    <h2>Cave d'exemple</h2>
+    <p>Trois vins, remplacés à l'import.</p>
     <form method="post" action="/exemple"><button class="btn" type="submit">Charger l'exemple</button></form>
   </li>
 </ul>

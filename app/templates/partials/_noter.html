@@ -21,20 +21,20 @@
   {% endif %}
 
   <fieldset class="verres" aria-describedby="err-note">
-    <legend>Ton avis</legend>
+    <legend>Note</legend>
     {% for n in (1, 2, 3, 4, 5) %}<label><input type="radio" name="note" value="{{ n }}"{% if d.note == n %} checked{% endif %}>{{ verre(n, d.couleur) }}<span>{{ notes[n] }}</span></label>{% endfor %}
-    <label class="case verres-abimee"><input type="radio" name="note" value="0"{% if d.note == 0 %} checked{% endif %}><span>{{ notes[0] }}<small>Bouchonnée ou éventée : elle ne compte pas dans tes goûts</small></span></label>
+    <label class="case verres-abimee"><input type="radio" name="note" value="0"{% if d.note == 0 %} checked{% endif %}><span>{{ notes[0] }}<small>Bouchonnée ou éventée, hors de tes goûts</small></span></label>
     {{ erreur("note") }}
   </fieldset>
 
   <fieldset class="reproches">
-    <legend>Ce qui t'a gêné</legend>
+    <legend>Défauts</legend>
     {% for cle, (texte, _) in reproches.items() %}<label><input type="checkbox" name="reproches" value="{{ cle }}"{% if cle in d.reproches %} checked{% endif %}><span>{{ texte }}</span></label>{% endfor %}
   </fieldset>
 
   <label class="field"><span class="field-label">Avec quel plat</span><input name="plat" value="{{ d.plat }}" autocomplete="off" placeholder="un gigot d'agneau"></label>
-  <label class="field"><span class="field-label">Tes mots</span><textarea name="commentaire" rows="3">{{ d.commentaire }}</textarea></label>
+  <label class="field"><span class="field-label">Commentaire</span><textarea name="commentaire" rows="3">{{ d.commentaire }}</textarea></label>
   <label class="field"><span class="field-label">Bu le</span><input name="date" type="date" value="{{ d.date }}" max="{{ aujourdhui }}" aria-describedby="err-date">{{ erreur("date") }}</label>
-  {% if erreurs %}<p class="bandeau bandeau-erreur" role="alert">Rien n'est enregistré : corrige ce qui est signalé en rouge.</p>{% endif %}
+  {% if erreurs %}<p class="bandeau bandeau-erreur" role="alert">Rien n'est enregistré : les champs en rouge sont à corriger.</p>{% endif %}
   <button class="btn btn-primary large" type="submit">Enregistrer</button>
 </form>

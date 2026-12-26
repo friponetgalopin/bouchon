@@ -68,9 +68,9 @@ def test_trop_jeune_et_etoile(conn, cave):
 def test_nombre_et_souvenir(conn, cave):
     w = vin(conn, cave, domaine="X", appellation="Médoc", garde_fin=2030, quantite=2)
     raisons = conseille(conn, cave, "gigot pour 8")[0].raisons
-    assert "Il en faudrait 3 pour 8, et tu en as 2." in raisons
+    assert "3 bouteilles pour 8, 2 en cave." in raisons
     m = {"wine_id": w, "date": "2026-03-04", "commentaire": "Avec le gigot"}
-    assert "Tu l'as déjà bue avec le gigot, le 04/03/2026." in conseille(conn, cave, "gigot", [m])[0].raisons
+    assert "Déjà bu avec le gigot, le 04/03/2026." in conseille(conn, cave, "gigot", [m])[0].raisons
 
 
 def test_page(logged, conn, cave):
@@ -79,22 +79,22 @@ def test_page(logged, conn, cave):
         assert r.status_code == 200, url
         return unescape(r.text)
 
-    assert "Qu'y a-t-il à table ?" in lire("/conseil")
+    assert "Au menu" in lire("/conseil")
     r = lire("/conseil?q=huîtres")
-    assert "Ta cave est vide" in r and "Muscadet" in r  # rien en cave : quoi acheter
+    assert "Cave vide" in r and "Muscadet" in r  # rien en cave : quoi acheter
     remplir(conn, cave)
     r = lire("/conseil?q=huîtres")
-    assert "Avec les huîtres, ouvre cette bouteille" in r and "Pourquoi pas une autre ?" in r
+    assert "Avec les huîtres" in r and "Bouteilles écartées" in r
     premier = conseille(conn, cave, "huîtres")[0].vin
     r2 = lire(f"/conseil?q=huîtres&pas={premier['id']}")
     assert r2 != r and f'hx-post="/vins/{premier["id"]}/boire"' not in r2
-    assert "tour de ce qui convenait" in lire("/conseil?q=huîtres&" + "&".join(f"pas={i}" for i in range(1, 40)))
+    assert "Plus d'autre bouteille" in lire("/conseil?q=huîtres&" + "&".join(f"pas={i}" for i in range(1, 40)))
     assert "Il est préparé comment ?" in lire("/conseil?q=poisson")
-    assert "De quoi se rapproche-t-il" in lire("/conseil?q=licorne")
-    assert "À table avec" in lire("/conseil?q=quand ouvrir le Pradel ?") and "Pas compris" not in lire(
+    assert "Plat inconnu. Le plus proche" in lire("/conseil?q=licorne")
+    assert "<h3>Accords</h3>" in lire("/conseil?q=quand ouvrir le Pradel ?") and "Non reconnu" not in lire(
         "/conseil?q=Pradel"
     )
-    assert "Aucune bouteille de ta cave ne s'y prête" in lire("/conseil?q=pizza à moins de 2 €")
+    assert "Aucune bouteille en cave ne réunit ces critères" in lire("/conseil?q=pizza à moins de 2 €")
     # Retirer un critère, puis en remettre un ; valeurs inventées dans l'URL ignorées.
     assert "2 € au plus" not in lire("/conseil?q=pizza à moins de 2 €&sauf=budget")
     lire("/conseil?q=pizza&sauf=xx&sauf=inconnus&budget=²&couleur=vert&plat=zz&style=q&pas=a")

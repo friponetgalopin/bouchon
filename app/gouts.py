@@ -19,19 +19,19 @@ MALUS = 1.5  # points retirés au trait que la personne reproche au vin
 # Part de chaque famille quand on juge un vin jamais goûté.
 POIDS = {"Goût": 3, "Cépages": 2, "Type": 1, "Régions": 1, "Maturité": 1}
 
-# trait: (libellé, suite de « les vins… », mots cherchés dans la colonne « gout » de profils.csv)
+# trait: (libellé, suite de « Mieux notés : », mots cherchés dans la colonne « gout » de profils.csv)
 SAVEURS = {
     "leger": ("Léger et souple", "légers et souples", "leger|souple|tendre|tendres"),
     "puissant": ("Puissant et tannique", "puissants et tanniques", "puissant|tannique|dense|structure|charpente|riche"),
     "rond": ("Ample et rond", "amples et ronds", "ample|rond|veloute|genereux|chaleureux|soyeux"),
     "vif": ("Vif et frais", "vifs et frais", "vif|vives|frais|tendu|droit"),
     "doux": ("Doux", "doux", "doux|liquoreux"),
-    "rouges": ("Fruits rouges", "aux fruits rouges", "fruits rouges|cerise|framboise|fraise"),
-    "noirs": ("Fruits noirs", "aux fruits noirs", "fruits noirs|cassis|mure|prune"),
-    "agrumes": ("Agrumes", "aux agrumes", "agrumes|citron"),
+    "rouges": ("Fruits rouges", "fruits rouges", "fruits rouges|cerise|framboise|fraise"),
+    "noirs": ("Fruits noirs", "fruits noirs", "fruits noirs|cassis|mure|prune"),
+    "agrumes": ("Agrumes", "agrumes", "agrumes|citron"),
     "blancs": (
         "Fruits blancs et exotiques",
-        "aux fruits blancs ou exotiques",
+        "fruits blancs ou exotiques",
         "fruits blancs|pomme|peche|abricot|ananas|fruits exotiques|coing|raisin",
     ),
     "fleurs": ("Fleurs", "floraux", "fleur|fleurs|violette|rose"),
@@ -40,21 +40,21 @@ SAVEURS = {
     "mineral": ("Pierre et iode", "minéraux", "pierre|silex|iode"),
     "evolue": (
         "Noix, miel et cuir",
-        "aux notes de noix, de miel ou de cuir",
+        "notes de noix, de miel ou de cuir",
         "noix|noisette|miel|amande|cuir|truffe|sous-bois|cacao|caramel|figue",
     ),
 }
 MATURITES = {
-    "jeune": ("Bu jeune", "Tu les préfères jeunes."),
-    "point": ("Bu au milieu de sa garde", "Tu les préfères au milieu de leur garde."),
-    "mur": ("Bu en fin de garde", "Tu les préfères en fin de garde."),
+    "jeune": ("Bu jeune", "Vins jeunes"),
+    "point": ("Bu au milieu de sa garde", "Vins au milieu de leur garde"),
+    "mur": ("Bu en fin de garde", "Vins en fin de garde"),
 }
-TYPES_AUX = {
-    "rouge": "aux rouges",
-    "blanc": "aux blancs",
-    "rosé": "aux rosés",
-    "bulles": "aux bulles",
-    "doux": "aux vins doux",
+TYPES_AU_PLURIEL = {
+    "rouge": "Rouges",
+    "blanc": "Blancs",
+    "rosé": "Rosés",
+    "bulles": "Bulles",
+    "doux": "Vins doux",
 }
 REPROCHES = {  # clé: (libellé, trait visé)
     "tannique": ("Trop tannique", ("Goût", "puissant")),
@@ -113,8 +113,8 @@ class Affinite:
     @property
     def verdict(self) -> str:
         if self.ecart >= SEUIL:
-            return "Devrait te plaire"
-        return "Moins ton style" if self.ecart <= -SEUIL else "Dans ta moyenne"
+            return "Proche de tes meilleures notes"
+        return "Loin de tes meilleures notes" if self.ecart <= -SEUIL else "Dans ta moyenne"
 
 
 @cache
@@ -236,28 +236,25 @@ def surprise(degustations: list[dict], d: dict) -> str:
     ecart = d["note"] - sans.niveau
     if not a or a.verdict == "Dans ta moyenne" or a.ecart * ecart > 0 or abs(ecart) < 1:
         return ""
-    return "Bonne surprise : pas ton style d'habitude" if ecart > 0 else "Déception : c'est pourtant ton style"
-
-
-def _liste(mots: list[str]) -> str:
-    return " et ".join([", ".join(mots[:-1]), mots[-1]] if len(mots) > 1 else mots)
+    return "Mieux noté que les vins du même style" if ecart > 0 else "Moins bien noté que les vins du même style"
 
 
 def portrait(g: Gouts) -> list[str]:
     """Les goûts en quelques phrases. Vide tant que rien ne se dégage."""
     if not g.fiable:
         return []
-    phrases = []
-    if aimes := g.nets(1, "Goût")[:3]:
-        phrases.append(f"Tu aimes les vins {', '.join(SAVEURS[e.cle][1] for e in aimes)}.")
-    if noms := [e.cle for e in g.nets(1, "Cépages")[:3]]:
-        phrases.append(f"{_liste(noms).capitalize()} te réussi{'ssen' if len(noms) > 1 else ''}t.")
+    mieux = [
+        ", ".join(SAVEURS[e.cle][1] for e in g.nets(1, "Goût")[:3]),
+        ", ".join(e.cle for e in g.nets(1, "Cépages")[:3]),
+        *(TYPES_AU_PLURIEL[e.cle] for e in g.nets(1, "Type")[:1]),
+        *(MATURITES[e.cle][1] for e in g.nets(1, "Maturité")[:1]),
+    ]
+    mieux = [m for m in mieux if m]
+    phrases = [f"{m[0].upper()}{m[1:]}." for m in mieux[1:]]
+    if mieux:
+        phrases.insert(0, f"Mieux notés : {mieux[0][0].lower()}{mieux[0][1:]}.")
     if moins := g.nets(-1, "Goût")[:2]:
-        phrases.append(f"Tu accroches moins aux vins {', ou '.join(SAVEURS[e.cle][1] for e in moins)}.")
-    if types := g.nets(1, "Type")[:1]:
-        phrases.append(f"Tes meilleures notes vont {TYPES_AUX[types[0].cle]}.")
-    if ages := g.nets(1, "Maturité")[:1]:
-        phrases.append(MATURITES[ages[0].cle][1])
+        phrases.append(f"Moins bien notés : {', '.join(SAVEURS[e.cle][1] for e in moins)}.")
     return phrases
 
 
@@ -274,9 +271,9 @@ def pour_la_cave(g: Gouts, vins_: list[dict], annee: int) -> dict[str, list[tupl
     juges.sort(key=lambda j: -j[1].ecart)
     pour_toi = [j for j in juges if j[1].ecart >= SEUIL and not j[1].nouveau][:3]
     return {
-        "Pour toi": pour_toi,
-        "Pour découvrir": [j for j in juges if j[1].nouveau and j[1].ecart > -SEUIL][:1],
-        "Plutôt pour tes invités": [j for j in reversed(juges) if j[1].ecart <= -SEUIL][:2],
+        "À ton goût": pour_toi,
+        "À découvrir": [j for j in juges if j[1].nouveau and j[1].ecart > -SEUIL][:1],
+        "Moins à ton goût": [j for j in reversed(juges) if j[1].ecart <= -SEUIL][:2],
     }
 
 

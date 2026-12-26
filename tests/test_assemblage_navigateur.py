@@ -26,14 +26,14 @@ def test_du_conseil_au_carnet_puis_sans_reseau(page, serveur, conn, cave):  # no
     entrer(page, serveur, conn, cave)
 
     page.get_by_role("link", name="Conseil").click()
-    page.get_by_label("Qu'y a-t-il à table ?").fill("charcuterie")
-    page.get_by_role("button", name="Conseiller").click()
+    page.get_by_label("Au menu").fill("charcuterie")
+    page.get_by_role("button", name="Chercher en cave").click()
     voir(page.get_by_role("link", name="Mur A1, A2, A3")).to_be_visible()
     page.get_by_role("button", name="Boire").click()
     voir(page.get_by_text("Prise en Mur A3")).to_be_visible()
     assert places(conn, cave, a) == "Mur A1, A2"
     page.get_by_role("button", name="Annuler").click()
-    voir(page.get_by_text("C'est annulé")).to_be_visible()
+    voir(page.get_by_role("heading", name="Annulé")).to_be_visible()
     assert stock(conn, a) == 3 and places(conn, cave, a) == "Mur A1, A2, A3"
     page.get_by_role("button", name="Fermer").click()
     page.get_by_role("button", name="Boire").click()
@@ -67,7 +67,7 @@ def test_repas_dont_la_reponse_se_perd(page, serveur, conn, cave):  # noqa: F811
     page.route("**/repas/sortir", perdre)
     sortir = page.get_by_role("button", name=re.compile("^Sortir"))
     sortir.click()
-    voir(page.get_by_text("Pas de connexion")).to_be_visible()
+    voir(page.get_by_text("Pas de réseau.")).to_be_visible()
     assert stock(conn, a) == 5
     page.unroute("**/repas/sortir")
     sortir.click()

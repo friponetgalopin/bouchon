@@ -3,7 +3,7 @@
 {% block body %}
 <main class="page etiq center stack-s">
   <p class="muted tabular">{{ code }}</p>
-  <h1>{{ "Cette étagère est vide." if code == 404 else "Un pépin de notre côté. Réessaie dans un instant." if code >= 500 else "Une erreur est survenue." }}</h1>
+  <h1>{{ "Page introuvable." if code == 404 else "La page n'a pas pu s'ouvrir. Réessayer dans un instant." if code >= 500 else "La demande n'a pas abouti." }}</h1>
   <p><a href="/">Retour à la cave</a></p>
 </main>
 {% endblock %}

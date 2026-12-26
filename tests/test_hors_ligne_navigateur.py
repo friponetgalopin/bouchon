@@ -116,7 +116,7 @@ def test_boire_et_rentrer_sans_reseau(page, serveur, conn, cave):
     page.get_by_role("link", name="Cave").click()
     page.get_by_role("link", name="Nouveau").click()
     page.get_by_role("button", name="Enregistrer").click()
-    sync_api.expect(page.get_by_text("Indique le domaine.")).to_be_visible()
+    sync_api.expect(page.get_by_text("Domaine à indiquer.")).to_be_visible()
     page.get_by_label("Domaine (obligatoire)").fill("Domaine Tempier")
     page.get_by_label("Appellation").fill("Bandol")
     page.get_by_label("Bouteilles").fill("6")
@@ -176,7 +176,7 @@ def test_refus_reste_a_l_ecran(page, serveur, conn, cave):
     sync_api.expect(page.get_by_text("1 mouvement sans réseau à revoir")).to_be_visible()
     capture(page, "bandeau")
     page.get_by_role("link", name="Voir", exact=True).click()
-    sync_api.expect(page.get_by_text("Il n'y a plus de bouteille")).to_be_visible()
+    sync_api.expect(page.get_by_text("Plus de bouteille")).to_be_visible()
     capture(page, "refus")
     page.get_by_role("button", name=re.compile("Retirer")).click()
     attendre(page, FILE_VIDE)
@@ -217,7 +217,7 @@ def test_changer_de_cave_ne_montre_ni_n_envoie_l_autre(page, serveur, conn, cave
     assert page.evaluate("Attente.copie()") is None
     serveur.couper()
     page.goto(serveur.url + "/")
-    sync_api.expect(page.get_by_text("Cet appareil n'a pas de copie de ta cave.")).to_be_visible()
+    sync_api.expect(page.get_by_text("Pas de copie de la cave sur cet appareil.")).to_be_visible()
     capture(page, "verrouillee")
 
 

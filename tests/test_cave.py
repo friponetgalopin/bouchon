@@ -27,7 +27,7 @@ def stock(conn, wine_id):
 
 
 def test_accueil_puis_exemple(logged, conn):
-    assert "Ta cave attend ses premières bouteilles" in logged.get("/").text
+    assert "Rentrer les premières bouteilles" in logged.get("/").text
     r = logged.post("/exemple")
     assert "Château Exemple" in r.text and "Passé" in r.text
     logged.post("/exemple")  # sans effet dans une cave déjà remplie
@@ -45,7 +45,7 @@ def test_liste_filtree(logged, conn, cave):
     assert r.text.count("<li>") == 1 and r.headers["hx-replace-url"] == "/?f=1&q=epuise"
     r = logged.get("/partials/vins?q=epuise")
     assert "1 vin épuisé correspond" in r.text and 'href="/?f=1&amp;q=epuise"' in r.text
-    assert "Rien de tel dans ta cave" in logged.get("/partials/vins?q=zzz").text
+    assert "Rien de tel en cave" in logged.get("/partials/vins?q=zzz").text
     assert "<table>" in logged.get("/?vue=tableau").text
     assert logged.get("/?de=xx&a=²").status_code == 200
 
@@ -84,9 +84,9 @@ def test_ajout(logged, conn, cave):
 def test_ajout_refuse(logged, conn):
     r = logged.post("/vins", data={"domaine": "", "millesime": "abc", "garde_debut": "2030", "garde_fin": "2020"})
     assert (
-        "Indique le domaine." in r.text and "« abc » n&#39;est pas lisible" in r.text and "en 2030 ou après" in r.text
+        "Domaine à indiquer." in r.text and "« abc » n&#39;est pas lisible" in r.text and "à partir de 2030" in r.text
     )
-    assert "corrige les 3 champs" in r.text
+    assert "3 champs à corriger" in r.text
     assert not conn.execute("SELECT 1 FROM wine").fetchone()
 
 
@@ -98,9 +98,9 @@ def test_verification_en_direct(logged):
 def test_doublon(logged, conn, cave):
     a = vin(conn, cave, domaine="Château Alpha", cuvee="Été", millesime=2015)
     saisie = {"domaine": "chateau  ALPHA", "cuvee": "ete", "millesime": "2015"}
-    assert "déjà une ligne" in logged.post("/partials/vins/verifier", data=saisie).text
-    assert "déjà une ligne" not in logged.post(f"/partials/vins/verifier?id={a}", data=saisie).text
-    assert "coche la case" in logged.post("/vins", data=saisie).text
+    assert "sont déjà en cave" in logged.post("/partials/vins/verifier", data=saisie).text
+    assert "sont déjà en cave" not in logged.post(f"/partials/vins/verifier?id={a}", data=saisie).text
+    assert "cocher la case" in logged.post("/vins", data=saisie).text
     assert "Vin ajouté" in logged.post("/vins", data=saisie | {"force": "1"}).text
 
 
@@ -111,7 +111,7 @@ def test_modifier(logged, conn, cave):
     assert "fermer-fenetre" in r.headers["hx-trigger"] and not r.text
     r = conn.execute("SELECT * FROM wine").fetchone()
     assert (r["domaine"], r["valeur"], r["prix_achat"], r["quantite"]) == ("Après", 1300, None, 0)
-    assert "Indique le domaine." in logged.post(f"/vins/{w}", data={}).text
+    assert "Domaine à indiquer." in logged.post(f"/vins/{w}", data={}).text
 
 
 def test_plus_moins_et_annuler(logged, conn, cave):
@@ -122,9 +122,9 @@ def test_plus_moins_et_annuler(logged, conn, cave):
     assert (m["date"], m["mouvement"], m["vin"], m["millesime"], m["nombre"], m["commentaire"], m["wine_id"]) == (
         ("2026-12-01", "sortie", "Mas – Rouge", 2019, 1, "Gigot", w)
     )
-    assert "plus de bouteille de ce vin en cave." in logged.post(f"/vins/{w}/boire").text
+    assert "Plus de bouteille de ce vin en cave." in logged.post(f"/vins/{w}/boire").text
     assert conn.execute("SELECT count(*) FROM movement").fetchone()[0] == 1
-    assert "annulé" in logged.post(f"/mouvements/{m['id']}/annuler").text
+    assert "Annulé" in logged.post(f"/mouvements/{m['id']}/annuler").text
     assert stock(conn, w) == 1 and not conn.execute("SELECT 1 FROM movement").fetchone()
     assert logged.post(f"/mouvements/{m['id']}/annuler", headers=HTMX).status_code == 409
     assert logged.post(f"/vins/{w}/vol").status_code == 404
@@ -134,7 +134,7 @@ def test_mouvement_refuse(conn, cave):
     w = vin(conn, cave, domaine="X", quantite=2)
     with pytest.raises(vins.MouvementRefuse, match="que 2 bouteilles.*en sortir 3"):
         vins.mouvement(conn, cave, w, vins.SORTIE, 3, J)
-    with pytest.raises(vins.MouvementRefuse, match="au moins 1"):
+    with pytest.raises(vins.MouvementRefuse, match="Au moins 1"):
         vins.mouvement(conn, cave, w, vins.ENTREE, 0, J)
     entree = vins.mouvement(conn, cave, w, vins.ENTREE, 6, J)
     vins.mouvement(conn, cave, w, vins.SORTIE, 5, J)
@@ -169,7 +169,7 @@ def test_bouchon(logged, conn, cave):
     assert "Tranquille" in logged.get("/partials/bouchon/boire/vins?q=tranq").text
     assert "Aucun vin en cave" in logged.get("/partials/bouchon/boire/vins?q=epuise").text
     r = logged.get("/partials/bouchon/ajouter").text
-    assert "Epuise" in r and "Ajouter un nouveau vin" in r and f"/vins/{presse}/ajouter" in r
+    assert "Epuise" in r and "Nouveau vin" in r and f"/vins/{presse}/ajouter" in r
     assert logged.get("/partials/bouchon/vol").status_code == 404
     # Depuis la feuille, la réponse est une confirmation et la liste derrière se rafraîchit.
     r = logged.post(f"/vins/{presse}/boire", headers=HTMX | {"HX-Target": "fenetre-contenu"})

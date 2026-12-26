@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from app import acces, config, db
 from app.main import app
+from app.web import version_interface
 
 
 @pytest.fixture
@@ -19,7 +20,7 @@ def data_dir(tmp_path, monkeypatch):
 @pytest.fixture
 def client(data_dir):
     """Visiteur sans code."""
-    with TestClient(app) as c:
+    with TestClient(app, headers={"X-Interface": version_interface()}) as c:
         yield c
 
 

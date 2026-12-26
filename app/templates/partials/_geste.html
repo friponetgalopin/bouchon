@@ -4,7 +4,7 @@
   <form method="dialog"><button class="btn btn-icone" type="submit" aria-label="Fermer">{{ icone("fermer") }}</button></form>
 </div>
 <div class="fiche-corps">
-  {% if not boire %}<button class="btn btn-primary large" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un nouveau vin</button>{% endif %}
+  {% if not boire %}<button class="btn btn-primary large" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Nouveau vin</button>{% endif %}
   <form hx-get="/partials/bouchon/{{ geste }}/vins" hx-target="#geste-vins" hx-trigger="input delay:200ms, submit" hx-sync="this:replace">
     <label class="recherche">
       <span class="visually-hidden">Chercher un vin</span>

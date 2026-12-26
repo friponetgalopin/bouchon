@@ -9,6 +9,6 @@
 <div class="noter">
   <p class="vin-nav"><a href="/carnet">{{ icone("retour") }}Carnet</a></p>
   {% include "partials/_noter.html" %}
-  {% if d.id %}<button class="lien danger" type="button" hx-delete="/carnet/{{ d.id }}" hx-swap="none" hx-confirm="Supprimer cette note ? Elle ne comptera plus dans tes goûts.">Supprimer cette note</button>{% endif %}
+  {% if d.id %}<button class="lien danger" type="button" hx-delete="/carnet/{{ d.id }}" hx-swap="none" hx-confirm="Supprimer cette note ? Tes goûts seront recalculés sans elle.">Supprimer cette note</button>{% endif %}
 </div>
 {% endblock %}

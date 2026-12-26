@@ -76,4 +76,4 @@ const toast = (message) => window.dispatchEvent(new CustomEvent("toast", { detai
 document.addEventListener("htmx:responseError", (e) => toast(e.detail.xhr.responseText || "Erreur"));
 // Message à montrer après un changement de page (en-tête HX-Trigger avec HX-Redirect).
 document.addEventListener("toast-suivant", (e) => sessionStorage.setItem("toast", e.detail.value));
-document.addEventListener("htmx:sendError", () => toast("Pas de connexion. Vérifie ton réseau, puis réessaie."));
+document.addEventListener("htmx:sendError", () => toast("Pas de réseau. Réessayer une fois la connexion revenue."));

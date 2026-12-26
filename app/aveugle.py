@@ -162,7 +162,7 @@ def jouer_seul(conn: sqlite3.Connection, cave: int, vins: list[dict], jour: date
     """Cinq bouteilles au hasard ; celles jamais vues ou ratées la dernière fois sortent plus souvent."""
     en_cave = fiches(vins)
     if len(en_cave) < MINIMUM:
-        raise PartieImpossible(f"Il faut au moins {MINIMUM} vins dont l'appellation est reconnue.")
+        raise PartieImpossible(f"{MINIMUM} vins d'appellation reconnue au moins.")
     ratees = _part_ratee(parties(conn, cave, SEUL))
     ordre = sorted(en_cave, key=lambda f: r.random() ** (1 / (1 + 2 * ratees.get(cle(f), 1))), reverse=True)
     manches = []
@@ -170,7 +170,7 @@ def jouer_seul(conn: sqlite3.Connection, cave: int, vins: list[dict], jour: date
         if len(manches) < BOUTEILLES and (m := manche(f, en_cave, jour.year, r)):
             manches.append(m)
     if not manches:
-        raise PartieImpossible("Tes vins se ressemblent trop pour en tirer des questions. Ajoute des millésimes.")
+        raise PartieImpossible("Vins trop proches pour en tirer des questions. Il manque des millésimes.")
     return _creer(conn, cave, SEUL, jour, manches, [""])
 
 
@@ -180,13 +180,13 @@ def jouer_a_table(
     en_cave = fiches(vins)
     choisie = next((f for f in en_cave if f["wine_id"] == wine_id), None)
     if not choisie:
-        raise PartieImpossible("Choisis une bouteille de la liste.")
+        raise PartieImpossible("Bouteille à choisir dans la liste.")
     joueurs = [n.strip()[:20] for n in noms.split(",") if n.strip()]
     if len(joueurs) > JOUEURS_MAX:
-        raise PartieImpossible(f"{JOUEURS_MAX} personnes au plus : tu en as écrit {len(joueurs)}.")
+        raise PartieImpossible(f"{JOUEURS_MAX} personnes au plus, {len(joueurs)} inscrites.")
     m = manche(choisie, en_cave, jour.year, r)
     if not m:
-        raise PartieImpossible("Pas assez d'informations sur cette bouteille. Ajoute son millésime, ou change de vin.")
+        raise PartieImpossible("Trop peu d'informations sur cette bouteille. Il manque son millésime.")
     return _creer(conn, cave, TABLE, jour, [m], joueurs or [""])
 
 

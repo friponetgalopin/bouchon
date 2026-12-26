@@ -20,7 +20,7 @@ def sans_id(conn, cave):
 
 
 def test_ajouter_avec_un_nom_seulement(logged, conn, cave):
-    assert "Rien sur cette étagère" in logged.get("/autres").text
+    assert "tout ce qui n'est pas du vin" in logged.get("/autres").text
     formulaire = logged.get("/partials/autres/nouvelle").text
     assert "datalist" not in formulaire and "connus" not in formulaire  # rien ne remplit le nom
     r = logged.post("/autres", data={"nom": "Sirop", "quantite": "1"})
@@ -31,9 +31,9 @@ def test_ajouter_avec_un_nom_seulement(logged, conn, cave):
 
 def test_saisie_refusee(logged, conn, cave, rhum):
     for url in ("/autres", f"/autres/{rhum}"):
-        assert "Donne-lui un nom" in logged.post(url, data={"nom": " "}).text
+        assert "Nom à indiquer" in logged.post(url, data={"nom": " "}).text
         assert "pas lisible" in logged.post(url, data={"nom": "X", "quantite": "deux"}).text
-        assert "nombre positif" in logged.post(url, data={"nom": "X", "quantite": "-1"}).text
+        assert "Nombre positif" in logged.post(url, data={"nom": "X", "quantite": "-1"}).text
     assert sans_id(conn, cave) == [("Rhum d'Ulysse", "rhum", 2, "=Entamée")]
 
 
@@ -94,12 +94,12 @@ def test_export_et_import(logged, conn, cave, rhum):
     fichier = {"fichier": ("cave.xlsx", export.classeur(conn, cave))}
     logged.post(f"/autres/{rhum}/moins")
     r = logged.post("/donnees/import", files=fichier)
-    assert "mes autres bouteilles actuelles (2 lignes)" in r.text and "Coche la case" in r.text
-    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    assert "les autres bouteilles actuelles (2 lignes)" in r.text and "Case de confirmation à cocher" in r.text
+    assert "Tableur importé" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
     assert sans_id(conn, cave) == avant
     # Un tableur de vin seul laisse le rayon tranquille, même s'il a un onglet « Autres » sans rapport.
     r = logged.post("/donnees/import", files=xlsx(Cave=CAVE, Autres=[["Divers"], ["x"]]), data={"confirme": "1"})
-    assert "est rentré en cave" in r.text and sans_id(conn, cave) == avant
+    assert "Tableur importé" in r.text and sans_id(conn, cave) == avant
 
 
 def test_import_mal_rempli(logged, conn, cave):

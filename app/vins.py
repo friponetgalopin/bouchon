@@ -122,18 +122,18 @@ def valider(ligne: dict, jour: date) -> dict[str, str]:
     """Erreurs bloquantes, par champ."""
     erreurs = {}
     if not ligne["domaine"]:
-        erreurs["domaine"] = "Indique le domaine."
+        erreurs["domaine"] = "Domaine à indiquer."
     m, debut, fin = ligne["millesime"], ligne["garde_debut"], ligne["garde_fin"]
     if m is not None and not 1900 <= m <= jour.year + 1:
-        erreurs["millesime"] = f"Entre une année de 1900 à {jour.year + 1}."
+        erreurs["millesime"] = f"Année de 1900 à {jour.year + 1} attendue."
     for champ, annee in (("garde_debut", debut), ("garde_fin", fin)):
         if annee is not None and not 1900 <= annee <= 2200:
-            erreurs[champ] = "Entre une année de 1900 à 2200."
+            erreurs[champ] = "Année de 1900 à 2200 attendue."
     if debut is not None and fin is not None and fin < debut:
-        erreurs.setdefault("garde_fin", f"La fin de garde doit être en {debut} ou après.")
+        erreurs.setdefault("garde_fin", f"Fin de garde à partir de {debut}.")
     for champ in ("quantite", "prix_achat", "valeur"):
         if (ligne[champ] or 0) < 0:
-            erreurs[champ] = "Entre un nombre positif, ou laisse vide."
+            erreurs[champ] = "Nombre positif attendu, ou rien."
     return erreurs
 
 
@@ -200,21 +200,21 @@ def mouvement(
     Une clé déjà reçue ne change plus rien : c'est le même geste, renvoyé par un téléphone qui a perdu la réponse.
     """
     if sens not in (ENTREE, SORTIE):
-        raise MouvementRefuse("Choisis une entrée ou une sortie.")
+        raise MouvementRefuse("Entrée ou sortie à choisir.")
     if nombre < 1:
-        raise MouvementRefuse("Indique au moins 1 bouteille.")
+        raise MouvementRefuse("Au moins 1 bouteille.")
     with db.transaction(conn):
         if cle and (recu := geste_recu(conn, cellar_id, cle)):
             return recu["movement_id"]
         w = un(conn, cellar_id, wine_id)
         if not w:
-            raise MouvementRefuse("Ce vin n'est plus dans ta cave.")
+            raise MouvementRefuse("Ce vin n'est plus en cave.")
         stock = w["quantite"] + (nombre if sens == ENTREE else -nombre)
         if stock < 0:
             if not w["quantite"]:
-                raise MouvementRefuse("Il n'y a plus de bouteille de ce vin en cave.")
+                raise MouvementRefuse("Plus de bouteille de ce vin en cave.")
             reste = f"que {w['quantite']} bouteilles" if w["quantite"] > 1 else "qu'une bouteille"
-            raise MouvementRefuse(f"Il n'y a {reste} en cave : tu ne peux pas en sortir {nombre}.")
+            raise MouvementRefuse(f"Il n'y a {reste} en cave, impossible d'en sortir {nombre}.")
         conn.execute("UPDATE wine SET quantite = ? WHERE id = ?", (stock, wine_id))
         fait = conn.execute(
             "INSERT INTO movement(cellar_id, wine_id, date, mouvement, vin, millesime, nombre, commentaire)"

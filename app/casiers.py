@@ -44,20 +44,20 @@ def refus(champs: dict, autres: set[str]) -> dict[str, str]:
     """Erreurs bloquantes, par champ. Les dimensions illisibles arrivent à None."""
     erreurs = {}
     if not champs["nom"]:
-        erreurs["nom"] = "Donne un nom au casier, par exemple « Mur du fond »."
+        erreurs["nom"] = "Nom à indiquer, par exemple « Mur du fond »."
     elif len(champs["nom"]) > 40:
-        erreurs["nom"] = "Choisis un nom de 40 caractères au plus."
+        erreurs["nom"] = "40 caractères au plus."
     elif garde.normaliser(champs["nom"]) in autres:
-        erreurs["nom"] = "Tu as déjà un casier de ce nom."
+        erreurs["nom"] = "Un casier porte déjà ce nom."
     for champ, maximum in LIMITES.items():
         if not 1 <= (champs[champ] or 0) <= maximum:
-            erreurs[champ] = f"Entre un nombre de 1 à {maximum}."
+            erreurs[champ] = f"Nombre de 1 à {maximum} attendu."
     return erreurs
 
 
 def creer(conn: sqlite3.Connection, cellar_id: int, champs: dict) -> int:
     if len(tous(conn, cellar_id)) >= MAX_CASIERS:
-        raise RangementRefuse(f"Tu as déjà {MAX_CASIERS} casiers, le maximum. Supprimes-en un d'abord.")
+        raise RangementRefuse(f"{MAX_CASIERS} casiers sur {MAX_CASIERS}. En supprimer un pour en ajouter un autre.")
     return conn.execute(
         "INSERT INTO rack(cellar_id, nom, rangees, colonnes, par_place) VALUES (?, ?, ?, ?, ?)",
         (cellar_id, champs["nom"], champs["rangees"], champs["colonnes"], champs["par_place"]),
@@ -75,7 +75,7 @@ def modifier(conn: sqlite3.Connection, cellar_id: int, rack_id: int, champs: dic
         ]
         if genantes:
             liste = ", ".join(genantes[:4]) + (f" et {len(genantes) - 4} autres" if len(genantes) > 4 else "")
-            raise RangementRefuse(f"Trop petit pour les bouteilles déjà rangées ({liste}). Déplace-les d'abord.")
+            raise RangementRefuse(f"Trop petit pour les bouteilles déjà rangées ({liste}). À déplacer d'abord.")
         conn.execute(
             "UPDATE rack SET nom = ?, rangees = ?, colonnes = ?, par_place = ? WHERE id = ?",
             (champs["nom"], champs["rangees"], champs["colonnes"], champs["par_place"], rack_id),
@@ -198,13 +198,13 @@ def ranger(
     with db.transaction(conn):
         rack = _casier_et_place(conn, cellar_id, rack_id, rangee, colonne)
         if not conn.execute("SELECT 1 FROM wine WHERE id = ? AND cellar_id = ?", (wine_id, cellar_id)).fetchone():
-            raise RangementRefuse("Ce vin n'est plus dans ta cave.")
+            raise RangementRefuse("Ce vin n'est plus en cave.")
         reste = _quantite(conn, wine_id) - len(_rangees(conn, wine_id))
         if reste < 1:
             raise RangementRefuse("Toutes les bouteilles de ce vin sont déjà rangées.")
         prises = _occupation(conn, rack_id)
         if prises.get((rangee, colonne), 0) >= rack["par_place"]:
-            raise RangementRefuse(f"{nom_place(rack, rangee, colonne)} : plus de place ici. Choisis-en une libre.")
+            raise RangementRefuse(f"{nom_place(rack, rangee, colonne)} : plus de place ici.")
         cases = [(i, j) for i in range(1, rack["rangees"] + 1) for j in range(1, rack["colonnes"] + 1)]
         libres = [
             case
@@ -236,14 +236,14 @@ def deplacer(conn: sqlite3.Connection, cellar_id: int, slot_id: int, rack_id: in
         rack = _casier_et_place(conn, cellar_id, rack_id, rangee, colonne)
         nom, depart = nom_place(rack, rangee, colonne), (avant["rack_id"], avant["rangee"], avant["colonne"])
         if depart == (rack_id, rangee, colonne):
-            raise RangementRefuse(f"Elle est déjà en {nom}.")
+            raise RangementRefuse(f"Déjà en {nom}.")
         occupants = conn.execute(
             "SELECT id FROM slot WHERE rack_id = ? AND rangee = ? AND colonne = ? AND movement_id IS NULL",
             (rack_id, rangee, colonne),
         ).fetchall()
         echange = len(occupants) >= rack["par_place"]
         if echange and rack["par_place"] > 1:
-            raise RangementRefuse(f"{nom} : plus de place ici. Choisis-en une libre.")
+            raise RangementRefuse(f"{nom} : plus de place ici.")
         sql = "UPDATE slot SET rack_id = ?, rangee = ?, colonne = ? WHERE id = ?"
         if echange:
             conn.execute(sql, (*depart, occupants[0]["id"]))
@@ -321,7 +321,7 @@ def designer(conn: sqlite3.Connection, cellar_id: int, movement_id: int, slot_id
             raise RangementRefuse("Cette sortie ne peut plus être corrigée.")
         rendre(conn, movement_id)
         if slot_id is None and len(_rangees(conn, m["wine_id"])) > _quantite(conn, m["wine_id"]):
-            raise RangementRefuse("Toutes les bouteilles de ce vin étaient rangées : choisis une place.")
+            raise RangementRefuse("Toutes les bouteilles de ce vin étaient rangées : place à choisir.")
         ajuster(conn, m["wine_id"], movement_id, slot_id)
     return m["wine_id"]
 

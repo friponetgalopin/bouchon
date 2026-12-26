@@ -2,7 +2,7 @@
 {% from "partials/_casier.html" import casier %}
 {% if not plan %}
 <div class="empty depart-casiers">
-  <p>Aucun casier pour l'instant. Dessine le premier, puis touche ses places pour y ranger tes bouteilles.</p>
+  <p>Aucun casier. Le premier se dessine à partir d'une de ces formes.</p>
 </div>
 {% include "partials/_formes.html" %}
 {% else %}
@@ -33,8 +33,8 @@
   <summary>{{ nb_a_ranger }} bouteille{{ "s" if nb_a_ranger > 1 }} à ranger</summary>
   <ul class="liste">{% for w in a_ranger %}<li><a class="liste-nom" href="/vins/{{ w.id }}"><span>{{ nom(w) }}</span><small>{{ w.a_ranger }} à ranger{% if w.ou %}, le reste : {{ w.ou }}{% endif %}</small></a><a class="btn" href="/casiers?ranger={{ w.id }}" aria-label="Ranger {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }}">Ranger</a></li>{% endfor %}</ul>
 </details>
-{% elif nb_rangees %}<p class="muted">Toutes tes bouteilles ont leur place.</p>
-{% else %}<p class="muted">Ta cave n'a aucune bouteille à ranger. <a href="/">Ajouter des vins</a></p>{% endif %}
+{% elif nb_rangees %}<p class="muted">Toutes les bouteilles sont rangées.</p>
+{% else %}<p class="muted">Aucune bouteille à ranger. <a href="/">Ajouter des vins</a></p>{% endif %}
 <details class="a-ranger">
   <summary>Ajouter un casier</summary>
   {% include "partials/_formes.html" %}
@@ -45,7 +45,7 @@
 <div class="consigne">
   <div role="status">
     {% if message %}<p class="bandeau bandeau-ok"><span>{{ message }}</span>{% if annuler %}<button class="lien" type="button" hx-post="{{ annuler[0] }}" hx-vals='{{ annuler[1]|tojson }}' hx-target="#plan">Annuler</button>{% endif %}</p>{% endif %}
-    {% if consigne %}<p>{% if consigne.geste == "ranger" %}Touche la place de {{ nom(consigne.w) }}<br><span class="muted">Encore {{ consigne.w.a_ranger }} bouteille{{ "s" if consigne.w.a_ranger > 1 }} à ranger</span>{% else %}Touche la nouvelle place de {{ nom(consigne.w) }}<br><span class="muted">Sur une place prise, les deux bouteilles s'échangent</span>{% endif %}</p>{% endif %}
+    {% if consigne %}<p>{% if consigne.geste == "ranger" %}Place de {{ nom(consigne.w) }}<br><span class="muted">Encore {{ consigne.w.a_ranger }} bouteille{{ "s" if consigne.w.a_ranger > 1 }} à ranger</span>{% else %}Nouvelle place de {{ nom(consigne.w) }}<br><span class="muted">Sur une place prise, échange des deux bouteilles</span>{% endif %}</p>{% endif %}
   </div>
   {% if consigne and consigne.geste == "ranger" and consigne.w.a_ranger > 1 %}<label class="case"><input id="suite" type="checkbox" name="suite" value="1"><span>Ranger les {{ consigne.w.a_ranger }} à la suite</span></label>{% endif %}
   <a class="btn" href="/casiers">{{ "Terminer" if consigne else "Fermer" }}</a>

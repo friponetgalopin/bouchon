@@ -16,7 +16,7 @@ document.addEventListener("alpine:init", () => {
         dire("Lien copié");
       } catch {
         this.$refs.lien.select();
-        dire("Le navigateur refuse la copie. Le lien est sélectionné : copie-le à la main.");
+        dire("Copie refusée par le navigateur. Le lien est sélectionné, à copier à la main.");
       }
     },
   }));

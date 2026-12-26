@@ -35,7 +35,7 @@ def test_cinq_echecs_bloquent_meme_le_bon_code(client, conn, cave):
     for _ in range(5):
         assert client.post("/code", data={"code": "000000"}).status_code == 400
     r = client.post("/code", data={"code": code(conn, cave)})
-    assert r.status_code == 429 and "Réessaie dans 15 min" in r.text
+    assert r.status_code == 429 and "Réessayer dans 15 min" in r.text
     conn.execute("UPDATE attempt SET at = datetime('now', '-16 minutes')")
     r = client.post("/code", data={"code": code(conn, cave)}, follow_redirects=False)
     assert r.status_code == 303 and not conn.execute("SELECT 1 FROM attempt").fetchone()
@@ -97,7 +97,7 @@ def test_une_cave_ne_voit_ni_ne_touche_une_autre(logged, conn, cave):
     assert logged.post(f"/mouvements/{mouvement}/annuler").status_code == 409
     # Un import remplace ma cave, jamais celle des autres.
     fichier = {"fichier": ("c.csv", b"Domaine,Quantite\nNeuf,1\n")}
-    assert "est rentré en cave" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
+    assert "Tableur importé" in logged.post("/donnees/import", files=fichier, data={"confirme": "1"}).text
     apres = [tuple(r) for t in ("wine", "movement") for r in conn.execute(f"SELECT * FROM {t} WHERE cellar_id={autre}")]
     assert avant == apres
 
@@ -125,7 +125,7 @@ def test_creer_sa_cave(client, conn, monkeypatch):
     assert client.post("/code", data={"code": nouvelle["code"]}, follow_redirects=False).status_code == 303
     conn.execute("DELETE FROM attempt")
     monkeypatch.setattr(acces, "MAX_CELLARS", 6)
-    assert "Toutes les places sont prises" in client.post("/nouvelle-cave").text
+    assert "Plus de place pour une nouvelle cave" in client.post("/nouvelle-cave").text
 
 
 def test_changer_son_code(logged, conn, cave):

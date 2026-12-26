@@ -29,9 +29,16 @@ Format d'une entrée :
   et le tarif de caviste. La règle qui réserve le lie-de-vin plein écran à la porte tombe : la porte est en verre.
 - Décision : Jacques François (titres, millésimes), Alegreya Sans (texte), Pinyon Script (le nom de la cave, rien
   d'autre) remplacent Fraunces et Inter dans `vendor.toml`. Jacques François n'a qu'une graisse : pas de gras simulé.
-- Question ouverte : les textes. Une réécriture complète est proposée au porteur du projet, pas encore appliquée, sauf
-  ceux de l'Inventaire.
-- Limite : le mot « Bouchon » du logo est un tracé fait avec l'ancienne police.
+- Fait : tous les textes réécrits, écrans, messages d'erreur et mode sans réseau compris. Ton validé par le porteur du
+  projet sur un document avant/après.
+- Décision : l'appli parle comme une contre-étiquette. Ni « je » ni « tu » (sauf « ton code », « ton carnet », « tes
+  goûts »), des infinitifs, aucun chiffre commenté, des intitulés littéraux. Un nouveau texte suit ces règles.
+- Fait : la fiche d'un vin dit cépages, goût, service et accords en une phrase (`profils.csv`, inchangé).
+- Fait : le mot « Bouchon » du logo est redessiné en Jacques François.
+- Décision : une page ouverte avant une mise en ligne se recharge entière à sa prochaine lecture, au lieu de mêler deux
+  habillages. `base.html` envoie l'empreinte des styles et scripts (`X-Interface`), `web.perimee` la compare, `main.py`
+  répond `HX-Refresh`. Les envois passent toujours, et la recherche de vin connu ne recharge pas : la saisie resterait
+  perdue. Essayé de l'ancienne version à la nouvelle, page sans réseau comprise.
 - Pas vérifié : un vrai téléphone, Safari et Firefox.
 
 ## 2026-12-26 — Un rayon « Autres bouteilles » (Claude)

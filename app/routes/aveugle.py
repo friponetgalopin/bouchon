@@ -96,7 +96,7 @@ def effacer(conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
 def _partie(conn: sqlite3.Connection, cave: int, partie_id: int) -> dict:
     p = aveugle.une(conn, cave, partie_id)
     if not p:
-        raise HTTPException(404, "Cette partie n'existe plus. Commence-en une autre.")
+        raise HTTPException(404, "Cette partie n'existe plus.")
     return p
 
 
@@ -119,7 +119,7 @@ def _question(p: dict, joueur: int, rang: int, corrige: bool) -> dict:
         "choisi": p["reponses"][joueur][rang] if corrige else None,
         "connus": set(aveugle.THEMES) if derniere else connus,
         "numero": p["manches"].index(m) + 1,
-        "suite": "Voir ma note" if rang + 1 == len(questions) else "Bouteille suivante" if derniere else "Continuer",
+        "suite": "Voir le score" if rang + 1 == len(questions) else "Bouteille suivante" if derniere else "Continuer",
     }
 
 

@@ -215,7 +215,7 @@ def retirer(
         raise _refus(e) from None
     casiers.retirer(conn, cave, place)
     if vin:
-        return _apres(request, conn, cave, "C'est annulé", (), ranger=vin)
+        return _apres(request, conn, cave, "Annulé", (), ranger=vin)
     retour = f"/casiers/{p['rack_id']}/{p['rangee']}/{p['colonne']}/ranger"
     return _apres(
         request, conn, cave, "Sortie du casier, toujours en cave", (retour, {"vin": p["wine_id"], "retour": 1})
@@ -282,7 +282,7 @@ async def saisie(request: Request) -> dict:
 @router.get("/partials/casiers/nouveau/{forme}")
 def nouveau(request: Request, forme: str, cave: int = Depends(current_cellar)):
     if forme not in casiers.FORMES:
-        raise HTTPException(404, "Choisis une forme de la liste.")
+        raise HTTPException(404, "Forme à choisir dans la liste.")
     return _formulaire(request, casiers.FORMES[forme], None)
 
 

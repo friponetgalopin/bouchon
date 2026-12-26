@@ -17,7 +17,7 @@ ECARTS = {"plus": 1, "moins": -1}
 
 def _une(conn: sqlite3.Connection, cave: int, autre_id: int) -> sqlite3.Row:
     if not (b := autres.un(conn, cave, autre_id)):
-        raise HTTPException(404, "Cette bouteille n'est plus dans ton rayon.")
+        raise HTTPException(404, "Cette bouteille n'est plus en cave.")
     return b
 
 
@@ -37,7 +37,7 @@ async def saisie(request: Request) -> tuple[dict, dict]:
             ligne[champ] = lecture.lire_champ(champ, brut)
         except lecture.Illisible:
             ligne[champ] = None
-            erreurs[champ] = f"« {brut[:20]} » n'est pas lisible. Écris par exemple 2."
+            erreurs[champ] = f"« {brut[:20]} » n'est pas lisible. Exemple : 2."
     erreurs = autres.valider(ligne) | erreurs
     ligne["quantite"] = ligne["quantite"] or 0
     return ligne, erreurs
@@ -93,7 +93,7 @@ def modifier(
 def compter(request: Request, autre_id: int, sens: str, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     _une(conn, cave, autre_id)
     if sens not in ECARTS:
-        raise HTTPException(404, "Choisis d'ajouter ou d'enlever une bouteille.")
+        raise HTTPException(404, "Ajouter ou enlever une bouteille.")
     autres.compter(conn, cave, autre_id, ECARTS[sens])
     return liste(request, conn, cave)
 

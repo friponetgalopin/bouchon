@@ -19,8 +19,8 @@ const horsLigne = {
     const copie = await Attente.copie();
     horsLigne.cave = copie?.cave ?? null;
     if (envoi.envoyes) {
-      const fait = envoi.envoyes > 1 ? `${envoi.envoyes} mouvements reportés dans ta cave` : "Mouvement reporté dans ta cave";
-      horsLigne.toast(fait + (envoi.perdues ? ". Une place choisie était déjà vide : vérifie tes casiers." : ""));
+      const fait = envoi.envoyes > 1 ? `${envoi.envoyes} mouvements reportés en cave` : "Mouvement reporté en cave";
+      horsLigne.toast(fait + (envoi.perdues ? ". Une place choisie était déjà vide, casiers à vérifier." : ""));
       document.body.dispatchEvent(new CustomEvent("cave-maj", { bubbles: true }));
     }
     window.dispatchEvent(new CustomEvent("cave-gardee", { detail: { ...envoi, copie } }));
@@ -78,7 +78,7 @@ function coupure(e) {
         sessionStorage.setItem("toast", message);
         location.assign(`/hors-ligne#vin-${vin}`);
       },
-      () => horsLigne.toast("Pas de réseau, et ce téléphone n'a pas pu garder ce mouvement. Refais-le une fois remonté."),
+      () => horsLigne.toast("Pas de réseau, et mouvement non gardé sur ce téléphone. À refaire une fois remonté."),
     );
   } else if (requestConfig.verb === "get" && horsLigne.secours() && !document.querySelector("dialog[open] [data-saisie]")) {
     e.stopPropagation();
@@ -102,7 +102,7 @@ document.addEventListener("submit", async (e) => {
   if (e.target.getAttribute("action") !== "/verrouiller") return;
   e.preventDefault();
   const reseau = await Attente.synchroniser().then((r) => r.reseau, () => true);
-  if (!reseau) return horsLigne.toast("Pas de réseau : la cave reste ouverte. Referme-la une fois remonté.");
+  if (!reseau) return horsLigne.toast("Pas de réseau : la cave reste ouverte. À refermer une fois remonté.");
   await Attente.effacer().catch(() => {});
   e.target.submit();
 });
