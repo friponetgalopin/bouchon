@@ -97,7 +97,7 @@ def test_le_conseil_tient_compte_du_carnet(logged, conn, cave, rangee):
 
 def test_chaque_page_est_dans_un_seul_onglet(logged, conn, cave, rangee):
     vues = {
-        "/": ("/", "/casiers", "/horizon", "/bilan/cave"),
+        "/": ("/", "/casiers", "/horizon", "/bilan/cave", "/autres"),
         "/conseil": ("/conseil", "/repas", "/carte", "/aveugle"),
         "/carnet": ("/carnet", "/bilan", "/bilan/journal"),
         "/profil": ("/profil",),

@@ -6,8 +6,9 @@ import sqlite3
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import Response
 
-from app import carte, casiers, db, degustation, export, garde, gouts, parties, vins
+from app import autres, carte, casiers, db, degustation, export, garde, gouts, parties, vins
 from app.acces import current_cellar, renew_code, set_cookie
+from app.colonnes import AUTRES
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx
 from app.rapprochement import bouteilles_sans_vin, rapprocher
 from app.web import render
@@ -19,7 +20,7 @@ AUCUN = "(aucun)"  # « Ne pas importer » : FastAPI confond un champ vide avec 
 
 def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
     tables = {"nb_vins": "wine", "nb_mouvements": "movement", "nb_notes": "tasting", "nb_casiers": "rack"}
-    tables |= {"nb_carte": "carte_vin", "nb_parties": "partie"}
+    tables |= {"nb_carte": "carte_vin", "nb_parties": "partie", "nb_autres": "autre"}
     sql = "SELECT count(*) FROM {} WHERE cellar_id = ?"
     return {cle: conn.execute(sql.format(table), (cave,)).fetchone()[0] for cle, table in tables.items()}
 
@@ -58,18 +59,20 @@ def lire_envoi(
     onglet_casiers: str | None = Form(None),
     onglet_carte: str | None = Form(None),
     onglet_parties: str | None = Form(None),
+    onglet_autres: str | None = Form(None),
     table: str = Form(""),
 ) -> dict:
     """Dépendance commune à l'aperçu et à l'import : les deux lisent le fichier exactement pareil."""
     octets, jour = fichier.file.read(), garde.today()
     choisis = {"cave": onglet_cave, "journal": onglet_journal, "carnet": onglet_carnet, "casiers": onglet_casiers}
-    choisis |= {"carte": onglet_carte, "parties": onglet_parties}
+    choisis |= {"carte": onglet_carte, "parties": onglet_parties, "autres": onglet_autres}
     r = {**dict.fromkeys(COLONNES), "onglets": None, "table": None, "erreur": None}
     try:
         if (fichier.filename or "").lower().endswith(".xlsx"):
             feuilles = lire_xlsx(octets)
             r["onglets"] = list(feuilles)
             par_nom = {garde.normaliser(n): n for n in feuilles}
+            par_nom["autres"] = par_nom.get(garde.normaliser(AUTRES), "")
             # Un onglet choisi dans un autre fichier ne vaut plus rien : on revient à la reconnaissance par le nom.
             for cle, choix in choisis.items():
                 nom = "" if choix == AUCUN else choix if choix in feuilles else par_nom.get(cle, "")
@@ -105,6 +108,7 @@ def _apercu(request: Request, conn: sqlite3.Connection, cave: int, envoi: dict, 
         "casiers": bool(envoi["casiers"] and comptes["nb_casiers"]),
         "carte": bool(envoi["carte"] and (comptes["nb_carte"] or carte.personnalisee(conn, cave))),
         "parties": bool(envoi["parties"] and comptes["nb_parties"]),
+        "autres": bool(envoi["autres"] and comptes["nb_autres"]),
     }
     contexte = {
         **comptes,
@@ -182,6 +186,8 @@ def enregistrer(conn: sqlite3.Connection, cave: int, envoi: dict, mode: str) -> 
             carte.remplacer(conn, cave, envoi["carte"].lignes)
         if envoi["parties"]:
             parties.remplacer(conn, cave, envoi["parties"].lignes)
+        if envoi["autres"]:
+            autres.remplacer(conn, cave, envoi["autres"].lignes)
         carte.relier(conn, cave)
         parties.relier(conn, cave)
         if table_journal:

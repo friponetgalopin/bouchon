@@ -1,0 +1,2 @@
+{% for c in ("nom", "quantite") %}<span class="field-error" id="err-{{ c }}" hx-swap-oob="true">{{ erreurs.get(c, "") }}</span>{% endfor %}
+<p class="bandeau bandeau-erreur">Rien n'est enregistré : corrige {{ "le champ signalé" if erreurs|length == 1 else "les %d champs signalés"|format(erreurs|length) }} en rouge.</p>

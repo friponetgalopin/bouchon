@@ -48,6 +48,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [S] Rayon « Autres bouteilles » (`/autres`) : fait, à cocher une fois en ligne
 - [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
 - [ ] [XS] Relire goût, accords et garde d'`app/appellations_ajouts.txt`, repris de l'appellation parente
 - [ ] [XS] Vins connus : `telecharger_sirene` s'arrête à 10 000 exploitants dans l'Hérault, le reste a été relu à part (raccourci)

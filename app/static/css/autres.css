@@ -1,0 +1,10 @@
+/* Le rayon « Autres bouteilles » : la liste de la cave, avec un compteur au bout de chaque ligne. */
+@layer components {
+  .autres {
+    margin-top: var(--space-4); max-width: 44rem;
+    & .liste-nom { border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+    & .liste b { min-width: 1.75rem; text-align: center; font-size: var(--step-1); font-weight: 600; }
+    & .extrait { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    & .epuisee :is(strong, b) { color: var(--color-mute); font-weight: 500; }
+  }
+}

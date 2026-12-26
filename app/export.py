@@ -8,8 +8,8 @@ from string import ascii_uppercase
 from openpyxl import Workbook
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
-from app import carte, casiers, degustation, gouts, parties
-from app.colonnes import COLONNES
+from app import autres, carte, casiers, degustation, gouts, parties
+from app.colonnes import AUTRES, COLONNES
 
 
 def _valeur(champ: str, v):
@@ -61,6 +61,7 @@ def classeur(conn: sqlite3.Connection, cellar_id: int) -> bytes:
         ("Casiers", "casiers", _casiers(conn, cellar_id)),
         ("Carte", "carte", carte.pour_export(conn, cellar_id)),
         ("Parties", "parties", parties.lignes(conn, cellar_id)),
+        (AUTRES, "autres", autres.tous(conn, cellar_id)),
     ):
         ws = wb.create_sheet(titre)
         ws.append(list(COLONNES[table].values()))
