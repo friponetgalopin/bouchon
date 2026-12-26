@@ -17,6 +17,24 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-26 — Un rayon « Autres bouteilles » (Claude)
+
+- Fait : page `/autres`, dernier onglet de Cave, pour ce qui n'est pas du vin. Quatre champs : nom (seul obligatoire),
+  ce que c'est, bouteilles, notes. « − » et « + » sur chaque ligne ; toucher le nom ouvre la fiche.
+- Fait : « Ce que c'est » propose 13 catégories à toucher (`autres.GENRES`) ; on peut toujours écrire autre chose. La
+  liste est rangée par catégorie, « rhum » et « Rhum » ensemble, avec le nombre de bouteilles de chacune.
+- Données : table `autre`, ajoutée au démarrage, aucune table existante ne change. Flux : formulaire → `POST /autres`
+  → `autres.py` → `autre` → la page relit `GET /partials/autres`. Rien ne part vers l'extérieur, aucune tâche de fond.
+- Fait : onglet « Autres bouteilles » dans l'export .xlsx, relu par l'import. Absent du fichier, le rayon ne bouge pas.
+- Décision : une table à part plutôt qu'un type de plus dans `wine` — le conseil, la garde, le quiz, la carte et les
+  bilans lisent tous `wine` et n'ont donc rien à filtrer.
+- Décision : à part ces catégories, rien n'est proposé ni rempli, demande du porteur du projet. Degré, âge, place, prix ou
+  bouteille entamée s'écrivent dans les notes — écarté : un champ pour chacun.
+- Limite : ces bouteilles ne sont ni dans les casiers, ni dans le journal, ni dans la valeur de la cave, ni dans la
+  recherche de l'onglet Vins, ni dans la copie sans réseau.
+- Vérifié : une base de 49 vins créée par le code en ligne, ouverte par celui-ci : contenu identique, une table de plus.
+  Pas vérifié : un vrai téléphone.
+
 ## 2026-12-26 — La base de vins couvre toute la France et l'étranger (Claude)
 
 - Fait : 123 223 fiches dans `app/connus/` au lieu de 28 036 : 34 146 en France, le reste dans 61 autres pays. Même flux

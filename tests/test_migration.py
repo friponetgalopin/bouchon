@@ -44,8 +44,8 @@ def test_toutes_les_tables_s_ajoutent_ensemble_a_une_cave_existante(tmp_path, mo
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "ancien.sqlite3")
     db.init()
     conn = db.connect()
-    nouvelles = {"tasting", "slot", "rack", "carte_vin", "carte", "geste", "partie"}
-    for table in ("tasting", "slot", "rack", "carte_vin", "carte", "geste", "partie"):
+    nouvelles = {"tasting", "slot", "rack", "carte_vin", "carte", "geste", "partie", "autre"}
+    for table in ("tasting", "slot", "rack", "carte_vin", "carte", "geste", "partie", "autre"):
         conn.execute(f"DROP TABLE {table}")
     conn.execute("INSERT INTO cellar(name, code) VALUES ('A', 'ABC123')")
     conn.execute("INSERT INTO wine(cellar_id, domaine, quantite, etoile) VALUES (1, 'Mas', 4, 1)")

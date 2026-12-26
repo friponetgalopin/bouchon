@@ -154,6 +154,18 @@ CREATE TABLE IF NOT EXISTS carte_vin (
     mot       TEXT NOT NULL DEFAULT ''   -- écrit pour les invités, distinct de wine.notes
 );
 CREATE INDEX IF NOT EXISTS carte_vin_cellar ON carte_vin(cellar_id);
+
+-- Tout ce qui n'est pas du vin. À part de wine : rien de ce qui parle de vin ne doit le lire.
+CREATE TABLE IF NOT EXISTS autre (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    cellar_id  INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
+    nom        TEXT NOT NULL,
+    genre      TEXT NOT NULL DEFAULT '',  -- texte libre : rhum, bière, sirop…
+    quantite   INTEGER NOT NULL DEFAULT 1 CHECK (quantite >= 0),
+    notes      TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS autre_cellar ON autre(cellar_id);
 """
 
 
