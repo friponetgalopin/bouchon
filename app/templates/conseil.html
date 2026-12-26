@@ -32,7 +32,7 @@
 {% block page %}
 <div class="conseil">
   <form class="demande" action="/conseil" method="get" role="search">
-    <h1><label for="q">{{ "Qu'est-ce que tu manges ?" if mode == "accueil" else "Ta demande" }}</label></h1>
+    <h1><label for="q">{{ "Qu'y a-t-il à table ?" if mode == "accueil" else "Ta demande" }}</label></h1>
     <div class="demande-ligne">
       <input id="q" name="q" type="text" value="{{ q }}" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Un gigot pour 8, moins de 30 €">
       <button class="btn btn-primary" type="submit">Conseiller</button>
@@ -75,13 +75,13 @@
   {% elif mode == "conseil" %}
   <section class="reponse">
     <h2 class="reponse-titre">
-      {%- if not va %}Rien d'évident avec {{ plats_dits() }}
+      {%- if not va %}Rien ne s'impose avec {{ plats_dits() }}
       {%- elif plats %}Avec {{ plats_dits() }}, ouvre cette bouteille
       {%- else %}Ouvre cette bouteille{% endif -%}
     </h2>
     {{ flacon(n.vin) }}
     <div class="reponse-dit stack-m">
-      {% if not va %}<p>Voici la moins mauvaise piste.</p>{% endif %}
+      {% if not va %}<p>Voici ce qui s'en approche le plus.</p>{% endif %}
       <ul class="raisons">{% for r in n.raisons %}<li>{{ r|replace(" :", "\u00a0:") }}</li>{% endfor %}</ul>
       <p>{{ service }} {% if d.personnes and besoin <= n.vin.quantite %}Pour {{ d.personnes }}, prévois {{ besoin }} bouteille{{ "s" if besoin > 1 }} : tu en as {{ n.vin.quantite }}.{% elif not d.personnes %}Il t'en reste {{ n.vin.quantite }}.{% endif %}</p>
       {% if n.vin.ou %}<p>Elle t'attend ici : <a href="/casiers?vin={{ n.vin.id }}">{{ n.vin.ou }}</a></p>{% endif %}
@@ -128,7 +128,7 @@
   <section class="empty stack-s">
     {% if tour_fini %}<p>Tu as fait le tour de ce qui convenait.</p><p><a class="btn" href="{{ relancer }}">Revenir au premier conseil</a></p>
     {% elif not en_stock %}<p>Ta cave est vide : rentre tes bouteilles et je choisirai dedans.</p><p><a class="btn" href="/">Remplir ma cave</a></p>
-    {% else %}<p>Aucune bouteille de ta cave ne correspond. Retire un critère ci-dessus pour élargir.</p>{% endif %}
+    {% else %}<p>Aucune bouteille de ta cave ne s'y prête. Retire une de tes envies ci-dessus pour élargir le choix.</p>{% endif %}
   </section>
   {{ achats() }}
   {% endif %}

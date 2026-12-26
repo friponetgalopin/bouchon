@@ -8,8 +8,8 @@
 {% if actifs and vins %}<p><a href="/">Enlever les filtres et voir toute la cave</a></p>{% endif %}
 {% if not vins %}
 <div class="empty">
-  {% if epuises %}<p>{{ epuises }} ligne{{ "s" if epuises > 1 }} à 0 bouteille {{ "correspondent" if epuises > 1 else "correspond" }}, mais tu les masques.</p><p><a href="{{ voir_epuises }}">Afficher les lignes à 0 bouteille</a></p>
-  {% else %}<p>Aucun vin ne correspond à ta recherche.</p><p><a href="/">Effacer les filtres</a></p>{% endif %}
+  {% if epuises %}<p>{{ epuises }} vin{{ "s" if epuises > 1 }} épuisé{{ "s" if epuises > 1 }} {{ "correspondent" if epuises > 1 else "correspond" }}, mais tu {{ "les" if epuises > 1 else "le" }} masques.</p><p><a href="{{ voir_epuises }}">Afficher les vins épuisés</a></p>
+  {% else %}<p>Rien de tel dans ta cave.</p><p><a href="/">Effacer les filtres</a></p>{% endif %}
 </div>
 {% elif vue == "tableau" %}
 <div class="tableau tableau-vins" tabindex="0" role="region" aria-label="Tableau des vins">

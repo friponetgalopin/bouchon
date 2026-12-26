@@ -108,7 +108,7 @@ def test_import_xlsx_complet(logged, conn):
     assert "Cave : 2 lignes" in r.text and "Journal : 3 mouvements" in r.text and "introuvable" in r.text
     assert "confirme" not in r.text and not conn.execute("SELECT 1 FROM wine").fetchone()
     r = logged.post("/donnees/import", files=f)
-    assert "Import terminé." in r.text and "<dd>8</dd>" in r.text  # les chiffres du profil suivent
+    assert "est rentré en cave" in r.text and "<dd>8</dd>" in r.text  # les chiffres du profil suivent
     # Le journal est un historique : les quantités restent celles de l'onglet Cave.
     assert [w["quantite"] for w in conn.execute("SELECT * FROM wine")] == [2, 6]
     m = conn.execute("SELECT date, mouvement, wine_id FROM movement ORDER BY id").fetchall()
@@ -178,5 +178,5 @@ def test_export_relu_a_l_identique(logged, conn, cave):
     tables = ("SELECT * FROM wine", "SELECT date, mouvement, vin, millesime, nombre, commentaire FROM movement")
     avant = [[tuple(x)[1:-1] for x in conn.execute(t)] for t in tables]
     r = logged.post("/donnees/import", files={"fichier": ("cave.xlsx", r.content)}, data={"confirme": "1"})
-    assert "Import terminé." in r.text
+    assert "est rentré en cave" in r.text
     assert [[tuple(x)[1:-1] for x in conn.execute(t)] for t in tables] == avant

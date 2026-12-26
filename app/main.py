@@ -80,7 +80,7 @@ async def crash(request: Request, exc: Exception):  # jamais de trace affichée 
 
     logging.getLogger("app").exception("Erreur non gérée sur %s", request.url.path)
     if is_htmx(request):
-        return PlainTextResponse("Une erreur est survenue.", status_code=500)
+        return PlainTextResponse("Un pépin de notre côté. Réessaie dans un instant.", status_code=500)
     return render(request, "erreur.html", status_code=500, code=500)
 
 

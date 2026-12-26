@@ -211,9 +211,10 @@ def mouvement(
             raise MouvementRefuse("Ce vin n'est plus dans ta cave.")
         stock = w["quantite"] + (nombre if sens == ENTREE else -nombre)
         if stock < 0:
-            raise MouvementRefuse(
-                f"Stock insuffisant : {w['quantite']} bouteille(s) en cave, sortie de {nombre} refusée."
-            )
+            if not w["quantite"]:
+                raise MouvementRefuse("Il n'y a plus de bouteille de ce vin en cave.")
+            reste = f"que {w['quantite']} bouteilles" if w["quantite"] > 1 else "qu'une bouteille"
+            raise MouvementRefuse(f"Il n'y a {reste} en cave : tu ne peux pas en sortir {nombre}.")
         conn.execute("UPDATE wine SET quantite = ? WHERE id = ?", (stock, wine_id))
         fait = conn.execute(
             "INSERT INTO movement(cellar_id, wine_id, date, mouvement, vin, millesime, nombre, commentaire)"

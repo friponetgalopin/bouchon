@@ -12,6 +12,6 @@
   {% endfor %}
 </ul>
 {% if reste %}<p class="muted small">{{ reste }} autre{{ "s" if reste > 1 }} : précise ta recherche.</p>{% endif %}
-{% elif q %}<div class="empty"><p>Aucun vin {{ "en stock " if boire }}ne correspond à « {{ q }} ».</p></div>
+{% elif q %}<div class="empty"><p>Aucun vin {{ "en cave " if boire }}ne correspond à « {{ q }} ».</p></div>
 {% elif boire %}<div class="empty"><p>Aucune bouteille en cave. Ferme, puis touche « Ajouter » pour en rentrer une.</p></div>
 {% endif %}
