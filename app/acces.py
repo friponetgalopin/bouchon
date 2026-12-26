@@ -130,16 +130,14 @@ def enter_code(request: Request, code: str = Form(""), next: str = Form("/"), co
     ).fetchall()
     if len(failures) >= MAX_ATTEMPTS:
         minutes = max(1, int(failures[-1]["wait"]) + 1)
-        error = f"Trop d'essais. Réessaie dans {minutes} min."
+        error = f"Trop d'essais. Réessayer dans {minutes} min."
         return render(request, "code.html", status_code=429, next=next, error=error)
     cellar = conn.execute("SELECT id FROM cellar WHERE code = ?", ("".join(code.split()).upper(),)).fetchone()
     if not cellar:
         conn.execute("INSERT INTO attempt(ip) VALUES (?)", (ip,))
         left = MAX_ATTEMPTS - len(failures) - 1
         error = "Ce code n'ouvre aucune cave. " + (
-            f"Vérifie-le : encore {left} essai{'s' if left > 1 else ''}."
-            if left
-            else f"Réessaie dans {BLOCK_MINUTES} min."
+            f"Encore {left} essai{'s' if left > 1 else ''}." if left else f"Réessayer dans {BLOCK_MINUTES} min."
         )
         return render(request, "code.html", status_code=400, next=next, error=error)
     conn.execute("DELETE FROM attempt WHERE ip = ?", (ip,))
@@ -172,9 +170,9 @@ def new_cellar(request: Request, conn=Depends(db.get_db)):
         total, last = conn.execute("SELECT count(*), max(id) FROM cellar").fetchone()
         error = ""
         if total >= MAX_CELLARS:
-            error = "Toutes les places sont prises. Demande à la personne qui t'a donné l'adresse d'en libérer une."
+            error = "Plus de place pour une nouvelle cave. La personne qui a donné l'adresse peut en libérer une."
         elif recent >= MAX_ATTEMPTS:
-            error = f"Tu viens de créer {MAX_ATTEMPTS} caves. Réessaie dans {BLOCK_MINUTES} min."
+            error = f"{MAX_ATTEMPTS} caves créées à l'instant. Réessayer dans {BLOCK_MINUTES} min."
         if not error:
             conn.execute("INSERT INTO attempt(ip) VALUES (?)", (ip,))
             cellar_id = create_cellar(conn, f"Cave {(last or 0) + 1}")

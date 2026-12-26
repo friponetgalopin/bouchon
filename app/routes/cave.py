@@ -104,12 +104,12 @@ def bouchon(request: Request, cave: int = Depends(current_cellar)):
 
 def _geste(request: Request, conn: sqlite3.Connection, cave: int, geste: str, gabarit: str, q: str = ""):
     if geste not in GESTES:
-        raise HTTPException(404, "Choisis Boire ou Ajouter.")
+        raise HTTPException(404, "Boire ou Ajouter.")
     boire = geste == "boire"
     tous = vins.tous(conn, cave, garde.today())
     urgents = vins.prioritaires(tous) if boire and not q.strip() else []
     trouves = urgents or vins.filtrer(tous, q=q, masquer=boire)
-    titre = "À ouvrir en priorité" if urgents else "En cave" if boire else "Une bouteille d'un vin que tu as déjà"
+    titre = "À ouvrir en priorité" if urgents else "En cave" if boire else "Un vin déjà en cave"
     situes = casiers.situer(conn, cave, trouves[:PAQUET])
     ctx = {"boire": boire, "q": q, "titre": titre, "vins": situes, "reste": len(trouves[PAQUET:])}
     return render(request, gabarit, geste=geste, **ctx)
@@ -133,7 +133,7 @@ def bouchon_vins(
 def _vin(conn: sqlite3.Connection, cave: int, wine_id: int) -> dict:
     row = vins.un(conn, cave, wine_id)
     if not row:
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+        raise HTTPException(404, "Ce vin n'est plus en cave.")
     return casiers.situer(conn, cave, [vins.enrichir(row, garde.today())])[0]
 
 
@@ -179,7 +179,7 @@ def choisir_type(
 ):
     _vin(conn, cave, wine_id)
     if couleur not in appellations.TYPES:
-        raise HTTPException(422, "Choisis un type de vin de la liste.")
+        raise HTTPException(422, "Type de vin à choisir dans la liste.")
     vins.typer(conn, cave, wine_id, couleur)
     return render(request, "partials/_vin.html", w=_vin(conn, cave, wine_id))
 
@@ -197,7 +197,7 @@ def bouger(
     """Une bouteille bue ou ajoutée, avec sa ligne de journal."""
     _vin(conn, cave, wine_id)
     if geste not in GESTES:
-        raise HTTPException(404, "Choisis Boire ou Ajouter.")
+        raise HTTPException(404, "Boire ou Ajouter.")
     try:
         fait = vins.mouvement(conn, cave, wine_id, GESTES[geste], 1, garde.today(), commentaire, cle=cle)
     except vins.MouvementRefuse as e:
@@ -213,7 +213,7 @@ def annuler(request: Request, movement_id: int, conn=Depends(db.get_db), cave: i
         wine_id = vins.annuler(conn, cave, movement_id)
     except vins.MouvementRefuse as e:
         raise HTTPException(409, str(e)) from None
-    return _retour(request, _vin(conn, cave, wine_id), message="C'est annulé")
+    return _retour(request, _vin(conn, cave, wine_id), message="Annulé")
 
 
 @router.delete("/vins/{wine_id:int}")
@@ -273,7 +273,7 @@ def lire_saisie(form) -> tuple[dict, dict]:
             ligne[champ] = lecture.lire_champ(champ, brut)
         except lecture.Illisible:
             ligne[champ] = None
-            erreurs[champ] = f"« {brut[:20]} » n'est pas lisible. Écris par exemple {EXEMPLES.get(champ, '2019')}."
+            erreurs[champ] = f"« {brut[:20]} » n'est pas lisible. Exemple : {EXEMPLES.get(champ, '2019')}."
     erreurs = vins.valider(ligne, garde.today()) | erreurs
     ligne["quantite"] = ligne["quantite"] or 0
     return ligne, erreurs

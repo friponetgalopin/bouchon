@@ -167,7 +167,7 @@ def sortir(
         sorties = [s for s in _composer(conn, cave, p).get("sorties", []) if s[1]]
         # Si la cave a changé entre-temps, ne pas sortir d'autres vins que ceux affichés.
         if not sorties or {w["id"] for w, _, _ in sorties} != set(_imposes(vins_)) - {0}:
-            raise HTTPException(409, "Ta cave a changé depuis. Recharge la page pour revoir le repas.")
+            raise HTTPException(409, "La cave a changé entre-temps. Recharger la page pour revoir le repas.")
         faits = [
             vins.mouvement(conn, cave, w["id"], vins.SORTIE, n, jour, f"Avec {plats}", cle=cle and f"{cle}:{w['id']}")
             for w, n, plats in sorties
@@ -187,4 +187,4 @@ def annuler(request: Request, mouvements: str = Form(""), conn=Depends(db.get_db
                 vins.annuler(conn, cave, movement_id)
     except vins.MouvementRefuse as e:
         raise HTTPException(409, str(e)) from None
-    return _note(request, "C'est annulé")
+    return _note(request, "Annulé")

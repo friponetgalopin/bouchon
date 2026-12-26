@@ -24,23 +24,23 @@
 {% block page %}
 <div class="repas">
   <form class="repas-demande" action="/repas" method="get">
-    <h1><label for="menu">{{ "Le repas" if etapes else "Qu'est-ce que tu sers ?" }}</label></h1>
+    <h1><label for="menu">Menu</label></h1>
     <textarea id="menu" name="menu" rows="{{ [m.lignes|length + 1, 5]|max }}" maxlength="600" autocomplete="off" placeholder="Huîtres&#10;Chapon aux morilles&#10;Comté&#10;Bûche au chocolat">{{ texte }}</textarea>
     <div class="repas-ligne">
       <label class="field repas-convives"><span class="field-label">À table</span><input name="convives" type="number" inputmode="numeric" min="1" max="{{ max_convives }}" value="{{ convives }}" required></label>
       <button class="btn btn-primary" type="submit">Choisir les vins</button>
     </div>
     {% if commun %}<p>{{ commun[0][0]|upper }}{{ commun[0][1:] }}{% for x in commun[1:] %}, {{ x }}{% endfor %}.</p>{% endif %}
-    {% if m.reordonne %}<p class="muted small">Remis dans l'ordre du service. <a href="{{ autre_ordre }}">Garder mon ordre</a></p>{% endif %}
-    {% if m.en_trop %}<p class="muted small">Je m'arrête à 8 plats : {{ m.en_trop }} de trop {{ "sont laissés" if m.en_trop > 1 else "est laissé" }} de côté.</p>{% endif %}
+    {% if m.reordonne %}<p class="muted small">Remis dans l'ordre du service. <a href="{{ autre_ordre }}">Garder l'ordre écrit</a></p>{% endif %}
+    {% if m.en_trop %}<p class="muted small">8 plats au plus, {{ m.en_trop }} laissé{{ "s" if m.en_trop > 1 }} de côté.</p>{% endif %}
   </form>
 
   {% for i in m.inconnus %}
-  <section class="stack-s"><p>Je ne connais pas « {{ m.lignes[i] }} ». De quoi ça se rapproche le plus ?</p>{{ reponses(familles, i) }}</section>
+  <section class="stack-s"><p>« {{ m.lignes[i] }} » : plat inconnu. Le plus proche :</p>{{ reponses(familles, i) }}</section>
   {% endfor %}
 
   {% if not etapes %}
-    {% if not en_stock %}<p class="empty">Ta cave est vide : <a href="/">rentre tes bouteilles</a> et je choisirai dedans.</p>
+    {% if not en_stock %}<p class="empty">Cave vide. <a href="/">Remplir ma cave</a></p>
     {% elif not m.inconnus %}
     <ul class="repas-exemples">
       {% for titre, plats, lien in exemples %}<li><a href="{{ lien }}"><strong>{{ titre }}</strong><span>{{ plats|join(", ") }}</span></a></li>{% endfor %}
@@ -64,9 +64,9 @@
         <ul class="service-raisons">{% for r in e.raisons %}<li>{{ r|replace(" :", "\u00a0:") }}</li>{% endfor %}</ul>
         {% if e.regret %}<p class="muted">{{ e.regret }}</p>{% endif %}
         {% elif acheter[i] is defined %}
-        <p>Rien dans ta cave pour ce plat.{% if acheter[i] %} Chez un caviste, demande plutôt : {{ acheter[i]|map(attribute=0)|join(", ") }}.{% endif %}</p>
+        <p>Rien en cave pour ce plat.{% if acheter[i] %} À demander au caviste : {{ acheter[i]|map(attribute=0)|join(", ") }}.{% endif %}</p>
         {% else %}
-        <p>Pas de vin ici : {{ "celui du repas ne va pas" if sorties|length == 1 else "aucun de ceux du repas ne va" }} avec ce plat.</p>
+        <p>Sans vin : {{ "celui du repas ne va pas" if sorties|length == 1 else "aucun de ceux du repas ne va" }} avec ce plat.</p>
         {% endif %}
         {% if questions[i][1] %}
         <details><summary>{{ questions[i][0] }}</summary>{{ reponses(questions[i][1], e.service.ligne) }}</details>
@@ -89,23 +89,23 @@
 
   {% if choix_nombre %}
   <nav class="repas-nombre" aria-labelledby="titre-nombre">
-    <h2 id="titre-nombre">Combien de vins ?</h2>
-    {% if bon %}<p>{{ bouteilles }} bouteilles pour {{ convives }}, c'est beaucoup. <a href="{{ bon[1] }}">{{ "Un seul vin suffirait" if bon[0] == 1 else bon[0] ~ " vins suffiraient" }}</a></p>{% endif %}
+    <h2 id="titre-nombre">Nombre de vins</h2>
+    {% if bon %}<p>{{ bouteilles }} bouteilles pour {{ convives }}. <a href="{{ bon[1] }}">{{ "Servir un seul vin" if bon[0] == 1 else "Servir " ~ bon[0] ~ " vins" }}</a></p>{% endif %}
     <ul class="repas-choix">{% for k, lien in choix_nombre %}<li><a class="btn" href="{{ lien }}"{% if k == nombre %} aria-current="true"{% endif %}>{{ "Un par plat" if loop.last else k }}</a></li>{% endfor %}</ul>
   </nav>
   {% endif %}
 
   {% if sorties %}
   <section class="stack-m">
-    <h2>Avant de passer à table</h2>
+    <h2>Service</h2>
     <ul class="preparer">
-      {% for w, n, avance, geste in sorties %}<li><span class="preparer-n">{{ n }}</span><p>{{ nom(w) }}<br><span class="muted">{{ geste or "Appellation inconnue : température à ton goût." }}</span>{% if w.ou %}<br><a href="/casiers?vin={{ w.id }}">{{ w.ou }}</a>{% endif %}</p></li>{% endfor %}
+      {% for w, n, avance, geste in sorties %}<li><span class="preparer-n">{{ n }}</span><p>{{ nom(w) }}<br><span class="muted">{{ geste or "Appellation inconnue, température libre." }}</span>{% if w.ou %}<br><a href="/casiers?vin={{ w.id }}">{{ w.ou }}</a>{% endif %}</p></li>{% endfor %}
     </ul>
-    <p>{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if valeur %}, {{ valeur|euros }}{% if sans_prix %} sans compter {{ sans_prix }} vin{{ "s" if sans_prix > 1 }} sans prix{% endif %}{% endif %}. Compté à un verre par plat et par personne, deux sur le plat principal.</p>
+    <p>{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if valeur %}, {{ valeur|euros }}{% if sans_prix %} sans compter {{ sans_prix }} vin{{ "s" if sans_prix > 1 }} sans prix{% endif %}{% endif %}. Un verre par plat et par personne, deux sur le plat principal.</p>
     {% if bouteilles %}<button class="btn btn-primary" type="button" hx-post="/repas/sortir" hx-vals='{{ envoi|tojson }}' hx-target="#fenetre-contenu" hx-disabled-elt="this">{{ icone("verre") }}Sortir {{ "ces " ~ bouteilles ~ " bouteilles" if bouteilles > 1 else "cette bouteille" }}</button>{% endif %}
   </section>
   {% endif %}
-  {% if sans_type %}<p class="muted small">{{ sans_type }} vin{{ "s" if sans_type > 1 }} de ta cave {{ "n'ont" if sans_type > 1 else "n'a" }} pas de type (rouge, blanc…) : je ne peux pas {{ "les" if sans_type > 1 else "le" }} proposer.</p>{% endif %}
+  {% if sans_type %}<p class="muted small">{{ sans_type }} vin{{ "s" if sans_type > 1 }} sans type (rouge, blanc…), hors sélection.</p>{% endif %}
   {% endif %}
 </div>
 {% endblock %}

@@ -30,7 +30,7 @@
     {% if a.absentes %}<p class="small">Colonnes absentes, laissées vides : {{ a.absentes|join(", ") }}.</p>{% endif %}
     {% if a.ignorees %}<p class="small">Colonnes ignorées : {{ a.ignorees|join(", ") }}.</p>{% endif %}
     {% if a.illisibles %}
-    <details class="bandeau bandeau-alerte"><summary>{{ a.illisibles|length }} valeur{{ "s" if a.illisibles|length > 1 }} à vérifier dans ton fichier</summary>
+    <details class="bandeau bandeau-alerte"><summary>{{ a.illisibles|length }} valeur{{ "s" if a.illisibles|length > 1 }} à vérifier dans le fichier</summary>
       <ul>{% for ligne, colonne, probleme in a.illisibles[:200] %}<li>Ligne {{ ligne }}, {{ colonne }} : {{ probleme }}</li>{% endfor %}</ul>
       {% if a.illisibles|length > 200 %}<p>Et {{ a.illisibles|length - 200 }} autres.</p>{% endif %}
     </details>{% endif %}
@@ -48,7 +48,7 @@
   {% endfor %}
 
   {% if not envoi.erreur and envoi.journal and not envoi.cave and nb_mouvements %}
-  <fieldset class="choix"><legend>Ton journal contient déjà {{ nb_mouvements }} mouvement{{ "s" if nb_mouvements > 1 }}</legend>
+  <fieldset class="choix"><legend>Le journal contient déjà {{ nb_mouvements }} mouvement{{ "s" if nb_mouvements > 1 }}</legend>
     {{ radio("mode", "ajouter", mode != "remplacer", "Ajouter à l'historique, sans les doublons") }}
     {{ radio("mode", "remplacer", mode == "remplacer", "Remplacer le journal") }}
   </fieldset>{% endif %}
@@ -58,11 +58,11 @@
     {% if remplace.values()|select|list %}
     {% macro compte(nom, n, unite) %}{{ nom }}{% if n %} ({{ n }} {{ unite }}{{ "s" if n > 1 }}){% endif %}{% endmacro %}
     {% set partent = [] %}{% set restent = [] %}
-    {% for cle, nom, nu, n, unite in (("cave", "ma cave actuelle", "ma cave", nb_vins, "ligne"), ("journal", "mon journal actuel", "mon journal", nb_mouvements, "mouvement"), ("carnet", "mon carnet actuel", "mon carnet", nb_notes, "note"), ("casiers", "mes casiers actuels", "mes casiers", nb_casiers, "casier"), ("carte", "ma carte des vins actuelle", "ma carte des vins", nb_carte, "vin"), ("parties", "mes parties à l'aveugle actuelles", "mes parties à l'aveugle", nb_parties, "partie"), ("autres", "mes autres bouteilles actuelles", "mes autres bouteilles", nb_autres, "ligne")) %}
+    {% for cle, nom, nu, n, unite in (("cave", "la cave actuelle", "la cave", nb_vins, "ligne"), ("journal", "le journal actuel", "le journal", nb_mouvements, "mouvement"), ("carnet", "le carnet actuel", "le carnet", nb_notes, "note"), ("casiers", "les casiers actuels", "les casiers", nb_casiers, "casier"), ("carte", "la carte des vins actuelle", "la carte des vins", nb_carte, "vin"), ("parties", "les parties à l'aveugle actuelles", "les parties à l'aveugle", nb_parties, "partie"), ("autres", "les autres bouteilles actuelles", "les autres bouteilles", nb_autres, "ligne")) %}
       {% if remplace[cle] %}{% set _ = partent.append(compte(nom, n, unite)) %}{% elif n and not envoi[cle] %}{% set _ = restent.append(nu) %}{% endif %}
     {% endfor %}
     <label class="case bandeau bandeau-alerte"><input type="checkbox" name="confirme" value="1"><span>
-      Je remplace {{ partent|join(", ") }}. C'est définitif.{% if restent %} Je garde {{ restent|join(", ") }}.{% endif %}
+      Remplacer {{ partent|join(", ") }}. C'est définitif.{% if restent %} À garder : {{ restent|join(", ") }}.{% endif %}
     </span></label>
     {% endif %}
     <button class="btn btn-primary" type="submit">Importer</button>

@@ -7,11 +7,11 @@
 <div x-data="sansReseau" x-on:hashchange.window="situer" x-on:cave-gardee.window="actualiser" x-cloak>
   <p class="reseau" x-bind:class="classeReseau" role="status"><span x-text="etatReseau"></span><a x-bind:href="retour" x-show="enLigne">Revenir à la cave</a><button class="lien" type="button" x-show="horsReseau" x-on:click="essayer" x-bind:disabled="essai">Réessayer</button></p>
 
-  <main class="page stack-m" x-show="surListe">
+  <main class="page etiq stack-m" x-show="surListe">
     <h1 class="visually-hidden">Cave</h1>
     <div class="empty" x-show="sansCopie">
-      <p>Cet appareil n'a pas de copie de ta cave.</p>
-      <p>Elle se fait toute seule dès que tu ouvres ta cave avec du réseau.</p>
+      <p>Pas de copie de la cave sur cet appareil.</p>
+      <p>Elle se fait à la première ouverture avec du réseau.</p>
     </div>
     <section class="groupe" x-show="aFile">
       <header><h2 x-text="titreFile"></h2><span x-text="compteFile"></span></header>
@@ -31,24 +31,24 @@
         <header><h2 x-text="groupe.titre"></h2><span x-text="groupe.compte"></span></header>
         <ul class="liste liste-vins">
           <template x-for="w in groupe.vins" x-bind:key="w.id">
-            <li><a x-bind:href="w.lien"><span class="liste-nom"><span><strong x-text="w.domaine"></strong> <span class="cuvee" x-text="w.suite"></span> <span class="millesime" x-text="w.millesime"></span></span><small x-bind:class="w.urgence" x-text="w.phrase"></small></span><span x-show="w.etoile">{{ etoile() }}</span><b><span x-text="w.stock"></span><span class="visually-hidden"> en cave</span></b></a></li>
+            <li><a x-bind:href="w.lien"><span class="annee" x-text="w.millesime"></span><span class="liste-nom"><span><strong x-text="w.domaine"></strong> <span class="cuvee" x-text="w.suite"></span></span><small x-bind:class="w.urgence" x-text="w.phrase"></small></span><span x-show="w.etoile">{{ etoile() }}</span><b><span x-text="w.stock"></span><span class="visually-hidden"> en cave</span></b></a></li>
           </template>
         </ul>
       </section>
     </template>
-    <div class="empty" x-show="rienTrouve"><p>Rien de tel dans ta cave.</p></div>
+    <div class="empty" x-show="rienTrouve"><p>Rien de tel en cave.</p></div>
   </main>
 
   <template x-if="vin">
     <main class="vin">
-      <div class="vin-tete" x-bind:class="vin.teinte">
-        <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
+      <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
+      <div class="vin-tete etiq" x-bind:class="vin.teinte">
         <p class="vin-millesime" x-show="vin.millesime" x-text="vin.millesime"></p>
         <h1 x-text="vin.domaine"></h1>
         <p x-text="vin.cuvee"></p>
         <p x-text="vin.lieu"></p>
       </div>
-      <div class="vin-corps">
+      <div class="vin-corps etiq">
         <p><strong x-text="vin.statut"></strong><br><span class="muted" x-text="vin.phrase"></span></p>
         <dl class="lignes">
           <template x-for="l in vin.lignes" x-bind:key="l.titre"><div><dt x-text="l.titre"></dt><dd class="vin-notes" x-text="l.texte"></dd></div></template>
@@ -66,7 +66,7 @@
     </main>
   </template>
 
-  <main class="page stack-m" x-show="surNouveau">
+  <main class="page etiq stack-m" x-show="surNouveau">
     <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
     <h1>Ajouter un vin</h1>
     <form class="saisie-champs" x-on:submit.prevent="rentrer" x-on:input="reconnaitre" novalidate>

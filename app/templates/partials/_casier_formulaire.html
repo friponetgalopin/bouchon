@@ -18,5 +18,5 @@
   {% if erreurs.casier %}<p class="bandeau bandeau-erreur" role="alert">{{ erreurs.casier }}</p>{% endif %}
   <div id="apercu">{% include "partials/_casier_apercu.html" %}</div>
   <button class="btn btn-primary large" type="submit">Enregistrer</button>
-  {% if id %}<button class="lien danger" type="button" hx-delete="/casiers/{{ id }}" hx-swap="none" hx-confirm="Supprimer le casier {{ c.nom }} ? Ses bouteilles restent dans ta cave, à ranger ailleurs.">Supprimer ce casier</button>{% endif %}
+  {% if id %}<button class="lien danger" type="button" hx-delete="/casiers/{{ id }}" hx-swap="none" hx-confirm="Supprimer le casier {{ c.nom }} ? Ses bouteilles restent en cave, à ranger ailleurs.">Supprimer ce casier</button>{% endif %}
 </form>

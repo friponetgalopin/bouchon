@@ -1,6 +1,6 @@
 <section id="code" class="profil-code">
   <p class="field-label">Ton code</p>
   <p><strong class="code-donne">{{ code }}</strong></p>
-  <button class="lien" type="button" aria-label="Changer mon code" hx-post="/profil/code" hx-target="#code" hx-swap="outerHTML" hx-disabled-elt="this" hx-confirm="Changer ton code ? L'ancien ne marchera plus, sur aucun appareil.">Changer</button>
-  <p class="muted small" role="status">{% if change %}Code changé. Note-le : l'ancien ne marche plus, et tes autres appareils le demanderont.{% else %}Il rouvre ta cave sur un autre appareil.{% endif %}</p>
+  <button class="lien" type="button" aria-label="Changer mon code" hx-post="/profil/code" hx-target="#code" hx-swap="outerHTML" hx-disabled-elt="this" hx-confirm="Changer de code ? L'ancien ne marchera plus, sur aucun appareil.">Changer</button>
+  <p class="muted small" role="status">{% if change %}Code changé. L'ancien ne marche plus, le nouveau est à saisir sur les autres appareils.{% else %}À garder : il rouvre la cave sur un autre appareil.{% endif %}</p>
 </section>

@@ -90,7 +90,7 @@ def _ligne(conn: sqlite3.Connection, cave: int, wine_id: int) -> tuple[dict, lis
     lignes = carte.lignes(conn, cave, garde.today())
     w = next((w for w in lignes if w["id"] == wine_id), None)
     if not w:
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+        raise HTTPException(404, "Ce vin n'est plus en cave.")
     return w, lignes
 
 

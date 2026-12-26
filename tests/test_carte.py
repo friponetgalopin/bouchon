@@ -72,7 +72,7 @@ def test_page_et_cave_vide(logged, conn, cave):
 def test_retirer_remettre_et_automatique(logged, conn, cave):
     i = ajouter(conn, cave, "Mas A")
     r = logged.post(f"/carte/vins/{i}", headers=HTMX)  # case décochée : rien n'est envoyé
-    assert "Gardé pour toi" in r.text and "0 vin</strong>" in r.text and "carte-maj" in r.headers["hx-trigger"]
+    assert "Hors carte" in r.text and "0 vin</strong>" in r.text and "carte-maj" in r.headers["hx-trigger"]
     assert "Mas A" not in logged.get("/carte/apercu").text
     logged.post(f"/carte/vins/{i}", data={"sur": "1"})
     assert lignes(conn, cave)["Mas A"]["choix"] == ""

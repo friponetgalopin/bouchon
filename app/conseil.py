@@ -8,6 +8,7 @@ from dataclasses import dataclass, field, replace
 from datetime import date
 
 from app import appellations, phrase
+from app.degustation import NOTES
 from app.garde import normaliser
 from app.gouts import SEUIL
 
@@ -26,7 +27,7 @@ PAR_BOUTEILLE = 3  # personnes, à deux verres chacune
 @dataclass(frozen=True)
 class Avis:
     points: float
-    motif: str  # titre du groupe dans « Pourquoi pas une autre ? », quand l'avis est défavorable
+    motif: str  # titre du groupe dans « Bouteilles écartées », quand l'avis est défavorable
     dit: str = ""
 
 
@@ -79,7 +80,7 @@ def accorder(w: dict, plat: phrase.Plat) -> list[Avis]:
     if poids:
         dire(30 * poids, "Couleur moins indiquée")
     else:
-        dire(-30, "Pas la bonne couleur", f"Ce n'est pas le type de vin que je servirais avec {nom}.")
+        dire(-30, "Pas la bonne couleur", f"Pas le type de vin habituel avec {nom}.")
 
     if w["profil"]:
         servis = [phrase.plats()[c] for morceau in w["profil"]["avec"].split(",") for c in phrase.lire_plats(morceau)]
@@ -87,86 +88,85 @@ def accorder(w: dict, plat: phrase.Plat) -> list[Avis]:
         rangs = [(plat.lignee.index(s.cle), s) for s in servis if s.cle in plat.lignee]
         if rangs:
             rang, servi = min(rangs, key=lambda r: r[0])
-            dit = "l'accord est un classique" if rang <= 1 else "ça va bien ensemble"
-            dire(22 - 6 * rang, "", f"Un {w['connue']} avec {servi.nom} : {dit}.")
+            dit = "Accord classique" if rang <= 1 else "Bon accord"
+            dire(22 - 6 * rang, "", f"{dit} avec {servi.nom}.")
 
     ecart = corps - plat.force
     if ecart >= 2:
-        dire(-8 * (ecart - 1), "Trop puissantes pour le plat", f"Elle est puissante et risque de couvrir {nom}.")
+        dire(-8 * (ecart - 1), "Trop puissantes pour le plat", f"Puissant, au risque de couvrir {nom}.")
     elif ecart <= -2:
-        dire(8 * (ecart + 1), "Trop légères pour le plat", f"Elle est légère : {nom} prendra le dessus.")
+        dire(8 * (ecart + 1), "Trop légères pour le plat", f"Léger, vite dominé par {nom}.")
     else:
-        dire(8 if ecart == 0 else 4, "", f"Ni trop légère ni trop puissante pour {nom}." if ecart == 0 else "")
+        dire(8 if ecart == 0 else 4, "", "De la même force que le plat." if ecart == 0 else "")
 
     if "iode" in traits:
         if tanin >= 2:
-            dire(-25, "Des tanins, mauvais avec l'iode", "Ses tanins prendraient un goût de métal avec l'iode.")
+            dire(-25, "Des tanins, mauvais avec l'iode", "Tanins métalliques avec l'iode.")
         elif acidite >= 4:
-            dire(8, "", "Sa vivacité joue le rôle du citron.")
+            dire(8, "", "Vif, comme un trait de citron.")
     if "saignant" in traits and tanin >= 3:
-        dire(8, "", "Ses tanins s'assouplissent avec la viande.")
+        dire(8, "", "Tanins assouplis par la viande.")
     if "gras" in traits and acidite >= 4:
-        dire(7, "", "Son acidité allège le gras du plat.")
+        dire(7, "", "L'acidité allège le gras du plat.")
     if "creme" in traits:
         if tanin >= 3:
-            dire(-12, "Des tanins, durs avec la crème", "Ses tanins durcissent avec la crème.")
+            dire(-12, "Des tanins, durs avec la crème", "Tanins durcis par la crème.")
         elif corps <= 2:
-            dire(-6, "Trop légères pour la crème", "Elle est un peu mince pour un plat à la crème.")
+            dire(-6, "Trop légères pour la crème", "Un peu mince pour la crème.")
         elif not tanin:
-            dire(8, "", "Elle est assez ronde pour tenir tête à la crème.")
+            dire(8, "", "Assez rond pour la crème.")
     if "epice" in traits:
         if tanin >= 4:
-            dire(-14, "Des tanins, durs avec le piment", "Le piment durcit ses tanins.")
+            dire(-14, "Des tanins, durs avec le piment", "Tanins durcis par le piment.")
         elif 1 <= sucre <= 3:
-            dire(10, "", "Sa pointe de douceur calme les épices.")
+            dire(10, "", "Une pointe de douceur, qui calme les épices.")
     if "acide" in traits:
         if acidite <= 2:
-            dire(-10, "Trop molles pour un plat acide", "Elle manque de fraîcheur pour un plat aussi acide.")
+            dire(-10, "Trop molles pour un plat acide", "Peu de fraîcheur pour un plat acide.")
         elif acidite >= 4:
-            dire(6, "", "Elle est assez vive pour un plat acide.")
+            dire(6, "", "Assez vif pour un plat acide.")
     if "amer" in traits and tanin >= 2:
-        dire(-12, "Des tanins, amers avec ce plat", f"Ses tanins deviennent amers avec {nom}.")
+        dire(-12, "Des tanins, amers avec ce plat", f"Tanins amers avec {nom}.")
     if "sel" in traits:
         if sucre >= 3:
-            dire(12, "", "Son sucre répond au sel du fromage.")
+            dire(12, "", "Le sucre répond au sel du fromage.")
         elif tanin >= 3:
-            dire(-10, "Des tanins, durs avec le sel", "Le sel du fromage durcit ses tanins.")
+            dire(-10, "Des tanins, durs avec le sel", "Tanins durcis par le sel du fromage.")
     if "cacao" in traits and sucre >= 3 and tanin >= 2:
-        dire(10, "", "Elle a la carrure et la douceur qu'il faut au chocolat.")
+        dire(10, "", "Assez charpenté et assez doux pour le chocolat.")
     if "sucre" in traits:
         if sucre >= 3 or (sucre == 2 and "fruits-rouges" in traits):  # un cabernet d'Anjou avec des fraises
-            dire(12, "", "Elle est aussi douce que le dessert.")
+            dire(12, "", "Aussi doux que le dessert.")
         else:
             dire(-35, "Trop sèches pour un dessert", "Un dessert sucré rend un vin sec maigre et acide.")
     elif "doux-possible" in traits:
         if sucre >= 3:
-            dire(10, "", f"Sa douceur est faite pour {nom}.")
+            dire(10, "", f"Vin doux, fait pour {nom}.")
     elif sucre == 2 and not traits & {"sel", "epice", "sucre-sale"}:
-        dire(-8, "Un peu douces pour ce plat", "Elle garde une pointe de douceur, à toi de voir.")
+        dire(-8, "Un peu douces pour ce plat", "Garde une pointe de douceur.")
     elif sucre >= 3 and not traits & {"sel", "sucre-sale"}:
-        dire(-20, "Trop sucrées pour un plat salé", "Elle est trop sucrée pour un plat salé.")
+        dire(-20, "Trop sucrées pour un plat salé", "Trop sucré pour un plat salé.")
     return avis
 
 
 def _garder(w: dict, d: phrase.Demande) -> list[Avis]:
     """Est-ce le moment d'ouvrir cette bouteille ?"""
-    estime = ", d'après son appellation" if w["estimee"] else ""
+    estime = ", d'après l'appellation" if w["estimee"] else ""
     double = 2 if d.urgent else 1
     match w["statut"]:
         case "Trop jeune":
-            return [Avis(-35, "Trop jeunes", f"Elle est trop jeune : attends plutôt {w['garde_debut']}{estime}.")]
+            return [Avis(-35, "Trop jeunes", f"Trop jeune, à ouvrir à partir de {w['garde_debut']}{estime}.")]
         case "Peut attendre":
             return [Avis(-15 if d.urgent else -3, "Peuvent attendre")]
         case "À point":
-            return [Avis(8, "", f"Elle est à point{estime}.")]
+            return [Avis(8, "", f"À point{estime}.")]
         case "Fin d'apogée":
-            return [
-                Avis(12 * double, "", f"C'est le bon moment : elle est à boire avant fin {w['garde_fin']}{estime}.")
-            ]
+            return [Avis(12 * double, "", f"À boire avant fin {w['garde_fin']}{estime}.")]
         case "À boire vite":
-            return [Avis(15 * double, "", f"Elle n'attendra plus longtemps{estime}, autant en profiter.")]
+            delai = "sans tarder" if w["reste"] < 0 else f"avant fin {w['garde_fin']}"
+            return [Avis(15 * double, "", f"À boire {delai}{estime}.")]
         case "Passé":
-            dit = f"Sa garde est dépassée depuis fin {w['garde_fin']} : goûte-la d'abord, avec une autre sous la main."
+            dit = f"Garde finie en {w['garde_fin']}. Goûter avant de servir, en prévoir une autre."
             return [Avis(-20 if d.occasion == "fete" else 0, "Garde dépassée", dit)]
     return []
 
@@ -188,18 +188,18 @@ def _occasion(w: dict, d: phrase.Demande, vins: list[dict]) -> list[Avis]:
     if rang is not None:
         chere, sage = rang >= 0.75, rang <= 0.5
         if d.occasion in ("fete", "amoureux") and chere:
-            avis.append(Avis(14, "", "C'est l'une des plus belles bouteilles de ta cave : l'occasion le mérite."))
+            avis.append(Avis(14, "", "Parmi les plus chères de la cave."))
         elif d.occasion == "fete" and sage:
             avis.append(Avis(-8, "Trop modestes pour l'occasion"))
         elif d.occasion in ("simple", "amis") and sage:
-            avis.append(Avis(8, "", "Tu peux l'ouvrir sans arrière-pensée : elle fait partie des moins chères."))
+            avis.append(Avis(8, "", "Parmi les moins chères de la cave."))
         elif chere and not w["etoile"]:
             avis.append(Avis(-16 if d.occasion == "simple" else -6, "À garder pour une grande occasion"))
     if d.budget is not None and prix(w) is None:
-        avis.append(Avis(-10, "Prix inconnu", "Je ne connais pas son prix : vérifie qu'elle entre dans ton budget."))
+        avis.append(Avis(-10, "Prix inconnu", "Prix inconnu, budget à vérifier."))
     besoin = bouteilles(d)
     if besoin > w["quantite"]:
-        dit = f"Il en faudrait {besoin} pour {d.personnes}, et tu en as {w['quantite']}."
+        dit = f"{besoin} bouteilles pour {d.personnes}, {w['quantite']} en cave."
         avis.append(Avis(-6 * min(3, besoin - w["quantite"]), "Pas assez de bouteilles", dit))
     return avis
 
@@ -207,15 +207,15 @@ def _occasion(w: dict, d: phrase.Demande, vins: list[dict]) -> list[Avis]:
 def _envie(w: dict, d: phrase.Demande) -> list[Avis]:
     corps, tanin, acidite, _ = structure(w)
     mesures = {
-        "leger": (corps <= 2, corps >= 4, "légère", "Plus puissantes que demandé"),
-        "corse": (corps >= 4, corps <= 2, "corsée", "Plus légères que demandé"),
-        "vif": (acidite >= 4, acidite <= 2, "vive", "Moins vives que demandé"),
-        "souple": (tanin <= 2, tanin >= 4, "souple", "Plus tanniques que demandé"),
+        "leger": (corps <= 2, corps >= 4, "Léger", "Plus puissantes que demandé"),
+        "corse": (corps >= 4, corps <= 2, "Corsé", "Plus légères que demandé"),
+        "vif": (acidite >= 4, acidite <= 2, "Vif", "Moins vives que demandé"),
+        "souple": (tanin <= 2, tanin >= 4, "Souple", "Plus tanniques que demandé"),
     }
     if d.style not in mesures:
         return []
     oui, non, mot, motif = mesures[d.style]
-    return [Avis(18, "", f"Elle est {mot}, comme tu veux.")] if oui else [Avis(-25, motif)] if non else []
+    return [Avis(18, "", f"{mot}, comme demandé.")] if oui else [Avis(-25, motif)] if non else []
 
 
 def bouteilles(d: phrase.Demande) -> int:
@@ -230,7 +230,7 @@ def _souvenirs(w: dict, d: phrase.Demande, journal: list[dict], jour: date) -> l
         deja = [p for p in phrase.lire_plats(m["commentaire"]) if p in d.plats]
         if deja:
             quand = f"{m['date'][8:]}/{m['date'][5:7]}/{m['date'][:4]}"
-            avis.append(Avis(9, "", f"Tu l'as déjà bue avec {phrase.plats()[deja[0]].nom}, le {quand}."))
+            avis.append(Avis(9, "", f"Déjà bu avec {phrase.plats()[deja[0]].nom}, le {quand}."))
             break
     if sorties and (jour - date.fromisoformat(sorties[0]["date"])).days in range(10):
         avis.append(Avis(-5, "Bues il y a quelques jours"))
@@ -248,11 +248,11 @@ def _gouts(w: dict) -> list[Avis]:
         return []
     points = max(-16, min(16, 14 * a.ecart))  # moins qu'un accord classique : le plat décide d'abord
     if a.note is not None:
-        dit = "Tu l'as déjà aimée." if points > 0 else "Tu l'as déjà goûtée, sans grand plaisir."
+        dit = f"Dans ton carnet : {NOTES[round(a.note)].lower()}."
     elif points > 0:
-        dit = f"D'après ton carnet, elle devrait te plaire{_traits(a.pour)}."
+        dit = f"Proche de tes meilleures notes{_traits(a.pour)}."
     else:
-        dit = f"D'après ton carnet, c'est moins ton style{_traits(a.contre)}."
+        dit = f"Loin de tes meilleures notes{_traits(a.contre)}."
     return [Avis(points, "" if points > 0 else "Moins à ton goût", dit)]
 
 
@@ -266,7 +266,7 @@ def noter(w: dict, d: phrase.Demande, vins: list[dict], journal: list[dict], jou
     accord = min(notes, key=lambda avis: sum(a.points for a in avis), default=[])
     autour = _garder(w, d) + _occasion(w, d, vins) + _envie(w, d) + _souvenirs(w, d, journal, jour) + _gouts(w)
     if not w["profil"]:
-        autour.append(Avis(-8, "Appellation inconnue", "Je ne connais pas son appellation : je me fie à sa couleur."))
+        autour.append(Avis(-8, "Appellation inconnue", "Appellation inconnue, jugé sur sa couleur seule."))
     return Note(w, accord, autour)
 
 
@@ -343,13 +343,11 @@ def service(w: dict, annee: int) -> str:
     if not w["profil"]:
         return ""
     degres, _, consigne = w["profil"]["servir"].partition(", ")
-    dit = f"Sers-la à {degres}."
+    dit = f"Servir à {degres}."
     if consigne == "à carafer jeune":
         milieu = (int(w["profil"]["debut"]) + int(w["profil"]["fin"])) / 2
         jeune = w["millesime"] and annee - w["millesime"] <= milieu
-        return (
-            f"{dit} Passe-la en carafe une heure avant." if jeune else f"{dit} Ouvre-la une heure avant, sans carafe."
-        )
+        return f"{dit} En carafe une heure avant." if jeune else f"{dit} Ouvrir une heure avant, sans carafe."
     if consigne == "à carafer":
-        return f"{dit} Passe-la en carafe une heure avant."
-    return f"{dit} Ouvre-la quelques heures à l'avance." if consigne else dit
+        return f"{dit} En carafe une heure avant."
+    return f"{dit} Ouvrir quelques heures avant." if consigne else dit

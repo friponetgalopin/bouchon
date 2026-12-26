@@ -131,7 +131,7 @@ def recevoir(g: Geste, conn=Depends(db.get_db), cave: int = Depends(current_cell
             wine_id = g.vin
             place_perdue = _bouger(conn, cave, g)
         else:
-            raise vins.MouvementRefuse("Choisis Boire ou Ajouter.")
+            raise vins.MouvementRefuse("Boire ou Ajouter.")
     except vins.MouvementRefuse as e:
         return JSONResponse({"detail": str(e)}, status_code=409)
     row = vins.un(conn, cave, wine_id) if wine_id else None

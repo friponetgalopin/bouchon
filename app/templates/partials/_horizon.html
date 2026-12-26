@@ -19,7 +19,7 @@
 {% if partiel %}<p id="horizon-annonce" class="visually-hidden" role="status" hx-swap-oob="true">{{ titre }}. {{ constats|join(" ") }}</p>{% endif %}
 {% if vide %}
 <h1>Garde</h1>
-<div class="empty"><p>Ta cave est vide. Ajoute des bouteilles pour voir quand les ouvrir.</p><p><a href="/">Aller à la cave</a></p></div>
+<div class="empty"><p>Cave vide. Les années à boire s'affichent dès la première bouteille.</p><p><a href="/">Remplir ma cave</a></p></div>
 {% else %}
 <header class="hz-tete">
   {% if lots or nb_achats %}
@@ -27,7 +27,7 @@
   {% for c in constats %}<p>{{ c }}</p>{% endfor %}
   {% else %}
   <h1>Aucune bouteille à placer</h1>
-  <p>Une bouteille prend sa place quand sa garde est connue. Renseigne l'appellation et le millésime, ou les années de garde.</p>
+  <p>Il manque l'appellation et le millésime, ou les années de garde.</p>
   {% endif %}
 </header>
 <form class="hz-corps" action="/horizon" method="get" hx-get="/partials/horizon" hx-trigger="change, submit">
@@ -37,7 +37,7 @@
       <button id="rythme-moins" class="btn btn-icone" type="button" aria-label="Une de moins par an" hx-get="/partials/horizon{{ moins }}"{% if rythme <= 1 %} disabled{% endif %}>{{ icone("moins") }}</button>
       <input id="rythme" name="rythme" type="text" inputmode="numeric" maxlength="3" autocomplete="off" value="{{ rythme }}">
       <button id="rythme-plus" class="btn btn-icone" type="button" aria-label="Une de plus par an" hx-get="/partials/horizon{{ plus }}"{% if rythme >= 365 %} disabled{% endif %}>{{ icone("plus") }}</button>
-      <p class="muted small">{% if reglage == "journal" %}Ce que tu as bu sur les 12 derniers mois.{% elif journal %}Tu en as bu {{ journal }} sur les 12 derniers mois. <button id="rythme-journal" class="lien" type="button" hx-get="/partials/horizon{{ au_journal }}">Reprendre ce rythme</button>{% elif reglage == "depart" %}Une par mois pour commencer : règle-le sur le tien.{% endif %}</p>
+      <p class="muted small">{% if reglage == "journal" %}Le rythme des 12 derniers mois.{% elif journal %}{{ journal }} bue{{ s(journal) }} sur les 12 derniers mois. <button id="rythme-journal" class="lien" type="button" hx-get="/partials/horizon{{ au_journal }}">Reprendre ce rythme</button>{% elif reglage == "depart" %}Une par mois, à régler.{% endif %}</p>
     </div>
     <p class="hz-legende small">
       {% for t in legende %}<span><i class="rond r-{{ classes.get(t, 'sans') }}"></i>{{ t|capitalize or "Type à préciser" }}</span>{% endfor %}
@@ -64,20 +64,20 @@
       {% endfor %}
     </div>
     {% if apres %}<p class="muted small">{{ apres }} bouteille{{ s(apres) }} rester{{ "ont" if apres > 1 else "a" }} en cave après {{ annees[-1][0].an }}.</p>{% endif %}
-    {% if estimes %}<p class="muted small">Garde estimée d'après l'appellation pour {{ estimes }} vin{{ s(estimes) }} sur {{ lots|length }}. Les années que tu saisis sur la page d'un vin passent toujours avant.</p>{% endif %}
+    {% if estimes %}<p class="muted small">Garde estimée d'après l'appellation pour {{ estimes }} vin{{ s(estimes) }} sur {{ lots|length }}.</p>{% endif %}
   </div>
   {% if periodes %}
   <section class="hz-achats" aria-labelledby="hz-achats-titre">
-    <h2 id="hz-achats-titre">Quoi racheter</h2>
-    <p class="muted small">Des vins à acheter maintenant, choisis d'après ta cave. Leur garde est une estimation.</p>
+    <h2 id="hz-achats-titre">À racheter</h2>
+    <p class="muted small">Garde estimée d'après l'appellation.</p>
     {% if nb_remplis %}
     {% if remplir == adresse %}<button id="hz-remplir" class="btn large" type="button" hx-get="/partials/horizon{{ retirer }}">Retirer les {{ nb_achats }} bouteilles</button>
-    {% else %}<button id="hz-remplir" class="btn btn-primary large" type="button" hx-get="/partials/horizon{{ remplir }}">Combler les creux avec {{ nb_remplis }} bouteilles</button>{% endif %}
+    {% else %}<button id="hz-remplir" class="btn btn-primary large" type="button" hx-get="/partials/horizon{{ remplir }}">Compter ces {{ nb_remplis }} bouteilles</button>{% endif %}
     {% endif %}
     {% for p in periodes %}
     <div class="hz-periode">
       <h3>{{ p.titre }}</h3>
-      <p class="small{{ ' muted' if p.reste else ' hz-ok' }}">{% if p.reste and p.reste < p.avant %}Il en manque encore {{ p.reste }} sur {{ p.avant }}.{% elif p.reste %}Il manque {{ p.reste }} bouteille{{ s(p.reste) }}.{% else %}Plus de creux.{% endif %}</p>
+      <p class="small{{ ' muted' if p.reste else ' hz-ok' }}">{% if p.reste and p.reste < p.avant %}Manque {{ p.reste }} sur {{ p.avant }}.{% elif p.reste %}Manque {{ p.reste }} bouteille{{ s(p.reste) }}.{% else %}Rien ne manque.{% endif %}</p>
       <ul>
         {% for c, n in p.vins %}
         {% set cle = c.achat.nom ~ "|" ~ c.type %}
@@ -98,7 +98,7 @@
 {% if frise %}
 <section class="hz-frise">
   <h2>Vin par vin</h2>
-  <p class="muted small">La bande claire est la garde du vin, la partie pleine les années où l'ouvrir.</p>
+  <p class="muted small">Bande claire : la garde. Partie pleine : les années où l'ouvrir.</p>
   <p class="hz-axe small muted" aria-hidden="true"><span>{{ annees[0][0].an }}</span><span>{{ annees[7][0].an }}</span><span>{{ annees[-1][0].an }}</span></p>
   <ul>{% for f in frise[:12] %}{{ bande(f) }}{% endfor %}</ul>
   {% if frise|length > 12 %}<details><summary>{{ "Voir les %d autres"|format(frise|length - 12) if frise|length > 13 else "Voir le dernier" }}</summary><ul>{% for f in frise[12:] %}{{ bande(f) }}{% endfor %}</ul></details>{% endif %}
@@ -106,9 +106,9 @@
 {% endif %}
 {% if a_cote.passes or a_cote.etoiles or a_cote.sans_garde %}
 <section class="hz-cote">
-  <h2>Pas comptées dans la projection</h2>
-  {{ a_cote_liste("Exceptionnelles", "À toi de choisir le jour", a_cote.etoiles) }}
-  {{ a_cote_liste("Garde terminée", "Goûte-les sans attendre", a_cote.passes) }}
+  <h2>Hors calcul</h2>
+  {{ a_cote_liste("Exceptionnelles", "Sans date", a_cote.etoiles) }}
+  {{ a_cote_liste("Garde terminée", "À goûter avant de servir", a_cote.passes) }}
   {{ a_cote_liste("Garde à renseigner", "Il manque l'appellation, le type ou le millésime", a_cote.sans_garde) }}
 </section>
 {% endif %}

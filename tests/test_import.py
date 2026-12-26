@@ -108,7 +108,7 @@ def test_import_xlsx_complet(logged, conn):
     assert "Cave : 2 lignes" in r.text and "Journal : 3 mouvements" in r.text and "introuvable" in r.text
     assert "confirme" not in r.text and not conn.execute("SELECT 1 FROM wine").fetchone()
     r = logged.post("/donnees/import", files=f)
-    assert "est rentré en cave" in r.text and "<dd>8</dd>" in r.text  # les chiffres du profil suivent
+    assert "Tableur importé" in r.text and "<dd>8</dd>" in r.text  # les chiffres du profil suivent
     # Le journal est un historique : les quantités restent celles de l'onglet Cave.
     assert [w["quantite"] for w in conn.execute("SELECT * FROM wine")] == [2, 6]
     m = conn.execute("SELECT date, mouvement, wine_id FROM movement ORDER BY id").fetchall()
@@ -121,8 +121,8 @@ def test_remplacer_demande_confirmation(logged, conn, cave):
     w = vin(conn, cave, domaine="Château Alpha", millesime=2015, quantite=3)
     logged.post(f"/vins/{w}/boire")
     f = xlsx(Cave=CAVE)
-    assert "ma cave actuelle (1 ligne)" in logged.post("/donnees/apercu", files=f).text
-    assert "Coche la case" in logged.post("/donnees/import", files=f).text
+    assert "la cave actuelle (1 ligne)" in logged.post("/donnees/apercu", files=f).text
+    assert "Case de confirmation à cocher" in logged.post("/donnees/import", files=f).text
     assert conn.execute("SELECT count(*) FROM wine").fetchone()[0] == 1
     logged.post("/donnees/import", files=f, data={"confirme": "1"})
     assert conn.execute("SELECT count(*) FROM wine").fetchone()[0] == 2
@@ -135,8 +135,8 @@ def test_journal_seul(logged, conn, cave):
     f = xlsx(Journal=JOURNAL)
     logged.post("/donnees/import", files=f)
     r = logged.post("/donnees/import", files=f, data={"mode": "ajouter"})
-    assert "3 doublon(s) ignoré(s)" in r.text
-    assert "Coche la case" in logged.post("/donnees/import", files=f, data={"mode": "remplacer"}).text
+    assert "Doublons ignorés : 3." in r.text
+    assert "Case de confirmation à cocher" in logged.post("/donnees/import", files=f, data={"mode": "remplacer"}).text
     assert conn.execute("SELECT count(*) FROM movement").fetchone()[0] == 3
     assert conn.execute("SELECT quantite FROM wine").fetchone()[0] == 3
 
@@ -178,5 +178,5 @@ def test_export_relu_a_l_identique(logged, conn, cave):
     tables = ("SELECT * FROM wine", "SELECT date, mouvement, vin, millesime, nombre, commentaire FROM movement")
     avant = [[tuple(x)[1:-1] for x in conn.execute(t)] for t in tables]
     r = logged.post("/donnees/import", files={"fichier": ("cave.xlsx", r.content)}, data={"confirme": "1"})
-    assert "est rentré en cave" in r.text
+    assert "Tableur importé" in r.text
     assert [[tuple(x)[1:-1] for x in conn.execute(t)] for t in tables] == avant

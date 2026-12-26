@@ -107,7 +107,7 @@ def test_corriger_vers_pas_rangee(conn, cave, mur):
     casiers.designer(conn, cave, m, None)
     assert ou(conn, cave, w) == "Mur A1" and casiers.quittee(conn, cave, m) == ""
     m = vins.mouvement(conn, cave, w, vins.SORTIE, 1, casiers.garde.today())
-    with pytest.raises(casiers.RangementRefuse, match="choisis une place"):
+    with pytest.raises(casiers.RangementRefuse, match="place à choisir"):
         casiers.designer(conn, cave, m, None)
     assert casiers.quittee(conn, cave, m) == "Mur A1"  # refus : rien n'a bougé
 
@@ -146,11 +146,11 @@ def test_retrecir_un_casier(logged, conn, cave, mur):
 
 
 def test_parcours(logged, conn, cave):
-    assert "Aucun casier pour l'instant" in logged.get("/casiers").text
+    assert "Aucun casier." in logged.get("/casiers").text
     r = logged.post("/casiers", data={"nom": "", "rangees": "x", "colonnes": "99", "par_place": "1"})
-    assert "Donne un nom" in r.text and "de 1 à 26" in r.text and "de 1 à 30" in r.text
+    assert "Nom à indiquer" in r.text and "de 1 à 26" in r.text and "de 1 à 30" in r.text
     assert logged.post("/casiers", data=MUR).headers["hx-retarget"] == "#plan"  # sinon la feuille se rouvre
-    assert "déjà un casier de ce nom" in logged.post("/casiers", data=MUR | {"nom": "mur"}).text
+    assert "Un casier porte déjà ce nom" in logged.post("/casiers", data=MUR | {"nom": "mur"}).text
     mur = casiers.tous(conn, cave)[0]["id"]
     w = vin(conn, cave, domaine="Mas d'Été", millesime=2019, quantite=3)
     assert "3 bouteilles à ranger" in logged.get("/casiers").text
@@ -163,7 +163,7 @@ def test_parcours(logged, conn, cave):
     assert "Mur A1, A2, A3" in logged.get("/partials/casiers?q=ete").text
     assert "Mur A1, A2, A3" in logged.get("/partials/bouchon/boire").text
     s = casiers.places(conn, cave)[w][1]["id"]
-    assert "Touche la nouvelle place" in logged.get(f"/casiers?deplacer={s}").text
+    assert "Nouvelle place de" in logged.get(f"/casiers?deplacer={s}").text
     r = logged.post(f"/casiers/places/{s}/boire", headers=FEUILLE)
     assert "Une bouteille bue" in r.text and "Mur A2" in r.text and r.headers["hx-trigger"] == "cave-maj"
     assert logged.post(f"/casiers/places/{s}/boire", headers=FEUILLE).status_code == 409  # double toucher

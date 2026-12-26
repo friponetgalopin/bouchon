@@ -7,24 +7,11 @@ from fastapi import APIRouter, Depends, Request
 
 from app import bilan, db, garde, vins
 from app.acces import current_cellar
+from app.web import MOIS_ENTIERS as MOIS
 from app.web import render
 
 router = APIRouter()
 PAQUET = 100
-MOIS = [
-    "janvier",
-    "février",
-    "mars",
-    "avril",
-    "mai",
-    "juin",
-    "juillet",
-    "août",
-    "septembre",
-    "octobre",
-    "novembre",
-    "décembre",
-]
 
 
 def _entier(texte: str, maxi: int) -> int | None:
@@ -42,7 +29,8 @@ def _annee(request: Request, conn=Depends(db.get_db), cave: int = Depends(curren
 
 
 def _cave(conn=Depends(db.get_db), cave: int = Depends(current_cellar)) -> dict:
-    return bilan.cave(*_lire(conn, cave), garde.today())
+    nom = conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"]
+    return {"nom": nom, **bilan.cave(*_lire(conn, cave), garde.today())}
 
 
 def _titre(m: dict) -> str:

@@ -81,7 +81,7 @@ def avis(request: Request, wine_id: int, conn=Depends(db.get_db), cave: int = De
     """Sur la page d'une bouteille : les notes déjà données, sinon ce que les goûts en disent."""
     row = vins.un(conn, cave, wine_id)
     if not row:
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+        raise HTTPException(404, "Ce vin n'est plus en cave.")
     jour = garde.today()
     w = vins.enrichir(row, jour)
     toutes = degustation.toutes(conn, cave)
@@ -132,7 +132,7 @@ def noter(
     if vin is not None:
         row = vins.un(conn, cave, vin)
         if not row:
-            raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+            raise HTTPException(404, "Ce vin n'est plus en cave.")
         d |= {c: row[c] for c in degustation.COPIES} | {"wine_id": row["id"]}
         d["plat"] = degustation.dernier_plat(conn, cave, vin, garde.today())
     return _formulaire(request, d, vin is not None, page=True)
@@ -168,10 +168,10 @@ async def saisie(request: Request) -> dict:
     brut = str(form.get("note", ""))
     note = int(brut) if brut in {str(n) for n in degustation.NOTES} else None
     if note is None:
-        erreurs["note"] = "Choisis un verre, ou « Bouteille abîmée »."
+        erreurs["note"] = "Un verre à choisir, ou « Bouteille abîmée »."
     jour = _date(str(form.get("date", "")))
     if not jour:
-        erreurs["date"] = "Choisis un jour passé, ou aujourd'hui."
+        erreurs["date"] = "Aujourd'hui ou un jour passé."
     vin = VIN_VIDE | {c: texte[c] for c in ("domaine", "cuvee", "appellation")}
     couleur = str(form.get("couleur", ""))
     vin["couleur"] = couleur if couleur in appellations.TYPES else ""
@@ -179,7 +179,7 @@ async def saisie(request: Request) -> dict:
         lu = int(millesime) if millesime.isascii() and millesime.isdigit() and len(millesime) == 4 else 0
         vin["millesime"] = lu if 1900 <= lu <= garde.today().year + 1 else None
         if vin["millesime"] is None:
-            erreurs["millesime"] = f"Entre une année de 1900 à {garde.today().year + 1}, ou laisse vide."
+            erreurs["millesime"] = f"Année de 1900 à {garde.today().year + 1} attendue, ou rien."
     ligne = {
         "date": jour,
         "note": note,
@@ -206,14 +206,14 @@ def _enregistre(message: str) -> Response:
 
 def _vin_inconnu(s: dict) -> None:
     if not s["vin"]["domaine"] and not s["vin"]["appellation"]:
-        s["erreurs"]["domaine"] = "Indique le domaine, ou au moins l'appellation."
+        s["erreurs"]["domaine"] = "Domaine ou appellation à indiquer."
 
 
 @router.post("/carnet")
 def ajouter(request: Request, s: dict = Depends(saisie), conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     row = vins.un(conn, cave, s["wine_id"]) if s["wine_id"] else None
     if s["wine_id"] and not row:
-        raise HTTPException(404, "Ce vin n'est plus dans ta cave.")
+        raise HTTPException(404, "Ce vin n'est plus en cave.")
     if row:
         s["vin"] = {c: row[c] for c in degustation.COPIES}
     else:
@@ -222,7 +222,7 @@ def ajouter(request: Request, s: dict = Depends(saisie), conn=Depends(db.get_db)
         d = {"id": None, "wine_id": s["wine_id"]} | s["tape"] | (s["vin"] if row else {})
         return _formulaire(request, d, bool(row), s["erreurs"])
     degustation.ajouter(conn, cave, s["wine_id"], s["vin"], s["ligne"])
-    return _enregistre("C'est noté")
+    return _enregistre("Note enregistrée")
 
 
 @router.post("/carnet/{tasting_id:int}")

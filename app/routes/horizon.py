@@ -41,7 +41,7 @@ def _periodes(conseils, achats, sans, avec) -> list[dict]:
     # Un achat choisi reste affiché même si un autre rythme ne le conseille plus.
     for c in achats:
         if (c.achat["nom"], c.type) not in connus:
-            c.achat |= {"periode": horizon.periode(c, annee), "raison": "tu l'as choisi"}
+            c.achat |= {"periode": horizon.periode(c, annee), "raison": "déjà choisi"}
             conseils = [*conseils, c]
     r = []
     for p, (debut, fin) in enumerate(horizon.PERIODES):

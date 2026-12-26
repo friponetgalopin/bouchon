@@ -81,7 +81,7 @@ document.addEventListener("alpine:init", () => {
     get horsReseau() { return !this.enLigne; },
     get classeReseau() { return this.enLigne ? "revenu" : ""; },
     get etatReseau() {
-      if (this.enLigne) return this.copie && !this.aFile ? "Réseau revenu, ta cave est à jour" : "Réseau revenu";
+      if (this.enLigne) return this.copie && !this.aFile ? "Réseau revenu, cave à jour" : "Réseau revenu";
       if (!this.copie) return "Sans réseau";
       const d = new Date(this.copie.le);
       const heure = d.toLocaleTimeString("fr", { hour: "2-digit", minute: "2-digit" });
@@ -157,7 +157,7 @@ document.addEventListener("alpine:init", () => {
       try {
         await horsLigne.noter({ ...geste, cave: this.copie.cave });
       } catch {
-        horsLigne.toast("Cet appareil n'a pas pu garder ce mouvement. Vérifie qu'il lui reste de la place.");
+        horsLigne.toast("Cet appareil n'a pas pu garder ce mouvement. Mémoire peut-être pleine.");
         return false;
       }
       await this.relire();
@@ -172,7 +172,7 @@ document.addEventListener("alpine:init", () => {
       const rang = ranger(w, this.gestes);
       const sorties = this.sorties(rang);
       const lignes = [
-        ["En cave", bouteilles(w.stock)], ["Place", dire(rang.places)], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["En bouche", w.gout], ["À table", w.avec], ["Service", w.servir], ["Notes", w.notes],
+        ["En cave", bouteilles(w.stock)], ["Casier", dire(rang.places)], ["Type", w.couleur.charAt(0).toUpperCase() + w.couleur.slice(1)], ["En bouche", w.gout], ["À table", w.avec], ["Service", w.servir], ["Notes", w.notes],
       ];
       return {
         ...w,
@@ -213,7 +213,7 @@ document.addEventListener("alpine:init", () => {
       const dernier = this.gestes.findLast((g) => g.vin === this.vin.id && !g.refus);
       this.fait = "";
       if (dernier) await this.annuler(dernier.n);
-      else horsLigne.toast("Ce mouvement est déjà enregistré. Reviens à la cave pour le corriger.");
+      else horsLigne.toast("Ce mouvement est déjà enregistré. Il se corrige depuis la cave.");
     },
 
     // ——— un nouveau vin ———
@@ -226,7 +226,7 @@ document.addEventListener("alpine:init", () => {
       const meme = (this.copie?.vins ?? []).some(
         (w) => cle(w.domaine) === cle(c.domaine) && cle(w.cuvee) === cle(c.cuvee) && String(w.millesime ?? "") === c.millesime.trim(),
       );
-      this.connu = meme ? "Tu as déjà ce vin : ces bouteilles s'y ajouteront." : "";
+      this.connu = meme ? "Déjà en cave : ces bouteilles s'y ajouteront." : "";
     },
     async rentrer(event) {
       const form = event.target;
@@ -234,9 +234,9 @@ document.addEventListener("alpine:init", () => {
       const annee = Number(champs.millesime);
       const max = new Date().getFullYear() + 1;
       this.erreurs = {
-        domaine: champs.domaine ? "" : "Indique le domaine.",
-        millesime: !champs.millesime || (annee >= 1900 && annee <= max) ? "" : `Entre une année de 1900 à ${max}.`,
-        quantite: /^[1-9]\d*$/.test(champs.quantite) ? "" : "Indique au moins 1 bouteille.",
+        domaine: champs.domaine ? "" : "Domaine à indiquer.",
+        millesime: !champs.millesime || (annee >= 1900 && annee <= max) ? "" : `Année de 1900 à ${max} attendue.`,
+        quantite: /^[1-9]\d*$/.test(champs.quantite) ? "" : "Au moins 1 bouteille.",
       };
       if (Object.values(this.erreurs).some(Boolean)) return;
       const nom = [champs.domaine, champs.cuvee && `– ${champs.cuvee}`, champs.millesime].filter(Boolean).join(" ");

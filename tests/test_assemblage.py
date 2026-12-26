@@ -36,7 +36,7 @@ def test_bue_depuis_le_conseil_puis_annulee(logged, conn, cave, rangee):
     assert "Prise en <strong>Mur A3</strong>" in r.text and f"/carnet/noter?vin={pauillac}" in r.text
     assert etat(conn, cave, pauillac) == (2, 2, 1)
     assert 'value="le gigot"' in logged.get(f"/carnet/noter?vin={pauillac}").text  # le plat suit dans le carnet
-    assert "Domaine Pradel" in logged.get("/carnet").text and "à noter" in logged.get("/carnet").text
+    assert "Domaine Pradel" in logged.get("/carnet").text and "À noter" in logged.get("/carnet").text
     logged.post(f"/mouvements/{re.search(r'/mouvements/([0-9]+)/annuler', r.text)[1]}/annuler", headers=HTMX)
     assert etat(conn, cave, pauillac) == (3, 3, 0)
     assert "à noter" not in logged.get("/carnet").text
@@ -90,9 +90,9 @@ def test_le_conseil_tient_compte_du_carnet(logged, conn, cave, rangee):
         logged.post("/carnet", data=saisie, headers=HTMX)
     tous = {w["id"]: w for w in degustation.juger(conn, cave, vins.tous(conn, cave, garde.today()), 2026)}
     dits = {n: conseil._gouts(tous[rangee[n]]) for n in ("Joly", "Pradel")}
-    assert dits["Joly"][0].points > 0 and "devrait te plaire" in dits["Joly"][0].dit
-    assert dits["Pradel"][0].points < 0 and "moins ton style" in dits["Pradel"][0].dit
-    assert "ton carnet" in logged.get("/conseil?q=charcuterie").text
+    assert dits["Joly"][0].points > 0 and "Proche de tes meilleures notes" in dits["Joly"][0].dit
+    assert dits["Pradel"][0].points < 0 and "Loin de tes meilleures notes" in dits["Pradel"][0].dit
+    assert "Proche de tes meilleures notes" in logged.get("/conseil?q=charcuterie").text
 
 
 def test_chaque_page_est_dans_un_seul_onglet(logged, conn, cave, rangee):

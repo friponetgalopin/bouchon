@@ -70,12 +70,12 @@ def _difference(n: conseil.Note, premier: conseil.Note) -> str:
         return {"bulles": "Des bulles", "doux": "Un vin doux"}.get(v["couleur"], f"En {v['couleur']}")
     ecart = conseil.structure(v)[0] - conseil.structure(p)[0]
     if ecart:
-        return "Plus corsée" if ecart > 0 else "Plus légère"
+        return "Plus corsé" if ecart > 0 else "Plus léger"
     if (conseil.prix(v) or 0) < 0.8 * (conseil.prix(p) or 0) and conseil.prix(v):
-        return "Moins chère"
+        return "Moins cher"
     if v["statut"] in garde.URGENTS and p["statut"] not in garde.URGENTS:
-        return "Plus pressée"
-    return "Dans le même esprit"
+        return "À boire plus tôt"
+    return "Du même style"
 
 
 def _deux_autres(notes: list[conseil.Note], premier: conseil.Note, d: phrase.Demande) -> list[tuple[str, conseil.Note]]:
@@ -98,15 +98,15 @@ def _envies(
         return []
     force, cout = conseil.structure(premier.vin)[0], conseil.prix(premier.vin)
     forces = [conseil.structure(n.vin)[0] for n in autres]
-    envies = [("Une autre", _lien(params, pas=premier.vin["id"]))]
+    envies = [("Un autre vin", _lien(params, pas=premier.vin["id"]))]
     if force > 2 and min(forces) <= 2 and d.style != "leger":
-        envies.append(("Plus légère", _lien(params, style="leger")))
+        envies.append(("Plus léger", _lien(params, style="leger")))
     if force < 4 and max(forces) >= 4 and d.style != "corse":
-        envies.append(("Plus corsée", _lien(params, style="corse")))
+        envies.append(("Plus corsé", _lien(params, style="corse")))
     if cout:
         plafond = (cout - 1) // 100 * 100
         if any(conseil.prix(n.vin) is not None and conseil.prix(n.vin) <= plafond for n in autres):
-            envies.append(("Moins chère", _lien(params, budget=plafond)))
+            envies.append(("Moins cher", _lien(params, budget=plafond)))
     if d.occasion in ("fete", "amoureux") and not d.etoile and any(w["etoile"] and w["quantite"] for w in tous):
         envies.append(("Un vin exceptionnel", _lien(params, etoile=1)))
     return envies

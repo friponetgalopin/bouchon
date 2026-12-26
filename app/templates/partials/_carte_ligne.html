@@ -4,7 +4,7 @@
     <input id="sur-{{ w.id }}" type="checkbox" name="sur" value="1" data-bascule hx-post="/carte/vins/{{ w.id }}" hx-trigger="change" hx-target="#choix-{{ w.id }}" hx-swap="outerHTML"{% if w.sur %} checked{% endif %}>
     <span><strong>{{ w.domaine or w.cuvee or "Domaine à compléter" }}</strong>{% if w.domaine and w.cuvee %}, {{ w.cuvee }}{% endif %}{% if w.millesime %} <span class="millesime">{{ w.millesime }}</span>{% endif %}
       <small>{{ w.appellation or w.region }}</small>
-      {% if not w.sur %}<small class="choix-raison">{{ w.raison if not w.choix else "Gardé pour toi" }}</small>{% elif w.mot %}<small>« {{ w.mot }} »</small>{% endif %}</span>
+      {% if not w.sur %}<small class="choix-raison">{{ w.raison if not w.choix else "Hors carte" }}</small>{% elif w.mot %}<small>« {{ w.mot }} »</small>{% endif %}</span>
     {% if w.etoile %}{{ etoile() }}{% endif %}
   </label>
   {% if w.sur %}

@@ -101,7 +101,7 @@ def test_aucun_vin_pour_le_plat_principal(logged, conn, cave):
     vin(conn, cave, domaine="Castel", appellation="Sauternes", couleur="doux", millesime=2015, quantite=2)
     page = unescape(logged.get("/repas", params={"menu": "gigot\nroquefort", "convives": 2, "nombre": 1}).text)
     gigot, roquefort = page.split('id="plat-2"')
-    assert "Rien dans ta cave pour ce plat. Chez un caviste, demande plutôt" in gigot
+    assert "Rien en cave pour ce plat. À demander au caviste" in gigot
     assert "Castel" in roquefort
 
 
@@ -121,7 +121,7 @@ def test_la_recherche_trouve_le_meilleur_repas(conn, cave):
 def test_bouteilles_et_stock(conn, cave):
     w = vin(conn, cave, domaine="X", appellation="Médoc", garde_fin=2030, quantite=2)
     _, table, etapes = servir(conn, cave, "gigot", convives=8)
-    assert "Il en faudrait 3 pour 8, et tu en as 2." in etapes[0].raisons
+    assert "3 bouteilles pour 8, 2 en cave." in etapes[0].raisons
     assert [(v["id"], n) for v, n, _ in repas.sorties(table, etapes)] == [(w, 2)]
 
 
@@ -141,14 +141,14 @@ def test_page(logged, conn, cave):
         assert r.status_code == 200, p
         return unescape(r.text)
 
-    assert "Ta cave est vide" in page()
-    assert "Chez un caviste" in page(menu="huîtres, gigot")
+    assert "Cave vide" in page()
+    assert "À demander au caviste" in page(menu="huîtres, gigot")
     remplir(conn, cave)
     assert "Réveillon" in page()
     r = page(menu=REVEILLON + " pour 10")
-    assert 'value="10"' in r and "Avant de passer à table" in r and "Combien de vins ?" in r
-    assert "c'est beaucoup" in page(menu=REVEILLON, convives="2")
-    assert "Je ne connais pas « licorne »" in page(menu="licorne")
+    assert 'value="10"' in r and "Service" in r and "Nombre de vins" in r
+    assert "bouteilles pour 2. <a" in page(menu=REVEILLON, convives="2")
+    assert "« licorne » : plat inconnu" in page(menu="licorne")
     assert "Remis dans l'ordre" in page(menu="bûche, gigot")
     assert "Il est préparé comment ?" in page(menu="poisson, gigot")
     # Valeurs inventées dans l'URL.

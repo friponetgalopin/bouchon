@@ -117,10 +117,10 @@ def test_partie_seul_du_debut_a_la_note(logged, conn, garnie):
     for _ in range(total - 1):
         r = _repondre(logged, conn, garnie, partie_id)
         assert "Bien vu" in r.text
-    assert "Voir ma note" in r.text
+    assert "Voir le score" in r.text
     page = logged.get(f"/aveugle/{partie_id}").text
     assert f'<span class="bilan-note">{total - 1}</span> sur {total}' in page
-    assert "Ce que tu reconnais" in logged.get("/aveugle").text
+    assert "Bonnes réponses" in logged.get("/aveugle").text
 
 
 def test_double_envoi_ou_choix_inconnu_ne_comptent_pas(logged, conn, garnie):
@@ -144,7 +144,7 @@ def test_a_table_rien_ne_fuit_avant_la_fin(logged, conn, garnie):
     partie_id = _nouvelle(logged, "/aveugle/table", vin=cible, joueurs="Léa, <b>Karim</b>,")
     url = f"/aveugle/{partie_id}"
     passage = logged.get(url).text
-    assert "Passe le téléphone à Léa" in passage and "Mas Bleu" not in passage
+    assert "Au tour de Léa" in passage and "Mas Bleu" not in passage
     assert "Mas Bleu" not in logged.get(url + "?devoiler=1").text
     assert "Mas Bleu" not in logged.get("/aveugle").text
     total = len(aveugle.questions(_donnees(conn, partie_id, garnie)))
@@ -153,7 +153,7 @@ def test_a_table_rien_ne_fuit_avant_la_fin(logged, conn, garnie):
     logged.post(url + "/revenir", data={"joueur": 0, "rang": 1})
     for _ in range(total):
         r = _repondre(logged, conn, garnie, partie_id)
-    assert "Passe le téléphone à &lt;b&gt;Karim" in r.text
+    assert "Au tour de &lt;b&gt;Karim" in r.text
     for _ in range(total):
         r = _repondre(logged, conn, garnie, partie_id, juste=False)
     assert "Dévoiler la bouteille" in r.text and "Mas Bleu" not in r.text
@@ -162,17 +162,17 @@ def test_a_table_rien_ne_fuit_avant_la_fin(logged, conn, garnie):
 
 
 def test_refus_de_cacher(logged, conn, garnie):
-    assert "Choisis une bouteille" in logged.post("/aveugle/table", data={"vin": "abc"}).text
+    assert "Bouteille à choisir" in logged.post("/aveugle/table", data={"vin": "abc"}).text
     r = logged.post("/aveugle/table", data={"vin": "1", "joueurs": ",".join("abcdefghi")})
     assert r.status_code == 400 and "8 personnes au plus" in r.text
     assert logged.get("/aveugle/table").headers["cache-control"] == "no-store"
 
 
 def test_cave_trop_petite(logged, conn, cave):
-    assert "Tu en as 0" in logged.get("/aveugle").text
-    assert "Aucune bouteille à cacher" in logged.get("/aveugle/table").text
+    assert "0 en cave" in logged.get("/aveugle").text
+    assert "Aucune bouteille d'appellation reconnue" in logged.get("/aveugle/table").text
     r = logged.post("/aveugle")
-    assert r.status_code == 400 and "Il faut au moins 3 vins" in r.text
+    assert r.status_code == 400 and "3 vins d&#39;appellation reconnue" in r.text
 
 
 def test_bilan_lisible_apres_suppression_du_vin(logged, conn, garnie):

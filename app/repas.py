@@ -63,19 +63,19 @@ def _suite(avant: dict, apres: dict, moment: int) -> list[Avis]:
     if sucre_ap >= 3:
         return avis  # un vin doux peut suivre n'importe quoi
     if sucre_av >= 3:
-        dit = "Elle vient après un vin doux : prévois de l'eau et du pain entre les deux."
-        return [Avis(-15, "ça ferait un vin sec après un vin doux", dit)]
+        dit = "Après un vin doux : de l'eau et du pain entre les deux."
+        return [Avis(-15, "un vin sec après un vin doux", dit)]
     if avant["couleur"] == "rouge" and apres["couleur"] != "rouge":
         au_fromage = moment == menu.FROMAGE  # un blanc au fromage après le rouge du plat, c'est courant
-        dit = "" if au_fromage else "Elle vient après un rouge : un verre propre et un peu d'eau avant."
+        dit = "" if au_fromage else "Après un rouge : un verre propre et un peu d'eau."
         nom = {"bulles": "des bulles"}.get(apres["couleur"], f"un {apres['couleur']}")
-        return [Avis(-3 if au_fromage else -12, f"ça ferait {nom} après un rouge", dit)]
+        return [Avis(-3 if au_fromage else -12, f"{nom} après un rouge", dit)]
     if force_ap < force_av:
         ecart = force_av - force_ap
-        dit = "Elle paraîtra légère après la précédente." if ecart >= 2 else ""
-        avis.append(Avis(-4 * ecart, "ça ferait un vin plus léger après un plus puissant", dit))
+        dit = "Paraîtra léger après le vin précédent." if ecart >= 2 else ""
+        avis.append(Avis(-4 * ecart, "un vin plus léger après un plus puissant", dit))
     if avant["couleur"] == apres["couleur"] and (apres["millesime"] or 0) - (avant["millesime"] or 9999) > 5:
-        avis.append(Avis(-4, "ça ferait un vin jeune après un vieux"))
+        avis.append(Avis(-4, "un vin jeune après un vieux"))
     return avis
 
 
@@ -90,14 +90,14 @@ def _placer(table: Table, choix: tuple[Note | None, ...], n: Note) -> list[Avis]
     if rangs:
         # Un vin par plat demandé : on ne ressert le même que si rien d'autre ne va.
         cout = -25 if table.nombre >= len(table.services) else -5
-        dit = f"C'est le vin déjà servi avec {table.services[rangs[-1]].nom}."
-        avis.append(Avis(cout, "ça ferait deux fois le même vin", dit))
+        dit = f"Déjà servi avec {table.services[rangs[-1]].nom}."
+        avis.append(Avis(cout, "deux fois le même vin", dit))
     elif w["profil"] and any(v["connue"] == w["connue"] for _, v in servis):
-        avis.append(Avis(-8, "ça ferait deux fois la même appellation"))
+        avis.append(Avis(-8, "deux fois la même appellation"))
     besoin = a_ouvrir(w, table.verres(i) + sum(table.verres(j) for j in rangs))
     if besoin > w["quantite"]:
-        dit = f"Il en faudrait {besoin} pour {table.convives}, et tu en as {w['quantite']}."
-        avis.append(Avis(-12 * min(3, besoin - w["quantite"]), f"il en faudrait {besoin}", dit))
+        dit = f"{besoin} bouteilles pour {table.convives}, {w['quantite']} en cave."
+        avis.append(Avis(-12 * min(3, besoin - w["quantite"]), "pas assez de bouteilles", dit))
     return avis
 
 
@@ -170,12 +170,12 @@ def _regret(table: Table, choix: tuple[Note | None, ...], i: int, meilleur: Note
     if not choix[i] or meilleur.points - choix[i].points <= 3:
         return ""
     ailleurs = [j for j, n in enumerate(choix) if j != i and n and n.vin["id"] == meilleur.vin["id"]]
-    debut = f"{nom_court(meilleur.vin)} irait encore mieux ici, mais"
+    debut = f"Meilleur accord sur ce plat : {nom_court(meilleur.vin)}."
     if ailleurs:
-        return f"{debut} je garde cette bouteille pour {table.services[ailleurs[0]].nom}."
+        return f"{debut} Gardé pour {table.services[ailleurs[0]].nom}."
     essai = (*choix[:i], meilleur, *choix[i + 1 :])
     if _differents(essai) > table.nombre:
-        return f"{debut} ça ferait un vin de plus."
+        return f"{debut} Écarté : un vin de plus."
     suivant = next((j for j in range(i + 1, len(essai)) if essai[j]), i)
     couts = [
         a
@@ -184,7 +184,7 @@ def _regret(table: Table, choix: tuple[Note | None, ...], i: int, meilleur: Note
         if a not in _placer(table, choix[:j], choix[j])
     ]
     pire = min(couts, key=lambda a: a.points, default=None)
-    return f"{debut} {pire.motif}." if pire else ""
+    return f"{debut} Écarté : {pire.motif}." if pire else ""
 
 
 def servir(
@@ -239,10 +239,10 @@ def preparer(w: dict, annee: int) -> tuple[int, str]:
         return 0, ""
     degres, geste = int(m[1]), m[2]
     avance = 240 if "quelques heures" in geste else 60 if "une heure" in geste else 0
-    froid, au_frais = (180, "Au frigo 3 h avant") if degres <= 9 else (90, "Au frigo 1 h 30 avant")
+    froid, au_frais = (180, "3 h au frais") if degres <= 9 else (90, "1 h 30 au frais")
     if degres <= 13:
-        return max(froid, avance), f"{au_frais}, pour la servir à {degres}\u00a0°C. {geste}".strip()
-    return avance, f"{geste} À servir à {degres}\u00a0°C.".strip()
+        return max(froid, avance), f"{au_frais}, servir à {degres}\u00a0°C. {geste}".strip()
+    return avance, f"{geste} Servir à {degres}\u00a0°C.".strip()
 
 
 def bon_nombre(convives: int) -> int:

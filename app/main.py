@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -24,7 +24,7 @@ from app.routes import (
     hors_ligne,
     repas,
 )
-from app.web import STATIC, is_htmx, render
+from app.web import STATIC, is_htmx, perimee, render
 
 # Tout est servi par l'application elle-même : aucun CDN, aucun script ni style inline.
 CSP = "; ".join(
@@ -77,7 +77,8 @@ app.middleware("http")(acces.gate)  # déclaré avant headers() : les refus reç
 
 @app.middleware("http")
 async def headers(request: Request, call_next):
-    response = await call_next(request)
+    # HX-Refresh : htmx recharge la page entière, avec ses nouveaux styles.
+    response = Response(headers={"HX-Refresh": "true"}) if perimee(request) else await call_next(request)
     h = response.headers
     h["Content-Security-Policy"] = CSP
     h["X-Content-Type-Options"] = "nosniff"
@@ -107,7 +108,7 @@ async def crash(request: Request, exc: Exception):  # jamais de trace affichée 
 
     logging.getLogger("app").exception("Erreur non gérée sur %s", request.url.path)
     if is_htmx(request):
-        return PlainTextResponse("Un pépin de notre côté. Réessaie dans un instant.", status_code=500)
+        return PlainTextResponse("La page n'a pas pu s'ouvrir. Réessayer dans un instant.", status_code=500)
     return render(request, "erreur.html", status_code=500, code=500)
 
 
@@ -145,8 +146,8 @@ def manifest():
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#FAF6F0",
-        "theme_color": "#FAF6F0",
+        "background_color": "#26352A",
+        "theme_color": "#26352A",
         "icons": icons,
     }
     return JSONResponse(data, media_type="application/manifest+json")

@@ -4,33 +4,28 @@
    découper en css/<couche>.css chargés dans cet ordre par base.html. */
 @layer reset, tokens, base, layout, components, utilities;
 
-@font-face {
-  font-family: "Inter";
-  src: url("../fonts/inter.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Fraunces";
-  src: url("../fonts/fraunces.woff2") format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
+@font-face { font-family: "Jacques François"; src: url("../fonts/jacques-francois.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-sans-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-sans-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url("../fonts/alegreya-sans-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Pinyon Script"; src: url("../fonts/pinyon-script.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 @layer tokens {
   :root {
     color-scheme: light;
-    /* Charte « Cave » */
+    /* Charte « Étiquette » : du papier collé sur du verre bouteille */
+    --color-verre: #26352a;
+    --color-verre-dark: #18231b;    /* barre du bas */
+    --color-verre-ink: #c3cdbd;     /* texte posé sur le verre */
     --color-accent: #6e1e3a;        /* lie-de-vin */
     --color-accent-dark: #521329;
-    --color-brass: #b08d57;         /* laiton : filets, rarement */
-    --color-ink: #2b2a2e;           /* anthracite */
-    --color-mute: #6b6570;          /* ardoise */
-    --color-paper: #faf6f0;         /* crème */
-    --color-surface: #ffffff;
-    --color-line: #e8dfd3;          /* pierre */
-    --color-input: #f2ece3;
+    --color-brass: #a5853f;         /* filet doré de l'étiquette */
+    --color-ink: #1c1c1c;
+    --color-mute: #5d5d55;
+    --color-paper: #fdfdfb;         /* papier */
+    --color-surface: #fdfdfb;
+    --color-line: #d8d8cd;
+    --color-input: #f0f0e8;
     --color-cork: #d3a978;          /* liège : le bouchon et l'étoile, rien d'autre */
     --color-cork-dark: #9a6b3c;
     --color-brand: #4a2410;         /* étoile marquée au fer */
@@ -42,14 +37,15 @@
     --point-bg: #ddedd9;    --point-ink: #2f6a2f;    --point: #3f8a3f;
     --attendre-bg: #d6eef2; --attendre-ink: #14636f; --attendre: #2ba3b5;
     --jeune-bg: #dfe4f5;    --jeune-ink: #36479a;    --jeune: #4459b8;
-    --sans-bg: #f2ece3;     --sans-ink: #6b6570;     --sans: #c9bfb2;
+    --sans-bg: #f0f0e8;     --sans-ink: #6b6570;     --sans: #c9bfb2;
     --color-danger: var(--vite-ink);
 
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-title: "Fraunces", Georgia, serif;
+    --font-sans: "Alegreya Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-title: "Jacques François", Georgia, serif;
+    --font-script: "Pinyon Script", cursive;   /* le nom de la cave, rien d'autre */
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-    --step--1: 0.8125rem;   /* 13px */
-    --step-0: 1rem;          /* 16px : jamais moins sur un champ (zoom iOS) */
+    --step--1: 0.9375rem;   /* 15px : Alegreya Sans est petite de corps */
+    --step-0: 1.0625rem;     /* 17px : jamais moins de 16 sur un champ (zoom iOS) */
     --step-1: 1.25rem;
     --step-2: 1.5rem;
     --step-3: 2.125rem;
@@ -61,8 +57,8 @@
     --space-5: 2.5rem;
     --space-6: 4rem;
 
-    --radius: 10px;
-    --radius-card: 12px;
+    --radius: 2px;
+    --radius-card: 2px;
     --tap: 44px;             /* cible tactile minimale */
     --page: 72rem;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -80,17 +76,18 @@
   html { -webkit-text-size-adjust: 100%; }
   body {
     min-height: 100svh;
-    background: var(--color-paper);
+    background: var(--color-verre);
     color: var(--color-ink);
-    font: var(--step-0) / 1.55 var(--font-sans);
+    font-synthesis: none;
+    font: 400 var(--step-0) / 1.45 var(--font-sans);
     font-variant-numeric: lining-nums tabular-nums;
     -webkit-font-smoothing: antialiased;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   }
-  h1, h2 { font-family: var(--font-title); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+  h1, h2 { font-family: var(--font-title); font-weight: 400; text-wrap: balance; }
   h1 { font-size: var(--step-3); line-height: 1.1; color: var(--color-accent); }
   h2 { font-size: var(--step-2); line-height: 1.2; }
-  h3 { font-size: var(--step-1); font-weight: 600; }
+  h3 { font-size: var(--step-1); font-weight: 700; }
   a { color: var(--color-accent); text-underline-offset: 3px; }
   a:hover { color: var(--color-accent-dark); }
   ul { list-style: none; }
@@ -147,7 +144,7 @@
   .spinner { width: 1em; height: 1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { rotate: 1turn; } }
 
-  .empty { border-radius: var(--radius-card); padding: var(--space-5); text-align: center; color: var(--color-mute); border: 1px dashed var(--color-line); }
+  .empty { border-radius: var(--radius-card); padding: var(--space-5); text-align: center; color: var(--color-mute); }
 }
 
 @layer utilities {

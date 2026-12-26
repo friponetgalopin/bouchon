@@ -12,7 +12,7 @@
 
 @layer layout {
   .carnet { display: grid; gap: var(--space-5); & > *, & .carnet-corps > * { min-width: 0; } }
-  .carnet-tete { display: grid; gap: var(--space-2); justify-items: start; & .btn { margin-top: var(--space-2); } }
+  .carnet-tete { display: grid; gap: var(--space-2); justify-items: center; & .btn { margin-top: var(--space-2); } }
   .carnet-corps { display: grid; gap: var(--space-5); align-items: start; }
   .noter, .noter-form { display: grid; gap: var(--space-4); max-width: 34rem; }
   .noter { margin-inline: auto; gap: var(--space-3); & h1 { font-size: var(--step-2); } & h1 + .muted { margin-top: calc(-1 * var(--space-3)); } }
@@ -34,7 +34,7 @@
   .v-doux { --robe: var(--robe-doux); }
 
   /* Goûts : une réglette de 1 à 5 par trait */
-  .portrait { font: 500 var(--step-1) / 1.45 var(--font-title); text-wrap: pretty; }
+  .portrait { font: 400 var(--step-1) / 1.45 var(--font-title); text-wrap: pretty; }
   .gouts { display: grid; }
   .gout { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--space-3); align-items: baseline; padding-block: var(--space-2); }
   .gout-nom { font-weight: 550; }

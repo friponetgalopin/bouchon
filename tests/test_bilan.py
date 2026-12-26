@@ -59,19 +59,24 @@ def test_colonnes_bornees(conn, cave, nombre, vaut, bouchons):
     assert a["colonnes"][0]["nombre"] == nombre
 
 
-def test_cave_et_rythme(conn, cave):
+def test_inventaire(conn, cave):
     vin(conn, cave, domaine="A", quantite=20, valeur=1000, prix_achat=800, garde_fin=2027, millesime=2015)
     vin(conn, cave, domaine="B", quantite=4, region="Loire", garde_fin=2040, garde_debut=2020)
-    vin(conn, cave, domaine="Vide", quantite=0, valeur=99999)
-    c = bilan.cave(vins.tous(conn, cave, J), [], J)
-    assert (c["bouteilles"], c["total"], c["cotees"], c["vaut"] - c["paye"]) == (24, 20000, 20, 4000)
-    assert c["rythme"] is None and c["regions"] == [("Loire", 4), ("À renseigner", 20)]
-    assert c["decennies"] == [("2010", 20), ("À renseigner", 4)]
+    vin(conn, cave, domaine="Vide", quantite=0, valeur=99999, millesime=1900)
     noter(conn, cave, "2025-10-01", 50)
     noter(conn, cave, "2026-10-01", 12)
     tous = vins.tous(conn, cave, J)
-    r = bilan.cave(tous, bilan.mouvements(conn, cave, tous), J)["rythme"]
-    assert r == {"par_an": 12, "mois": 24, "pressees": 20, "echeance": 2027, "possibles": 13}
+    c = bilan.cave(tous, bilan.mouvements(conn, cave, tous), J)
+    assert (c["bouteilles"], c["total"], c["cotees"], c["vaut"] - c["paye"]) == (24, 20000, 20, 4000)
+    assert c["regions"] == [("Loire", 4), ("", 20)] and (c["premier"], c["dernier"]) == (2015, 2015)
+    assert c["bues"] == 12 and [w["domaine"] for w in c["presses"]] == ["A"] and c["echeance"] == 2027
+
+
+@pytest.mark.parametrize(("nombre", "ronds", "un"), [(1, 1, 1), (150, 150, 1), (400, 400, 1), (1000, 334, 3)])
+def test_pile(nombre, ronds, un):
+    p = bilan.pile([("rouge", nombre - 1), ("", 1)] if nombre > 1 else [("rouge", 1)])
+    assert abs(len(p["ronds"]) - ronds) <= 1 and p["un"] == un
+    assert all(0 < x < 300 and 0 < y < 176 for x, y, _ in p["ronds"])
 
 
 def test_pages_vides(logged):

@@ -44,9 +44,9 @@ def test_gouts_et_affinite():
     g = gouts.calculer(LEGERS)
     assert g.effets["Cépages", "gamay"].ecart > gouts.SEUIL > -gouts.SEUIL > g.effets["Goût", "puissant"].ecart
     texte = " ".join(gouts.portrait(g))
-    assert "Gamay te réussit." in texte and "moins aux vins puissants et tanniques" in texte
+    assert "Gamay." in texte and "Moins bien notés : puissants et tanniques" in texte
     aime, evite = gouts.affinite(g, bouteille("Brouilly")), gouts.affinite(g, bouteille("Pauillac"))
-    assert (aime.verdict, evite.verdict) == ("Devrait te plaire", "Moins ton style")
+    assert (aime.verdict, evite.verdict) == ("Proche de tes meilleures notes", "Loin de tes meilleures notes")
     assert "Gamay" in aime.pour and "Fruits noirs" in evite.contre and not aime.nouveau
     assert gouts.affinite(g, bouteille("Inconnue")) is None
 
@@ -83,7 +83,7 @@ def test_maturite():
 
 
 def test_surprise():
-    assert "Bonne surprise" in gouts.surprise([*LEGERS, note("Saint-Estèphe", 5)], note("Saint-Estèphe", 5))
+    assert "Mieux noté que" in gouts.surprise([*LEGERS, note("Saint-Estèphe", 5)], note("Saint-Estèphe", 5))
     assert gouts.surprise(LEGERS, LEGERS[0]) == ""
 
 
@@ -103,8 +103,8 @@ def test_conseils_de_la_cave(conn, cave):
     vin(conn, cave, domaine="Dur", appellation="Pauillac", millesime=2010)
     vin(conn, cave, domaine="Bébé", appellation="Pauillac", millesime=2025)
     c = gouts.pour_la_cave(g, vins.tous(conn, cave, J), J.year)
-    assert [w["domaine"] for w, _ in c["Pour toi"]] == ["Bon"]
-    assert [w["domaine"] for w, _ in c["Plutôt pour tes invités"]] == ["Dur"]
+    assert [w["domaine"] for w, _ in c["À ton goût"]] == ["Bon"]
+    assert [w["domaine"] for w, _ in c["Moins à ton goût"]] == ["Dur"]
 
 
 # ——— pages ———
@@ -119,12 +119,12 @@ def remplir(logged):
 
 def test_carnet_vide_puis_rempli(logged):
     assert "/carnet" in logged.get("/").text
-    assert "Ton carnet est encore vierge" in logged.get("/carnet").text
+    assert "Carnet vierge" in logged.get("/carnet").text
     logged.post("/carnet", data={"appellation": "Morgon", "note": "5", "date": "2026-11-20"})
     assert "Encore 3 vins différents" in logged.get("/carnet").text
     remplir(logged)
     r = logged.get("/carnet").text
-    assert "Gamay te réussit" in r and "Novembre 2026" in r and "À goûter un jour" in r
+    assert "Gamay." in r and "Novembre 2026" in r and "Jamais goûtés, proches de tes goûts" in r
 
 
 def test_recherche_dans_les_notes(logged):
@@ -147,7 +147,7 @@ def test_noter_une_bouteille_bue(logged, conn, cave):
     r = logged.post(f"/vins/{w}/boire", headers=HTMX | {"HX-Target": "fenetre-contenu"}).text
     assert f"/carnet/noter?vin={w}" in r
     assert "Noter ce vin" not in logged.post(f"/vins/{w}/ajouter", headers={"HX-Target": "fenetre-contenu"}).text
-    assert "récemment, à noter" in logged.get("/carnet").text
+    assert "<h2>À noter</h2>" in logged.get("/carnet").text
     assert "Mas Test" in logged.get(f"/carnet/noter?vin={w}&bu_le=2026-12-01").text
     saisie = {"wine_id": w, "note": "4", "date": "2026-12-01", "reproches": ["boise", "pirate"], "plat": "gigot"}
     logged.post("/carnet", data=saisie)
@@ -155,22 +155,28 @@ def test_noter_une_bouteille_bue(logged, conn, cave):
     assert (t["wine_id"], t["domaine"], t["millesime"], t["garde_fin"], t["reproches"], t["plat"]) == (
         w, "Mas Test", 2019, 2030, "boise", "gigot",
     )  # fmt: skip
-    assert "récemment, à noter" not in logged.get("/carnet").text
+    assert "<h2>À noter</h2>" not in logged.get("/carnet").text
     avis = logged.get(f"/partials/carnet/vin/{w}").text
-    assert "Très bon" in avis and "<html" not in avis
+    assert "très bon" in avis and "<html" not in avis
 
 
 def test_affinite_sur_la_page_du_vin(logged, conn, cave):
     w = vin(conn, cave, domaine="Bon", appellation="Brouilly", millesime=2023)
-    assert "Pour toi" not in logged.get(f"/partials/carnet/vin/{w}").text
+    assert "À ton goût" not in logged.get(f"/partials/carnet/vin/{w}").text
     remplir(logged)
-    assert "Devrait te plaire" in logged.get(f"/partials/carnet/vin/{w}").text
+    assert "Proche de tes meilleures notes" in logged.get(f"/partials/carnet/vin/{w}").text
 
 
 def test_refus_garde_la_saisie(logged, conn):
     r = logged.post("/carnet", data={"plat": "Daube", "millesime": "abc", "date": "2027-01-01", "reproches": "boise"})
     assert r.status_code == 200 and "<html" not in r.text
-    for texte in ("Choisis un verre", "Indique le domaine", "Entre une année", "Choisis un jour passé", "Rien n"):
+    for texte in (
+        "Un verre à choisir",
+        "Domaine ou appellation à indiquer",
+        "Année de 1900",
+        "ou un jour passé",
+        "Rien n",
+    ):
         assert texte in r.text
     assert 'value="Daube"' in r.text and 'value="abc"' in r.text and 'value="2027-01-01"' in r.text
     assert 'value="boise" checked' in r.text
@@ -181,7 +187,7 @@ def test_modifier_et_supprimer(logged, conn):
     logged.post("/carnet", data={"domaine": "Avant", "appellation": "Morgon", "note": "2", "date": "2026-11-20"})
     t = conn.execute("SELECT id FROM tasting").fetchone()["id"]
     assert 'value="Avant"' in logged.get(f"/carnet/{t}").text
-    assert "Choisis un verre" in logged.post(f"/carnet/{t}", data={"domaine": "Après", "date": "2026-11-20"}).text
+    assert "Un verre à choisir" in logged.post(f"/carnet/{t}", data={"domaine": "Après", "date": "2026-11-20"}).text
     logged.post(f"/carnet/{t}", data={"domaine": "Après", "note": "0", "date": "2026-11-19"})
     r = conn.execute("SELECT * FROM tasting").fetchone()
     assert (r["domaine"], r["note"], r["date"]) == ("Après", 0, "2026-11-19")

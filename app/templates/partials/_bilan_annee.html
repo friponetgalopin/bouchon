@@ -2,7 +2,7 @@
 {% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
 {% macro vin(m) %}{% if m.w %}<a href="/vins/{{ m.w.id }}">{{ m.vin }}</a>{% else %}{{ m.vin }}{% endif %}{% if m.millesime %} {{ m.millesime }}{% endif %}{% endmacro %}
 {% if not annees %}
-<div class="empty"><p>Aucune bouteille bue ou rentrée à une date connue. Touche le bouchon pour noter la première.</p></div>
+<div class="empty"><p>Aucune bouteille bue ou rentrée à une date connue. La première s'inscrit avec le bouchon.</p></div>
 {% else %}
 <header class="annee-tete">
   {% if avant %}<a class="btn btn-icone" href="/bilan?annee={{ avant }}" aria-label="Voir {{ avant }}">{{ icone("retour") }}</a>{% endif %}
@@ -11,7 +11,7 @@
 </header>
 <div>
   <p class="phrase">{{ bues or "Aucune" }} bouteille{{ s(bues) }} bue{{ s(bues) }}, {{ rentrees or "aucune" }} rentrée{{ s(rentrees) }}.</p>
-  {% if ecart is not none %}<p class="muted">{% if ecart == 0 %}Autant de bues{% else %}{{ ecart|abs }} bue{{ s(ecart|abs) }} de {{ "plus" if ecart > 0 else "moins" }}{% endif %} qu'en {{ annee - 1 }}{% if en_cours %} à la même date{% endif %}.</p>{% endif %}
+  {% if ecart is not none %}<p class="muted">{{ (bues - ecart) or "Aucune" }}{% if en_cours %} à la même date{% endif %} en {{ annee - 1 }}.</p>{% endif %}
 </div>
 {% if bues %}
 <section aria-label="Bouteilles bues par mois">
@@ -33,27 +33,20 @@
 </section>
 
 {% if jugees %}
-<section class="moments">
-  <h2>{% if moments.bien == jugees %}Toutes ouvertes au bon moment{% elif moments.bien * 2 >= jugees %}Le plus souvent au bon moment{% elif moments.tot > moments.tard %}Souvent ouvertes trop tôt{% elif moments.tard > moments.tot %}Souvent ouvertes trop tard{% else %}Pas toujours au bon moment{% endif %}</h2>
-  <ul class="barres">
-    {% for cle, nom, classe in (("tot", "Avant leur garde", "jeune"), ("bien", "Pendant leur garde", "point"), ("tard", "Après leur garde", "passe")) %}
-    <li><span>{{ nom }}</span><progress class="jauge s-{{ classe }}" max="{{ jugees }}" value="{{ moments[cle] }}" aria-hidden="true"></progress><b>{{ moments[cle] }}</b></li>
-    {% endfor %}
-  </ul>
-  {% if jugees < bues %}<p class="muted small">Garde connue pour {{ jugees }} des {{ bues }} bouteilles bues.</p>{% endif %}
+<section>
+  <p>{{ moments.bien or "Aucune" }} ouverte{{ s(moments.bien) }} pendant {{ "leur" if moments.bien > 1 else "sa" }} garde, {{ moments.tot or "aucune" }} avant, {{ moments.tard or "aucune" }} après.{% if jugees < bues %} <span class="muted">Garde connue pour {{ jugees }} bouteille{{ s(jugees) }} sur {{ bues }}.</span>{% endif %}</p>
 </section>
 {% endif %}
 
 <section>
-  <h2>À retenir</h2>
   <dl class="lignes retenir">
-    {% if cotees %}<div><dt>Valeur bue</dt><dd>{{ valeur|euros }}<small>À leur valeur actuelle{% if cotees < bues %}, connue pour {{ cotees }} des {{ bues }} bouteilles{% endif %}</small></dd></div>{% endif %}
-    {% if favori %}<div><dt>La plus ouverte</dt><dd>{{ favori.vin }}{% if favori.millesime %} {{ favori.millesime }}{% endif %}<small>{{ favori.fois }} bouteilles</small></dd></div>{% endif %}
-    {% if appellation %}<div><dt>L'appellation</dt><dd>{{ appellation[0] }}<small>{{ appellation[1] }} bouteilles</small></dd></div>{% endif %}
-    {% if doyenne %}<div><dt>La doyenne</dt><dd>{{ vin(doyenne[1]) }}<small>{{ "%d an%s"|format(doyenne[0], "s" if doyenne[0] > 1 else "") if doyenne[0] else "Moins d'un an" }} à l'ouverture{% if age_moyen and age_moyen != doyenne[0] %}, contre {{ age_moyen }} en moyenne{% endif %}</small></dd></div>{% endif %}
+    {% if cotees %}<div><dt>Valeur bue</dt><dd>{{ valeur|euros }}<small>Valeur actuelle{% if cotees < bues %}, connue pour {{ cotees }} des {{ bues }} bouteilles{% endif %}</small></dd></div>{% endif %}
+    {% if favori %}<div><dt>La plus bue</dt><dd>{{ favori.vin }}{% if favori.millesime %} {{ favori.millesime }}{% endif %}<small>{{ favori.fois }} bouteilles</small></dd></div>{% endif %}
+    {% if appellation %}<div><dt>Appellation</dt><dd>{{ appellation[0] }}<small>{{ appellation[1] }} bouteilles</small></dd></div>{% endif %}
+    {% if doyenne %}<div><dt>La plus vieille</dt><dd>{{ vin(doyenne[1]) }}<small>{{ "%d an%s"|format(doyenne[0], "s" if doyenne[0] > 1 else "") if doyenne[0] else "Moins d'un an" }} à l'ouverture{% if age_moyen and age_moyen != doyenne[0] %}, contre {{ age_moyen }} en moyenne{% endif %}</small></dd></div>{% endif %}
     {% if precieuse %}<div><dt>La plus chère</dt><dd>{{ vin(precieuse) }}<small>{{ precieuse.w.valeur|euros(True) }}</small></dd></div>{% endif %}
     {% if etoilees %}<div><dt>Exceptionnelles</dt><dd>{% for m in etoilees[:5] %}{{ vin(m) }}{% if not loop.last %}<br>{% endif %}{% endfor %}</dd></div>{% endif %}
-    {% if tablee %}<div><dt>La grande tablée</dt><dd>{{ tablee[0]|jjmmaaaa }}<small>{{ tablee[1] }} bouteilles le même jour</small></dd></div>{% endif %}
+    {% if tablee %}<div><dt>Le plus en un jour</dt><dd>{{ tablee[0]|jjmmaaaa }}<small>{{ tablee[1] }} bouteilles</small></dd></div>{% endif %}
   </dl>
 </section>
 {% endif %}

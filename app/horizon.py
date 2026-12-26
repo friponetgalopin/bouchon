@@ -169,10 +169,10 @@ def manque(annees: list[Annee], p: int) -> int:
 def _raison(lot: Lot, en_cave: Counter, regions: set) -> str:
     cle = lot.achat["nom"], lot.type
     if en_cave[cle]:
-        return f"tu en as {en_cave[cle]} en cave"
+        return f"{en_cave[cle]} en cave"
     if cle in en_cave:
-        return "tu en as déjà eu"
-    return "une région que tu as déjà" if lot.achat["region"] in regions else "une région absente de ta cave"
+        return "déjà passé en cave"
+    return "région déjà en cave" if lot.achat["region"] in regions else "région absente de la cave"
 
 
 def _note(lot: Lot, creux: dict[int, int], gout: float, en_cave: Counter, regions: set) -> float:
@@ -255,12 +255,12 @@ def etendue(debut: int, fin: int) -> str:
 def titre(annees: list[Annee]) -> str:
     creux = [i for i, a in enumerate(annees) if a.manque]
     if not creux:
-        return f"Tu as de quoi boire jusqu'en {annees[-1].an}"
+        return f"De quoi boire jusqu'en {annees[-1].an}"
     premier = creux[0]
     if premier + len(creux) == len(annees):  # le creux dure jusqu'au bout
         if premier < 2:
-            return f"Il te manque des bouteilles dès {annees[premier].an}"
-        return f"Ta cave te suffit jusqu'en {annees[premier - 1].an}"
+            return f"Il manque des bouteilles dès {annees[premier].an}"
+        return f"De quoi boire jusqu'en {annees[premier - 1].an}"
     dernier = premier
     while dernier + 1 in creux:
         dernier += 1
@@ -273,7 +273,7 @@ def constats(annees: list[Annee], sans_perte: int | None, rythme: int) -> list[s
     if total := sum(a.manque for a in annees):
         premier = next(a for a in annees if a.manque)
         dits.append(
-            f"Il manque {total} bouteille{'s' * (total > 1)} sur {ANNEES} ans pour tenir ce rythme."
+            f"À {rythme} bouteille{'s' * (rythme > 1)} par an, {total} à racheter d'ici {annees[-1].an}."
             + (
                 f" En {premier.an}, {premier.dorment} autre{'s' * (premier.dorment > 1)}"
                 f" {'sont' if premier.dorment > 1 else 'est'} encore trop jeune{'s' * (premier.dorment > 1)}."
@@ -283,13 +283,13 @@ def constats(annees: list[Annee], sans_perte: int | None, rythme: int) -> list[s
         )
     if perdues := sum(a.perdues for a in annees):
         pire = max(annees, key=lambda a: a.perdues)
-        surtout = "surtout " if pire.perdues < perdues else ""
         if perdues > 1:
-            dits.append(f"{perdues} bouteilles dépasseront leur garde avant d'être ouvertes, {surtout}en {pire.an}.")
+            quand, surtout = ("", f", surtout en {pire.an}") if pire.perdues < perdues else (f" en {pire.an}", "")
+            dits.append(f"{perdues} bouteilles finiront leur garde{quand} sans avoir été bues{surtout}.")
         else:
-            dits.append(f"1 bouteille dépassera sa garde avant d'être ouverte, en {pire.an}.")
+            dits.append(f"1 bouteille finira sa garde en {pire.an} sans avoir été bue.")
         if sans_perte:
-            dits[-1] += f" À partir de {annees[1].an}, {sans_perte} par an suffisent pour ne plus en perdre."
+            dits[-1] += f" À partir de {annees[1].an}, {sans_perte} par an suffisent pour les boire à temps."
     if not dits:
         dits.append(f"À {rythme} par an, rien ne manque et rien ne se perd.")
     return dits

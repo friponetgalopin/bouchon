@@ -59,8 +59,8 @@ def test_jour_illisible_ou_futur(logged, conn, cave, jour):
 def test_refus_dit_pourquoi(logged, conn, cave):
     w = vin(conn, cave, domaine="Mas", quantite=0)
     r = envoyer(logged, cave, vin=w)
-    assert r.status_code == 409 and "Il n'y a plus de bouteille" in r.json()["detail"]
-    assert "plus dans ta cave" in envoyer(logged, cave, vin=999).json()["detail"]
+    assert r.status_code == 409 and "Plus de bouteille" in r.json()["detail"]
+    assert "plus en cave" in envoyer(logged, cave, vin=999).json()["detail"]
     assert envoyer(logged, cave, vin=w, geste="jeter").status_code == 409
     assert envoyer(logged, cave, cle="x", vin=w).status_code == 422
     vins.mouvement(conn, cave, w, vins.ENTREE, 1, J)
@@ -72,7 +72,7 @@ def test_geste_d_une_autre_cave(logged, conn, cave):
     w = vin(conn, autre, domaine="Mas", quantite=2)
     r = envoyer(logged, autre, vin=w)
     assert r.status_code == 409 and r.json()["autre"] is True
-    assert "plus dans ta cave" in envoyer(logged, cave, vin=w).json()["detail"]
+    assert "plus en cave" in envoyer(logged, cave, vin=w).json()["detail"]
     assert stock(conn, w) == 2
 
 
@@ -102,7 +102,7 @@ def test_nouveau_vin(logged, conn, cave):
     envoyer(logged, cave, geste="nouveau", champs=champs, annule=True)
     assert conn.execute("SELECT count(*) FROM wine").fetchone()[0] == 0
     r = envoyer(logged, cave, cle="cle-0003", geste="nouveau", champs={"domaine": ""})
-    assert r.status_code == 409 and "Indique le domaine" in r.json()["detail"]
+    assert r.status_code == 409 and "Domaine à indiquer" in r.json()["detail"]
 
 
 def test_place_choisie_sans_reseau(logged, conn, cave):

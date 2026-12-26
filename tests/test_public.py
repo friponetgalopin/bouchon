@@ -19,7 +19,7 @@ def test_statique_versionne_immuable(client):
 
 def test_introuvable(logged):
     r = logged.get("/nulle-part")
-    assert r.status_code == 404 and "Cette étagère est vide" in r.text
+    assert r.status_code == 404 and "Page introuvable" in r.text
 
 
 def test_introuvable_htmx(logged):
@@ -54,3 +54,14 @@ def test_requetes_simultanees(logged):
     with ThreadPoolExecutor(8) as fils:
         codes = list(fils.map(lambda _: logged.get("/partials/vins").status_code, range(60)))
     assert codes == [200] * 60
+
+
+def test_page_d_avant_la_mise_en_ligne(logged):
+    """Une page restée ouverte se recharge entière, au lieu de mêler deux habillages ; un envoi, lui, aboutit."""
+    vieille = {"HX-Request": "true", "X-Interface": "ancienne"}
+    r = logged.get("/partials/vins", headers=vieille)
+    assert r.headers["hx-refresh"] == "true" and not r.text
+    assert "hx-refresh" not in logged.get("/partials/vins", headers={"HX-Request": "true"}).headers
+    assert "hx-refresh" not in logged.get("/partials/connus?domaine=x", headers=vieille).headers
+    r = logged.post("/autres", data={"nom": "Rhum"}, headers=vieille)
+    assert "hx-refresh" not in r.headers and "Rhum" in logged.get("/autres").text

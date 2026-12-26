@@ -11,7 +11,7 @@
 }
 
 @layer components {
-  .conseil { display: grid; gap: var(--space-5); max-width: 60rem; & > * { min-width: 0; } }
+  .conseil { display: grid; gap: var(--space-5); max-width: 60rem; margin-inline: auto; & > * { min-width: 0; } }
 
   .demande { display: grid; gap: var(--space-2); }
   .demande-ligne {
@@ -39,13 +39,13 @@
   .etiquette {
     display: grid; justify-items: center; align-content: center; gap: var(--space-1); min-height: 10rem; margin-inline: 0.5rem; padding: var(--space-3); text-align: center; line-height: 1.3; overflow-wrap: anywhere;
     background: var(--color-surface); border-block: 2px solid var(--color-brass);
-    & strong { font: 600 var(--step-1) / 1.2 var(--font-title); }
+    & strong { font: 400 var(--step-1) / 1.2 var(--font-title); }
   }
-  .etiquette-an { font-size: 3.25rem; font-weight: 600; letter-spacing: -0.045em; line-height: 1; color: var(--color-accent); }
+  .etiquette-an { font: 400 3.25rem / 1 var(--font-title); color: var(--color-accent); }
   @keyframes poser { from { translate: 0 -1.5rem; opacity: 0; } }
 
   .raisons { display: grid; gap: var(--space-2); }
-  .titre-section { font: 600 1.0625rem var(--font-sans); letter-spacing: 0; }
+  .titre-section { font-size: var(--step-1); }
   .autre-libelle { color: var(--color-ink); font-weight: 600; }
   .ecartees summary { min-height: var(--tap); align-content: center; color: var(--color-accent); font-weight: 600; cursor: pointer; }
   .ecartees dt { flex-basis: 9rem; }

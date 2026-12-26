@@ -237,9 +237,9 @@ def analyser(brut: list[list], table: str, jour: date) -> Analyse:
     champs = set(positions.values())
     if REPERES[table] not in champs:
         attendu = noms[REPERES[table]]
-        raise Illisible(f"Aucune colonne « {attendu} » sur la première ligne : vérifie l'onglet ou le fichier choisi.")
+        raise Illisible(f"Aucune colonne « {attendu} » sur la première ligne. Onglet ou fichier à vérifier.")
     if len(brut) > MAX_LIGNES:
-        raise Illisible(f"Ce fichier dépasse {MAX_LIGNES} lignes : découpe-le.")
+        raise Illisible(f"Ce fichier dépasse {MAX_LIGNES} lignes. À couper en plusieurs.")
     a = Analyse(
         table,
         reconnues=[nom for c, nom in noms.items() if c in champs],
