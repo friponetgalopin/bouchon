@@ -6,14 +6,39 @@ import sqlite3
 from app import garde
 
 CHAMPS = ("nom", "genre", "quantite", "notes")
+# Proposées à la saisie, dans l'ordre de la liste ; le genre reste un texte libre.
+GENRES = (
+    "Whisky",
+    "Rhum",
+    "Gin",
+    "Vodka",
+    "Tequila",
+    "Cognac",
+    "Armagnac",
+    "Eau-de-vie",
+    "Liqueur",
+    "Apéritif",
+    "Bière",
+    "Cidre",
+    "Sans alcool",
+)
 
 
 def tous(conn: sqlite3.Connection, cellar_id: int) -> list[dict]:
-    """Par genre puis par nom ; ce qui n'a pas de genre vient en dernier."""
     rows = conn.execute("SELECT * FROM autre WHERE cellar_id = ? ORDER BY id", (cellar_id,))
-    return sorted(
-        map(dict, rows), key=lambda b: (not b["genre"], garde.normaliser(b["genre"]), garde.normaliser(b["nom"]))
-    )
+    return sorted(map(dict, rows), key=lambda b: garde.normaliser(b["nom"]))
+
+
+def par_genre(bouteilles: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Les genres proposés, puis ceux écrits à la main par ordre alphabétique, puis ce qui n'en a pas."""
+    titres, groupes = {garde.normaliser(g): g for g in GENRES}, {}
+    rangs = {cle: rang for rang, cle in enumerate(titres)}
+    for b in bouteilles:
+        cle = garde.normaliser(b["genre"])
+        titres.setdefault(cle, b["genre"] or "Sans catégorie")
+        groupes.setdefault(cle, []).append(b)
+    ordre = sorted(groupes, key=lambda cle: (not cle, rangs.get(cle, len(rangs)), cle))
+    return [(titres[cle], groupes[cle]) for cle in ordre]
 
 
 def un(conn: sqlite3.Connection, cellar_id: int, autre_id: int) -> sqlite3.Row | None:

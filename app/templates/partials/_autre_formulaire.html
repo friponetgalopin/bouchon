@@ -5,7 +5,8 @@
 </div>
 <form class="saisie" data-saisie hx-post="{{ '/autres/%d'|format(b.id) if b else '/autres' }}" hx-target="#verdict" hx-disabled-elt="find button[type=submit]" hx-disinherit="hx-disabled-elt" novalidate>
   {{ champ("nom", "Nom (obligatoire)", b.nom if b) }}
-  {{ champ("genre", "Ce que c'est", b.genre if b, exemple="Rhum, bière, sirop…") }}
+  {{ champ("genre", "Ce que c'est", b.genre if b, exemple="Touche une catégorie ou écris la tienne") }}
+  <div class="genres" role="group" aria-label="Catégories">{% for g in genres %}<button class="btn" type="button" data-genre>{{ g }}</button>{% endfor %}</div>
   {{ champ("quantite", "Bouteilles", b.quantite if b else 1, mode="numeric") }}
   <label class="field"><span class="field-label">Notes</span><textarea name="notes" rows="4" placeholder="Entamée à Noël, rangée en haut du placard…">{{ b.notes if b }}</textarea></label>
   <div id="verdict" aria-live="polite"></div>

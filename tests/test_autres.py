@@ -22,7 +22,7 @@ def sans_id(conn, cave):
 def test_ajouter_avec_un_nom_seulement(logged, conn, cave):
     assert "Rien sur cette étagère" in logged.get("/autres").text
     formulaire = logged.get("/partials/autres/nouvelle").text
-    assert "datalist" not in formulaire and "connus" not in formulaire  # saisie libre, aucune proposition
+    assert "datalist" not in formulaire and "connus" not in formulaire  # rien ne remplit le nom
     r = logged.post("/autres", data={"nom": "Sirop", "quantite": "1"})
     assert "fermer-fenetre" in r.headers["HX-Trigger"]
     assert sans_id(conn, cave) == [("Sirop", "", 1, "")]
@@ -35,6 +35,16 @@ def test_saisie_refusee(logged, conn, cave, rhum):
         assert "pas lisible" in logged.post(url, data={"nom": "X", "quantite": "deux"}).text
         assert "nombre positif" in logged.post(url, data={"nom": "X", "quantite": "-1"}).text
     assert sans_id(conn, cave) == [("Rhum d'Ulysse", "rhum", 2, "=Entamée")]
+
+
+def test_rangees_par_categorie(logged, conn, cave):
+    for nom, genre in (("A", ""), ("B", "poiré"), ("C", "Cidre"), ("D", "rhum"), ("E", "Rhum"), ("F", "Hydromel")):
+        autres.ajouter(conn, cave, {"nom": nom, "genre": genre, "quantite": 1, "notes": ""})
+    groupes = [(titre, "".join(b["nom"] for b in g)) for titre, g in autres.par_genre(autres.tous(conn, cave))]
+    assert groupes == [("Rhum", "DE"), ("Cidre", "C"), ("Hydromel", "F"), ("poiré", "B"), ("Sans catégorie", "A")]
+    assert "2 bouteilles" in logged.get("/autres").text
+    formulaire = logged.get("/partials/autres/nouvelle").text
+    assert all(f"data-genre>{g}</button>" in formulaire for g in autres.GENRES)
 
 
 def test_modifier_compter_supprimer(logged, conn, cave, rhum):

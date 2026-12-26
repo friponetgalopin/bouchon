@@ -20,18 +20,41 @@ Format d'une entrée :
 ## 2026-12-26 — Un rayon « Autres bouteilles » (Claude)
 
 - Fait : page `/autres`, dernier onglet de Cave, pour ce qui n'est pas du vin. Quatre champs : nom (seul obligatoire),
-  ce que c'est (texte libre), bouteilles, notes. « − » et « + » sur chaque ligne ; toucher le nom ouvre la fiche.
+  ce que c'est, bouteilles, notes. « − » et « + » sur chaque ligne ; toucher le nom ouvre la fiche.
+- Fait : « Ce que c'est » propose 13 catégories à toucher (`autres.GENRES`) ; on peut toujours écrire autre chose. La
+  liste est rangée par catégorie, « rhum » et « Rhum » ensemble, avec le nombre de bouteilles de chacune.
 - Données : table `autre`, ajoutée au démarrage, aucune table existante ne change. Flux : formulaire → `POST /autres`
   → `autres.py` → `autre` → la page relit `GET /partials/autres`. Rien ne part vers l'extérieur, aucune tâche de fond.
 - Fait : onglet « Autres bouteilles » dans l'export .xlsx, relu par l'import. Absent du fichier, le rayon ne bouge pas.
 - Décision : une table à part plutôt qu'un type de plus dans `wine` — le conseil, la garde, le quiz, la carte et les
   bilans lisent tous `wine` et n'ont donc rien à filtrer.
-- Décision : ni proposition ni liste de choix à la saisie, demande du porteur du projet. Degré, âge, place, prix ou
+- Décision : à part ces catégories, rien n'est proposé ni rempli, demande du porteur du projet. Degré, âge, place, prix ou
   bouteille entamée s'écrivent dans les notes — écarté : un champ pour chacun.
 - Limite : ces bouteilles ne sont ni dans les casiers, ni dans le journal, ni dans la valeur de la cave, ni dans la
   recherche de l'onglet Vins, ni dans la copie sans réseau.
 - Vérifié : une base de 49 vins créée par le code en ligne, ouverte par celui-ci : contenu identique, une table de plus.
   Pas vérifié : un vrai téléphone.
+
+## 2026-12-26 — La base de vins couvre toute la France et l'étranger (Claude)
+
+- Fait : 123 223 fiches dans `app/connus/` au lieu de 28 036 : 34 146 en France, le reste dans 61 autres pays. Même flux
+  à la saisie, toujours rien d'écrit en base ni d'envoyé hors du serveur. Sources et limites : `app/connus/SOURCES.md`.
+- Fait : les 1 477 noms officiels de vin de l'INAO sont tous reconnus (471 avant), dont les climats de Bourgogne et les
+  51 grands crus d'Alsace ; 1 145 appellations d'autres pays viennent du registre européen (`appellations_europe.txt`).
+- Décision : un climat, une commune ou une mention n'a pas de goût à elle ; elle prend celui et la garde de son
+  appellation (`mere` dans `appellations.py`) et compte comme elle dans le conseil, l'horizon et le carnet — écarté :
+  recopier le profil, qui perdait les gardes vérifiées sur sources. Un nom étranger sans appellation connue ne donne
+  que son pays.
+- Décision : ces noms ne sont pas dans la liste proposée sous « Appellation », qui pèserait sur le téléphone ; ils
+  arrivent en choisissant un vin connu, ou en les écrivant.
+- Décision : la recherche lit un seul grand texte au lieu d'un objet par vin (`connus.py`) : plus rapide qu'avant avec
+  quatre fois plus de vins. La mémoire de chaque instance monte d'environ 40 Mo.
+- Écarté : le catalogue de Colombie-Britannique (producteur et vin mêlés dans un seul libellé) ; OpenStreetMap, dont le
+  serveur coupait les connexions.
+- Limite : les cuvées ne sont pas exhaustives. 9 211 domaines français et 7 780 américains n'ont que leur nom.
+- Mise en ligne avec les PR 13 et 14, demandée par Gaëtan. Aucune migration. Revenir en arrière :
+  `git revert -m 1 <commit de fusion>` puis push sur `main`.
+- Pas vérifié : un vrai téléphone ; la justesse fiche par fiche.
 
 ## 2026-12-26 — Des textes au ton de la cave (Claude)
 

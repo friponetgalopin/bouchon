@@ -45,22 +45,23 @@ async def saisie(request: Request) -> tuple[dict, dict]:
 
 @router.get("/autres")
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return render(request, "autres.html", onglet="cave", bouteilles=autres.tous(conn, cave))
+    return render(request, "autres.html", onglet="cave", groupes=autres.par_genre(autres.tous(conn, cave)))
 
 
 @router.get("/partials/autres")
 def liste(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return render(request, "partials/_autres.html", bouteilles=autres.tous(conn, cave))
+    return render(request, "partials/_autres.html", groupes=autres.par_genre(autres.tous(conn, cave)))
 
 
 @router.get("/partials/autres/nouvelle")
 def formulaire_ajout(request: Request, cave: int = Depends(current_cellar)):
-    return render(request, "partials/_autre_formulaire.html", b=None)
+    return render(request, "partials/_autre_formulaire.html", b=None, genres=autres.GENRES)
 
 
 @router.get("/partials/autres/{autre_id:int}")
 def formulaire_modif(request: Request, autre_id: int, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    return render(request, "partials/_autre_formulaire.html", b=_une(conn, cave, autre_id))
+    b = _une(conn, cave, autre_id)
+    return render(request, "partials/_autre_formulaire.html", b=b, genres=autres.GENRES)
 
 
 @router.post("/autres")

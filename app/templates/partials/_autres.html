@@ -2,17 +2,21 @@
 {% macro compter(b, sens, signe, verbe) %}
 <button id="{{ sens }}-{{ b.id }}" class="btn btn-icone" type="button" aria-label="{{ verbe }} une bouteille de {{ b.nom }}, {{ b.quantite }} en cave" hx-post="/autres/{{ b.id }}/{{ sens }}" hx-target="#autres"{% if sens == "moins" and not b.quantite %} disabled{% endif %}>{{ icone(signe) }}</button>
 {% endmacro %}
-{% if bouteilles %}
+{% for titre, bouteilles in groupes %}
+{% set total = bouteilles|sum(attribute="quantite") %}
+<section class="groupe">
+<header><h2>{{ titre }}</h2>{% if total %}<span>{{ total }} bouteille{{ "s" if total > 1 }}</span>{% endif %}</header>
 <ul class="liste">
   {% for b in bouteilles %}
   <li{% if not b.quantite %} class="epuisee"{% endif %}>
-    <button class="liste-nom" type="button" hx-get="/partials/autres/{{ b.id }}" hx-target="#fenetre-contenu"><strong>{{ b.nom }}</strong>{% if b.genre %}<small>{{ b.genre }}</small>{% endif %}{% if b.notes %}<small class="extrait">{{ b.notes }}</small>{% endif %}<span class="visually-hidden">Modifier</span></button>
+    <button class="liste-nom" type="button" hx-get="/partials/autres/{{ b.id }}" hx-target="#fenetre-contenu"><strong>{{ b.nom }}</strong>{% if b.notes %}<small class="extrait">{{ b.notes }}</small>{% endif %}<span class="visually-hidden">Modifier</span></button>
     {{ compter(b, "moins", "moins", "Enlever") }}
     <b>{{ b.quantite }}</b>
     {{ compter(b, "plus", "plus", "Ajouter") }}
   </li>
   {% endfor %}
 </ul>
+</section>
 {% else %}
 <div class="empty"><p>Rien sur cette étagère. Rhum, bière, cidre, sirop : tout ce qui n'est pas du vin se range ici.</p></div>
-{% endif %}
+{% endfor %}
