@@ -1,7 +1,9 @@
-"""Ce que l'appellation dit d'un vin : région, cépages, goût, accords, garde estimée. Lu dans quatre fichiers du dépôt.
+"""Ce que l'appellation dit d'un vin : région, cépages, goût, accords, garde estimée. Lu dans cinq fichiers du dépôt.
 
-Rien n'est écrit en base : corriger appellations.txt, appellations_ajouts.txt, profils.csv ou sources.csv corrige
-toutes les caves. sources.csv garde ce qu'une source publiée dit d'une appellation ; absente, elle n'est pas vérifiée.
+Rien n'est écrit en base : corriger appellations.txt, profils.csv ou sources.csv corrige toutes les caves.
+appellations_ajouts.txt et appellations_europe.txt n'ajoutent que des noms officiels : un climat, une commune ou une
+mention prend le goût et la garde de son appellation, un nom sans appellation connue ne donne que sa région.
+sources.csv garde ce qu'une source publiée dit d'une appellation ; absente, elle n'est pas vérifiée.
 Colonne etat : « recoupée », deux sources d'accord ; « divergente », l'appli suit garde_retenue ; vide, une source.
 """
 
@@ -31,6 +33,7 @@ class Appellation:
     nom: str
     region: str
     profils: dict[str, dict] = field(hash=False)  # par type de vin, le plus courant en premier
+    mere: str = ""  # « Volnay » pour « Volnay Premier Cru Santenots »
 
 
 def lire_type(texte: str) -> str | None:
@@ -76,16 +79,22 @@ def _garde(profil: dict, lue: str) -> dict:
 @cache
 def _index() -> dict[str, Appellation]:
     index, region = {}, ""
-    textes = [(ICI / nom).read_text(encoding="utf-8") for nom in ("appellations.txt", "appellations_ajouts.txt")]
-    for brute in "\n".join(textes).splitlines():
+    fichiers = ("appellations.txt", "appellations_ajouts.txt", "appellations_europe.txt")
+    for brute in "\n".join((ICI / f).read_text(encoding="utf-8") for f in fichiers).splitlines():
         ligne = brute.strip()
         if ligne.startswith("=="):
             region = ligne[2:].strip()
         elif ligne and not ligne.startswith("#"):
             noms, *choix = (morceau.strip() for morceau in ligne.split("|"))
             noms = [n.strip() for n in noms.split(",")]
-            par_type = {}
-            for c in choix:
+            par_type, mere = {}, None
+            if set(choix) <= set(TYPES):  # rien, ou des types : le reste vient de l'appellation déjà lue
+                mere = _plus_long(index, noms[0])
+                if mere and mere.region == region:
+                    par_type = {t: p for t, p in mere.profils.items() if not choix or t in choix}
+                else:
+                    mere = None
+            for c in choix if not mere else ():
                 cle, _, cepages = c.partition(":")
                 profil = profils()[cle.strip()]
                 s = sources().get((noms[0], profil["type"]), {"garde": "", "garde_retenue": ""})
@@ -94,27 +103,28 @@ def _index() -> dict[str, Appellation]:
                     profil | {"cepages": cepages.strip() or profil["cepages"]} | _garde(profil, lue)
                 )
             for nom in noms:
-                index[_cle(nom)] = Appellation(noms[0], region, par_type)
+                index[_cle(nom)] = Appellation(noms[0], region, par_type, (mere.mere or mere.nom) if mere else "")
     return index
 
 
 def toutes() -> list[Appellation]:
-    """Dans l'ordre du fichier."""
-    return list(dict.fromkeys(_index().values()))
+    """Celles qui ont leur propre goût, dans l'ordre du fichier : ni les climats et communes, ni les noms seuls."""
+    return [a for a in dict.fromkeys(_index().values()) if a.profils and not a.mere]
 
 
 def noms() -> list[str]:
     return sorted((a.nom for a in toutes()), key=normaliser)
 
 
+def _plus_long(index: dict[str, Appellation], texte: str) -> Appellation | None:
+    mots = _cle(texte).split()
+    return next((a for n in range(len(mots), 0, -1) if (a := index.get(" ".join(mots[:n])))), None)
+
+
 @lru_cache(maxsize=2000)
 def trouver(texte: str) -> Appellation | None:
     """Le nom exact, sinon le plus long nom connu qui commence le texte (« Volnay 1er Cru Santenots » → Volnay)."""
-    mots = _cle(texte).split()
-    for n in range(len(mots), 0, -1):
-        if a := _index().get(" ".join(mots[:n])):
-            return a
-    return None
+    return _plus_long(_index(), texte)
 
 
 def completer(w: dict) -> dict:
@@ -128,7 +138,7 @@ def completer(w: dict) -> dict:
     ajout = {
         "couleur": type_,
         "region": w["region"] or (a.region if a else ""),
-        "connue": a.nom if a else "",
+        "connue": (a.mere or a.nom) if a else "",
         "types": list(a.profils) if a and not type_ else [],
         "profil": profil,
         "estimee": False,

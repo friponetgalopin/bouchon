@@ -17,6 +17,27 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-26 — La base de vins couvre toute la France et l'étranger (Claude)
+
+- Fait : 123 223 fiches dans `app/connus/` au lieu de 28 036 : 34 146 en France, le reste dans 61 autres pays. Même flux
+  à la saisie, toujours rien d'écrit en base ni d'envoyé hors du serveur. Sources et limites : `app/connus/SOURCES.md`.
+- Fait : les 1 477 noms officiels de vin de l'INAO sont tous reconnus (471 avant), dont les climats de Bourgogne et les
+  51 grands crus d'Alsace ; 1 145 appellations d'autres pays viennent du registre européen (`appellations_europe.txt`).
+- Décision : un climat, une commune ou une mention n'a pas de goût à elle ; elle prend celui et la garde de son
+  appellation (`mere` dans `appellations.py`) et compte comme elle dans le conseil, l'horizon et le carnet — écarté :
+  recopier le profil, qui perdait les gardes vérifiées sur sources. Un nom étranger sans appellation connue ne donne
+  que son pays.
+- Décision : ces noms ne sont pas dans la liste proposée sous « Appellation », qui pèserait sur le téléphone ; ils
+  arrivent en choisissant un vin connu, ou en les écrivant.
+- Décision : la recherche lit un seul grand texte au lieu d'un objet par vin (`connus.py`) : plus rapide qu'avant avec
+  quatre fois plus de vins. La mémoire de chaque instance monte d'environ 40 Mo.
+- Écarté : le catalogue de Colombie-Britannique (producteur et vin mêlés dans un seul libellé) ; OpenStreetMap, dont le
+  serveur coupait les connexions.
+- Limite : les cuvées ne sont pas exhaustives. 9 211 domaines français et 7 780 américains n'ont que leur nom.
+- Mise en ligne avec les PR 13 et 14, demandée par Gaëtan. Aucune migration. Revenir en arrière :
+  `git revert -m 1 <commit de fusion>` puis push sur `main`.
+- Pas vérifié : un vrai téléphone ; la justesse fiche par fiche.
+
 ## 2026-12-26 — Des textes au ton de la cave (Claude)
 
 - Fait : 23 retouches de mots choisies avec le porteur du projet, plus les phrases voisines. Les mots d'informatique

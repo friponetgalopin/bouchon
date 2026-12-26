@@ -36,7 +36,7 @@ CSP = "; ".join(
 async def lifespan(_app: FastAPI):
     db.init()
     acces.init()
-    connus.tous()  # une seconde de lecture, faite avant la première saisie
+    connus.tous()  # une à deux secondes de lecture, faites avant la première saisie
     yield
 
 
