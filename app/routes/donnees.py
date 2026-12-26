@@ -6,7 +6,7 @@ import sqlite3
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import Response
 
-from app import casiers, db, degustation, export, garde, gouts, vins
+from app import carte, casiers, db, degustation, export, garde, gouts, parties, vins
 from app.acces import current_cellar, renew_code, set_cookie
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx
 from app.rapprochement import bouteilles_sans_vin, rapprocher
@@ -19,6 +19,7 @@ AUCUN = "(aucun)"  # « Ne pas importer » : FastAPI confond un champ vide avec 
 
 def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
     tables = {"nb_vins": "wine", "nb_mouvements": "movement", "nb_notes": "tasting", "nb_casiers": "rack"}
+    tables |= {"nb_carte": "carte_vin", "nb_parties": "partie"}
     sql = "SELECT count(*) FROM {} WHERE cellar_id = ?"
     return {cle: conn.execute(sql.format(table), (cave,)).fetchone()[0] for cle, table in tables.items()}
 
@@ -55,11 +56,14 @@ def lire_envoi(
     onglet_journal: str | None = Form(None),
     onglet_carnet: str | None = Form(None),
     onglet_casiers: str | None = Form(None),
+    onglet_carte: str | None = Form(None),
+    onglet_parties: str | None = Form(None),
     table: str = Form(""),
 ) -> dict:
     """Dépendance commune à l'aperçu et à l'import : les deux lisent le fichier exactement pareil."""
     octets, jour = fichier.file.read(), garde.today()
     choisis = {"cave": onglet_cave, "journal": onglet_journal, "carnet": onglet_carnet, "casiers": onglet_casiers}
+    choisis |= {"carte": onglet_carte, "parties": onglet_parties}
     r = {**dict.fromkeys(COLONNES), "onglets": None, "table": None, "erreur": None}
     try:
         if (fichier.filename or "").lower().endswith(".xlsx"):
@@ -99,6 +103,8 @@ def _apercu(request: Request, conn: sqlite3.Connection, cave: int, envoi: dict, 
         "journal": remplace_journal,
         "carnet": bool(envoi["carnet"] and comptes["nb_notes"]),
         "casiers": bool(envoi["casiers"] and comptes["nb_casiers"]),
+        "carte": bool(envoi["carte"] and (comptes["nb_carte"] or carte.personnalisee(conn, cave))),
+        "parties": bool(envoi["parties"] and comptes["nb_parties"]),
     }
     contexte = {
         **comptes,
@@ -140,7 +146,7 @@ def importer(
     if a_confirmer and not confirme:
         return _apercu(request, conn, cave, envoi, mode, "Coche la case de confirmation pour lancer l'import.")[0]
     doublons = enregistrer(conn, cave, envoi, mode)
-    message = "Import terminé." + (f" {doublons} doublon(s) ignoré(s)." if doublons else "")
+    message = "Ton tableur est rentré en cave." + (f" {doublons} doublon(s) ignoré(s)." if doublons else "")
     response = render(request, "partials/_import.html", message=message, **_chiffres(conn, cave))
     response.headers["HX-Retarget"], response.headers["HX-Reswap"] = "#import", "outerHTML"
     return response
@@ -154,8 +160,8 @@ def _cle(m) -> tuple:
 def enregistrer(conn: sqlite3.Connection, cave: int, envoi: dict, mode: str) -> int:
     """Écrit l'import en une transaction et renvoie le nombre de doublons ignorés.
 
-    Un journal importé est un historique : il ne change jamais les quantités de la cave. Carnet et casiers absents
-    du fichier restent en place.
+    Un journal importé est un historique : il ne change jamais les quantités de la cave. Un onglet absent du
+    fichier laisse en place ce qu'il aurait remplacé.
     """
     table_cave, table_journal, doublons = envoi["cave"], envoi["journal"], 0
     with db.transaction(conn):
@@ -172,6 +178,12 @@ def enregistrer(conn: sqlite3.Connection, cave: int, envoi: dict, mode: str) -> 
             for ligne in envoi["carnet"].lignes:
                 degustation.ajouter(conn, cave, None, ligne, ligne)
         degustation.relier(conn, cave)
+        if envoi["carte"]:
+            carte.remplacer(conn, cave, envoi["carte"].lignes)
+        if envoi["parties"]:
+            parties.remplacer(conn, cave, envoi["parties"].lignes)
+        carte.relier(conn, cave)
+        parties.relier(conn, cave)
         if table_journal:
             vus = set()
             if table_cave or mode == "remplacer":

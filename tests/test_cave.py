@@ -27,7 +27,7 @@ def stock(conn, wine_id):
 
 
 def test_accueil_puis_exemple(logged, conn):
-    assert "Ta cave est vide" in logged.get("/").text
+    assert "Ta cave attend ses premières bouteilles" in logged.get("/").text
     r = logged.post("/exemple")
     assert "Château Exemple" in r.text and "Passé" in r.text
     logged.post("/exemple")  # sans effet dans une cave déjà remplie
@@ -44,8 +44,8 @@ def test_liste_filtree(logged, conn, cave):
     r = logged.get("/partials/vins?f=1&q=epuise")  # case « Masquer » décochée
     assert r.text.count("<li>") == 1 and r.headers["hx-replace-url"] == "/?f=1&q=epuise"
     r = logged.get("/partials/vins?q=epuise")
-    assert "1 ligne à 0 bouteille correspond" in r.text and 'href="/?f=1&amp;q=epuise"' in r.text
-    assert "Aucun vin ne correspond" in logged.get("/partials/vins?q=zzz").text
+    assert "1 vin épuisé correspond" in r.text and 'href="/?f=1&amp;q=epuise"' in r.text
+    assert "Rien de tel dans ta cave" in logged.get("/partials/vins?q=zzz").text
     assert "<table>" in logged.get("/?vue=tableau").text
     assert logged.get("/?de=xx&a=²").status_code == 200
 
@@ -122,7 +122,7 @@ def test_plus_moins_et_annuler(logged, conn, cave):
     assert (m["date"], m["mouvement"], m["vin"], m["millesime"], m["nombre"], m["commentaire"], m["wine_id"]) == (
         ("2026-12-01", "sortie", "Mas – Rouge", 2019, 1, "Gigot", w)
     )
-    assert "Stock insuffisant : 0 bouteille(s) en cave, sortie de 1 refusée." in logged.post(f"/vins/{w}/boire").text
+    assert "plus de bouteille de ce vin en cave." in logged.post(f"/vins/{w}/boire").text
     assert conn.execute("SELECT count(*) FROM movement").fetchone()[0] == 1
     assert "annulé" in logged.post(f"/mouvements/{m['id']}/annuler").text
     assert stock(conn, w) == 1 and not conn.execute("SELECT 1 FROM movement").fetchone()
@@ -132,7 +132,7 @@ def test_plus_moins_et_annuler(logged, conn, cave):
 
 def test_mouvement_refuse(conn, cave):
     w = vin(conn, cave, domaine="X", quantite=2)
-    with pytest.raises(vins.MouvementRefuse, match="2 bouteille.*sortie de 3 refusée"):
+    with pytest.raises(vins.MouvementRefuse, match="que 2 bouteilles.*en sortir 3"):
         vins.mouvement(conn, cave, w, vins.SORTIE, 3, J)
     with pytest.raises(vins.MouvementRefuse, match="au moins 1"):
         vins.mouvement(conn, cave, w, vins.ENTREE, 0, J)
@@ -167,7 +167,7 @@ def test_bouchon(logged, conn, cave):
     assert "À ouvrir en priorité" in r and r.index("Fane") < r.index("Presse")
     assert "Tranquille" not in r and "Epuise" not in r
     assert "Tranquille" in logged.get("/partials/bouchon/boire/vins?q=tranq").text
-    assert "Aucun vin en stock" in logged.get("/partials/bouchon/boire/vins?q=epuise").text
+    assert "Aucun vin en cave" in logged.get("/partials/bouchon/boire/vins?q=epuise").text
     r = logged.get("/partials/bouchon/ajouter").text
     assert "Epuise" in r and "Ajouter un nouveau vin" in r and f"/vins/{presse}/ajouter" in r
     assert logged.get("/partials/bouchon/vol").status_code == 404

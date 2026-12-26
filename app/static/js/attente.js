@@ -78,9 +78,9 @@ const Attente = (() => {
 
   const appeler = (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(10000) });
 
-  // Envoie la file dans l'ordre. { envoyes, reseau } : reseau est faux si un envoi n'a pas abouti.
+  // Envoie la file dans l'ordre. reseau est faux si un envoi n'a pas abouti ; perdues : places vidées entre-temps.
   async function envoyer() {
-    let envoyes = 0;
+    let envoyes = 0, perdues = 0;
     for (const geste of await gestes()) {
       if (geste.refus) continue;
       if (!(await changer(geste.n, { tente: true }))) continue;
@@ -91,21 +91,22 @@ const Attente = (() => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(geste),
         });
-        if (reponse.status >= 500) return { envoyes, reseau: false };
-        if (reponse.status === 401) return { envoyes, reseau: true };
+        if (reponse.status >= 500) return { envoyes, perdues, reseau: false };
+        if (reponse.status === 401) return { envoyes, perdues, reseau: true };
         corps = await reponse.json();
       } catch {
-        return { envoyes, reseau: false };
+        return { envoyes, perdues, reseau: false };
       }
       if (reponse.ok) {
         await confirmer(geste, corps);
         if (!geste.annule) envoyes += 1;
+        if (corps.place_perdue) perdues += 1;
       } else if (!corps.autre) {
-        const motif = typeof corps.detail === "string" ? corps.detail : "Ce geste est illisible.";
+        const motif = typeof corps.detail === "string" ? corps.detail : "Ce mouvement est illisible.";
         await changer(geste.n, { refus: motif });
       }
     }
-    return { envoyes, reseau: true };
+    return { envoyes, perdues, reseau: true };
   }
 
   async function rafraichir() {

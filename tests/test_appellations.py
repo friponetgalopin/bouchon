@@ -9,7 +9,8 @@ from tests.test_cave import J, vin
 
 
 def lignes():
-    texte = "\n".join((appellations.ICI / f).read_text() for f in ("appellations.txt", "appellations_ajouts.txt"))
+    fichiers = ("appellations.txt", "appellations_ajouts.txt", "appellations_europe.txt")
+    texte = "\n".join((appellations.ICI / f).read_text() for f in fichiers)
     return [x for x in texte.splitlines() if x.strip() and not x.startswith(("#", "=="))]
 
 
@@ -18,7 +19,7 @@ def test_fichier_coherent():
     assert not {c for c in cles if cles.count(c) > 1} and all(cles)
     for x in lignes():
         a = appellations.trouver(x.split("|")[0].split(",")[0])
-        assert a.region and len(a.profils) == x.count("|"), x  # un seul profil par type de vin
+        assert a.region and (a.mere or len(a.profils) == x.count("|")), x  # un seul profil par type de vin
         for t, p in a.profils.items():
             assert t in appellations.TYPES and int(p["debut"]) < int(p["fin"]) and p["avec"] and p["gout"]
 
@@ -28,10 +29,11 @@ def test_fichier_coherent():
     [
         ("PIC SAINT LOUP", "Pic Saint-Loup"),
         ("AOC St-Émilion grand cru", "Saint-Émilion Grand Cru"),
-        ("Volnay 1er Cru Santenots", "Volnay"),
-        ("Chablis 1er cru Montmains", "Chablis Premier Cru"),
+        ("Volnay 1er Cru Santenots", "Volnay Premier Cru Santenots"),
+        ("Chablis 1er cru Montmains", "Chablis Premier Cru Montmains"),
+        ("Volnay Les Grands Champs", "Volnay"),
         ("Pays d’Oc", "IGP Pays d'Oc"),
-        ("Alsace Grand Cru Rangen", "Alsace Grand Cru"),
+        ("Alsace Grand Cru Rangen", "Alsace Grand Cru Rangen"),
         ("Graves de Vayres", "Graves de Vayres"),
         ("Pays d'Hérault Coteaux du Salagou", "IGP Pays d'Hérault Coteaux du Salagou"),
         ("Pomerolle", None),
@@ -41,6 +43,18 @@ def test_fichier_coherent():
 def test_reconnaissance(texte, nom):
     a = appellations.trouver(texte)
     assert (a.nom if a else None) == nom
+
+
+def test_noms_officiels():
+    """Un climat a le goût et la garde de son appellation ; un nom étranger peut ne dire que son pays."""
+    index = {a.nom: a for a in appellations._index().values()}
+    mere, climat = index["Volnay"], index["Volnay Premier Cru Santenots"]
+    assert climat.mere == "Volnay" and climat.profils == mere.profils
+    assert list(index["Ladoix Premier Cru En Naget"].profils) == ["blanc"]  # l'INAO n'y reconnaît que le blanc
+    assert (index["Carmignano"].region, index["Carmignano"].profils) == ("Italie", {})
+    assert not {"Volnay Premier Cru Santenots", "Carmignano"} & set(appellations.noms())
+    w = {"appellation": "Volnay 1er cru Santenots", "cuvee": "", "couleur": "", "region": "", "millesime": None}
+    assert appellations.completer(w)["connue"] == "Volnay"
 
 
 def test_completer(conn, cave):
@@ -66,8 +80,8 @@ def test_du_formulaire_a_la_page(logged, conn, cave):
     saisie = {"domaine": "Mas", "appellation": "Sancerre", "millesime": "2023", "quantite": "1"}
     assert "Choisis le type de vin" in logged.post("/partials/vins/verifier", data=saisie).text
     r = logged.post("/partials/vins/verifier", data=saisie | {"couleur": "blanc"}).text
-    assert "Rempli pour toi" in r and "Sauvignon" in r and "2024 à 2028, estimation" in r
-    assert "Rempli pour toi" not in logged.post("/partials/vins/verifier", data=saisie | {"garde_fin": "abc"}).text
+    assert "après l&#39;appellation" in r and "Sauvignon" in r and "2024 à 2028, estimation" in r
+    assert "après l" not in logged.post("/partials/vins/verifier", data=saisie | {"garde_fin": "abc"}).text
     assert "Appellation inconnue" in logged.post("/partials/vins/verifier", data={"appellation": "Zzz"}).text
     logged.post("/vins", data=saisie)
     assert "/vins/1/type" in logged.get("/vins/1").text

@@ -11,14 +11,17 @@
 {% endmacro %}
 <div class="stack-m">
   {% if envoi.onglets %}<div class="duo">{{ onglet("cave", "Onglet de la cave") }}{{ onglet("journal", "Onglet du journal") }}
-    {% if envoi.carnet or envoi.onglet_carnet or "Carnet" in envoi.onglets %}{{ onglet("carnet", "Onglet du carnet") }}{% endif %}
-    {% if envoi.casiers or envoi.onglet_casiers or "Casiers" in envoi.onglets %}{{ onglet("casiers", "Onglet des casiers") }}{% endif %}</div>{% endif %}
+    {% for cle, titre in (("carnet", "Onglet du carnet"), ("casiers", "Onglet des casiers"), ("carte", "Onglet de la carte des vins"), ("parties", "Onglet des parties")) if envoi["onglet_" ~ cle] or cle|capitalize in envoi.onglets %}{{ onglet(cle, titre) }}{% endfor %}</div>{% endif %}
   {% if envoi.table %}<fieldset class="choix"><legend>Ce fichier contient</legend>{{ radio("table", "cave", envoi.table == "cave", "la cave") }}{{ radio("table", "journal", envoi.table == "journal", "le journal") }}</fieldset>{% endif %}
 
   {% for a in tables if not envoi.erreur %}
   <section class="card stack-s">
     {% if a.table == "casiers" %}{% set rangees = a.lignes|selectattr("place")|list|length %}{% set nb = a.lignes|length - rangees %}
     <h3>Casiers : {{ nb }} casier{{ "s" if nb > 1 }}, {{ rangees }} bouteille{{ "s" if rangees > 1 }} rangée{{ "s" if rangees > 1 }}</h3>
+    {% elif a.table == "carte" %}{% set nb = a.lignes|rejectattr("decrire")|list|length %}
+    <h3>Carte des vins : {{ nb }} vin{{ "s" if nb > 1 }} choisi{{ "s" if nb > 1 }} à la main</h3>
+    {% elif a.table == "parties" %}
+    <h3>Parties à l'aveugle : {{ a.lignes|length }}</h3>
     {% else %}
     <h3>{{ a.table|capitalize }} : {{ a.lignes|length }} {{ {"cave": "ligne", "journal": "mouvement", "carnet": "note"}[a.table] }}{{ "s" if a.lignes|length > 1 }}</h3>{% endif %}
     <p class="small">Colonnes reconnues : {{ a.reconnues|join(", ") }}.</p>
@@ -34,7 +37,7 @@
       <ul>{% for ligne, vin, motif in a.sans_lien[:200] %}<li>Ligne {{ ligne }}, {{ vin }} : {{ motif }}</li>{% endfor %}</ul>
       {% if a.sans_lien|length > 200 %}<p>Et {{ a.sans_lien|length - 200 }} autres.</p>{% endif %}
     </details>{% endif %}
-    {% if a.lignes and a.table != "casiers" %}
+    {% if a.lignes and a.table not in ("casiers", "carte", "parties") %}
     <div class="tableau" tabindex="0" role="region" aria-label="Premières lignes"><table>
       <thead><tr>{% for nom in colonnes[a.table].values() %}<th>{{ nom }}</th>{% endfor %}</tr></thead>
       <tbody>{% for l in a.lignes[:8] %}<tr>{% for c in colonnes[a.table] %}<td>{% if l[c] is none %}{% elif c in ("prix_achat", "valeur") %}{{ l[c]|euros(True) }}{% elif c == "note" %}{{ notes[l[c]] }}{% elif c == "reproches" %}{% for r in l[c].split(",") if r %}{{ reproches[r][0] }}{{ ", " if not loop.last }}{% endfor %}{% elif c == "etoile" %}{{ "oui" if l[c] }}{% elif c in ("date", "date_achat") %}{{ l[c]|jjmmaaaa }}{% else %}{{ l[c] }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
@@ -51,9 +54,9 @@
   {% if erreur %}<p class="bandeau bandeau-erreur" role="alert">{{ erreur }}</p>{% endif %}
   {% if not envoi.erreur and tables %}
     {% if remplace.values()|select|list %}
-    {% macro compte(nom, n, unite) %}{{ nom }} ({{ n }} {{ unite }}{{ "s" if n > 1 }}){% endmacro %}
+    {% macro compte(nom, n, unite) %}{{ nom }}{% if n %} ({{ n }} {{ unite }}{{ "s" if n > 1 }}){% endif %}{% endmacro %}
     {% set partent = [] %}{% set restent = [] %}
-    {% for cle, nom, nu, n, unite in (("cave", "ma cave actuelle", "ma cave", nb_vins, "ligne"), ("journal", "mon journal actuel", "mon journal", nb_mouvements, "mouvement"), ("carnet", "mon carnet actuel", "mon carnet", nb_notes, "note"), ("casiers", "mes casiers actuels", "mes casiers", nb_casiers, "casier")) %}
+    {% for cle, nom, nu, n, unite in (("cave", "ma cave actuelle", "ma cave", nb_vins, "ligne"), ("journal", "mon journal actuel", "mon journal", nb_mouvements, "mouvement"), ("carnet", "mon carnet actuel", "mon carnet", nb_notes, "note"), ("casiers", "mes casiers actuels", "mes casiers", nb_casiers, "casier"), ("carte", "ma carte des vins actuelle", "ma carte des vins", nb_carte, "vin"), ("parties", "mes parties à l'aveugle actuelles", "mes parties à l'aveugle", nb_parties, "partie")) %}
       {% if remplace[cle] %}{% set _ = partent.append(compte(nom, n, unite)) %}{% elif n and not envoi[cle] %}{% set _ = restent.append(nu) %}{% endif %}
     {% endfor %}
     <label class="case bandeau bandeau-alerte"><input type="checkbox" name="confirme" value="1"><span>

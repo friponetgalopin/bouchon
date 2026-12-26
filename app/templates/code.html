@@ -9,11 +9,11 @@
     <h1>Bouchon</h1>
     <input type="hidden" name="next" value="{{ next }}">
     <label class="field">
-      <span class="field-label">Code d'accès</span>
+      <span class="field-label">Le code de ta cave</span>
       <input class="code" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" required autofocus{% if error %} aria-invalid="true"{% endif %} aria-describedby="erreur">
       <span class="field-error" id="erreur" role="alert">{{ error }}</span>
     </label>
-    <button class="btn" type="submit">Entrer</button>
+    <button class="btn" type="submit">Ouvrir la cave</button>
   </form>
   <form class="seuil-creer" method="post" action="/nouvelle-cave">
     <p>Pas encore de code ?</p>

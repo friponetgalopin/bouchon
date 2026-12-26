@@ -19,7 +19,8 @@ const horsLigne = {
     const copie = await Attente.copie();
     horsLigne.cave = copie?.cave ?? null;
     if (envoi.envoyes) {
-      horsLigne.toast(envoi.envoyes > 1 ? `${envoi.envoyes} gestes en attente enregistrés` : "Geste en attente enregistré");
+      const fait = envoi.envoyes > 1 ? `${envoi.envoyes} mouvements reportés dans ta cave` : "Mouvement reporté dans ta cave";
+      horsLigne.toast(fait + (envoi.perdues ? ". Une place choisie était déjà vide : vérifie tes casiers." : ""));
       document.body.dispatchEvent(new CustomEvent("cave-maj", { bubbles: true }));
     }
     window.dispatchEvent(new CustomEvent("cave-gardee", { detail: { ...envoi, copie } }));
@@ -38,7 +39,7 @@ const horsLigne = {
     bandeau.id = "en-attente";
     bandeau.className = `bandeau attente-bandeau ${refuses ? "bandeau-erreur" : "bandeau-alerte"}`;
     const texte = document.createElement("span");
-    texte.textContent = `${n} geste${n > 1 ? "s" : ""} ${refuses ? "sans réseau à revoir" : "à envoyer"}`;
+    texte.textContent = `${n} mouvement${n > 1 ? "s" : ""} ${refuses ? "sans réseau à revoir" : "à reporter"}`;
     const lien = document.createElement("a");
     lien.href = "/hors-ligne";
     lien.textContent = "Voir";
@@ -72,12 +73,12 @@ function coupure(e) {
     const nom = document.querySelector("#vin h1")?.textContent ?? elt.closest("li")?.querySelector(".liste-nom > span")?.textContent ?? "";
     horsLigne.noter({ cle, geste, vin: Number(vin), commentaire, nom: nom.trim(), tente: true }).then(
       () => {
-        const message = `Une bouteille ${geste === "boire" ? "bue" : "ajoutée"}, à envoyer au retour du réseau`;
+        const message = `Une bouteille ${geste === "boire" ? "bue" : "ajoutée"}, à reporter au retour du réseau`;
         if (!horsLigne.secours()) return horsLigne.toast(message);
         sessionStorage.setItem("toast", message);
         location.assign(`/hors-ligne#vin-${vin}`);
       },
-      () => horsLigne.toast("Pas de réseau, et ce téléphone n'a pas pu garder ton geste. Refais-le une fois remonté."),
+      () => horsLigne.toast("Pas de réseau, et ce téléphone n'a pas pu garder ce mouvement. Refais-le une fois remonté."),
     );
   } else if (requestConfig.verb === "get" && horsLigne.secours() && !document.querySelector("dialog[open] [data-saisie]")) {
     e.stopPropagation();
@@ -101,7 +102,7 @@ document.addEventListener("submit", async (e) => {
   if (e.target.getAttribute("action") !== "/verrouiller") return;
   e.preventDefault();
   const reseau = await Attente.synchroniser().then((r) => r.reseau, () => true);
-  if (!reseau) return horsLigne.toast("Pas de réseau : la cave reste ouverte. Verrouille-la une fois remonté.");
+  if (!reseau) return horsLigne.toast("Pas de réseau : la cave reste ouverte. Referme-la une fois remonté.");
   await Attente.effacer().catch(() => {});
   e.target.submit();
 });

@@ -8,7 +8,7 @@
   <div class="jeu-question">
     {% if erreur %}<p class="bandeau bandeau-erreur" role="alert">{{ erreur }}</p>{% endif %}
     {% if jouables < minimum %}
-    <div class="empty"><p>Il faut {{ minimum }} vins en stock dont l'appellation est reconnue. Tu en as {{ jouables }}.</p><a class="btn" href="/">Compléter ma cave</a></div>
+    <div class="empty"><p>Il faut {{ minimum }} vins en cave dont l'appellation est reconnue. Tu en as {{ jouables }}.</p><a class="btn" href="/">Compléter ma cave</a></div>
     {% else %}
     {% if en_cours.seul %}<a class="btn btn-primary" href="/aveugle/{{ en_cours.seul[0].id }}">Reprendre ma partie</a>{% endif %}
     <form method="post" action="/aveugle"><button class="btn large{{ '' if en_cours.seul else ' btn-primary' }}" type="submit">{{ "Abandonner et recommencer" if en_cours.seul else "Jouer seul" }}</button></form>

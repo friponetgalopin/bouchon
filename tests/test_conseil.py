@@ -79,7 +79,7 @@ def test_page(logged, conn, cave):
         assert r.status_code == 200, url
         return unescape(r.text)
 
-    assert "Qu'est-ce que tu manges ?" in lire("/conseil")
+    assert "Qu'y a-t-il à table ?" in lire("/conseil")
     r = lire("/conseil?q=huîtres")
     assert "Ta cave est vide" in r and "Muscadet" in r  # rien en cave : quoi acheter
     remplir(conn, cave)
@@ -94,7 +94,7 @@ def test_page(logged, conn, cave):
     assert "À table avec" in lire("/conseil?q=quand ouvrir le Pradel ?") and "Pas compris" not in lire(
         "/conseil?q=Pradel"
     )
-    assert "Aucune bouteille de ta cave ne correspond" in lire("/conseil?q=pizza à moins de 2 €")
+    assert "Aucune bouteille de ta cave ne s'y prête" in lire("/conseil?q=pizza à moins de 2 €")
     # Retirer un critère, puis en remettre un ; valeurs inventées dans l'URL ignorées.
     assert "2 € au plus" not in lire("/conseil?q=pizza à moins de 2 €&sauf=budget")
     lire("/conseil?q=pizza&sauf=xx&sauf=inconnus&budget=²&couleur=vert&plat=zz&style=q&pas=a")

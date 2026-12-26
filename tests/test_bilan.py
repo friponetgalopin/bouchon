@@ -104,7 +104,7 @@ def test_journal_filtre(logged, conn, cave):
     r = logged.get("/partials/bilan/journal?q=ete lea&sens=entrée&annee=2026&mois=3")
     assert r.text.count("<li>") == 1 and r.headers["hx-replace-url"].startswith("/bilan/journal?q=")
     assert logged.get("/partials/bilan/journal?annee=2025&mois=1").text.count("<li>") == 10
-    assert "Aucun mouvement ne correspond" in logged.get("/partials/bilan/journal?sens=entrée&annee=2025").text
+    assert "Rien de tel dans le journal" in logged.get("/partials/bilan/journal?sens=entrée&annee=2025").text
     assert logged.get("/bilan/journal?annee=²&mois=99&n=-1&sens=vol").status_code == 200
 
 

@@ -2,7 +2,7 @@
 
 import pytest
 
-from app import acces, vins
+from app import acces, casiers, vins
 from tests.test_cave import HTMX, J, stock, vin
 
 
@@ -59,7 +59,7 @@ def test_jour_illisible_ou_futur(logged, conn, cave, jour):
 def test_refus_dit_pourquoi(logged, conn, cave):
     w = vin(conn, cave, domaine="Mas", quantite=0)
     r = envoyer(logged, cave, vin=w)
-    assert r.status_code == 409 and "Stock insuffisant" in r.json()["detail"]
+    assert r.status_code == 409 and "Il n'y a plus de bouteille" in r.json()["detail"]
     assert "plus dans ta cave" in envoyer(logged, cave, vin=999).json()["detail"]
     assert envoyer(logged, cave, vin=w, geste="jeter").status_code == 409
     assert envoyer(logged, cave, cle="x", vin=w).status_code == 422
@@ -103,3 +103,32 @@ def test_nouveau_vin(logged, conn, cave):
     assert conn.execute("SELECT count(*) FROM wine").fetchone()[0] == 0
     r = envoyer(logged, cave, cle="cle-0003", geste="nouveau", champs={"domaine": ""})
     assert r.status_code == 409 and "Indique le domaine" in r.json()["detail"]
+
+
+def test_place_choisie_sans_reseau(logged, conn, cave):
+    w = vin(conn, cave, domaine="Mas", quantite=4)
+    rack = casiers.creer(conn, cave, {"nom": "Mur", "rangees": 2, "colonnes": 6, "par_place": 1})
+    a1, a2, a3, _ = casiers.ranger(conn, cave, w, rack, 1, 1, suite=True)
+
+    def ou():
+        return casiers.dire(casiers.places(conn, cave).get(w, []))
+
+    r = envoyer(logged, cave, vin=w, place=a1).json()
+    assert ou() == "Mur A2, A3, A4" and not r["place_perdue"]
+    assert [p["id"] for p in r["vin"]["places"]][:2] == [a2, a3]
+    envoyer(logged, cave, vin=w, place=a1)  # renvoyé : rien ne bouge
+    assert stock(conn, w) == 3 and ou() == "Mur A2, A3, A4"
+    # La place s'est vidée entre-temps : la bouteille est bue quand même, une seule fois, et le téléphone le sait.
+    casiers.retirer(conn, cave, [a2])
+    assert envoyer(logged, cave, cle="cle-0002", vin=w, place=a2).json()["place_perdue"] is True
+    assert stock(conn, w) == 2 and len(journal(conn)) == 2 and ou() == "Mur A3, A4"
+    envoyer(logged, cave, vin=w, annule=True)
+    assert ou() == "Mur A1, A3, A4"
+
+
+def test_place_d_un_autre_vin(logged, conn, cave):
+    w, autre = vin(conn, cave, domaine="Mas", quantite=1), vin(conn, cave, domaine="Clos", quantite=1)
+    rack = casiers.creer(conn, cave, {"nom": "Mur", "rangees": 1, "colonnes": 6, "par_place": 1})
+    [pas_a_lui] = casiers.ranger(conn, cave, autre, rack, 1, 1)
+    assert envoyer(logged, cave, vin=w, place=pas_a_lui).json()["place_perdue"] is True
+    assert stock(conn, w) == 0 and casiers.places(conn, cave)[autre]

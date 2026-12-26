@@ -17,6 +17,55 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-26 — La base de vins couvre toute la France et l'étranger (Claude)
+
+- Fait : 123 223 fiches dans `app/connus/` au lieu de 28 036 : 34 146 en France, le reste dans 61 autres pays. Même flux
+  à la saisie, toujours rien d'écrit en base ni d'envoyé hors du serveur. Sources et limites : `app/connus/SOURCES.md`.
+- Fait : les 1 477 noms officiels de vin de l'INAO sont tous reconnus (471 avant), dont les climats de Bourgogne et les
+  51 grands crus d'Alsace ; 1 145 appellations d'autres pays viennent du registre européen (`appellations_europe.txt`).
+- Décision : un climat, une commune ou une mention n'a pas de goût à elle ; elle prend celui et la garde de son
+  appellation (`mere` dans `appellations.py`) et compte comme elle dans le conseil, l'horizon et le carnet — écarté :
+  recopier le profil, qui perdait les gardes vérifiées sur sources. Un nom étranger sans appellation connue ne donne
+  que son pays.
+- Décision : ces noms ne sont pas dans la liste proposée sous « Appellation », qui pèserait sur le téléphone ; ils
+  arrivent en choisissant un vin connu, ou en les écrivant.
+- Décision : la recherche lit un seul grand texte au lieu d'un objet par vin (`connus.py`) : plus rapide qu'avant avec
+  quatre fois plus de vins. La mémoire de chaque instance monte d'environ 40 Mo.
+- Écarté : le catalogue de Colombie-Britannique (producteur et vin mêlés dans un seul libellé) ; OpenStreetMap, dont le
+  serveur coupait les connexions.
+- Limite : les cuvées ne sont pas exhaustives. 9 211 domaines français et 7 780 américains n'ont que leur nom.
+- Mise en ligne avec les PR 13 et 14, demandée par Gaëtan. Aucune migration. Revenir en arrière :
+  `git revert -m 1 <commit de fusion>` puis push sur `main`.
+- Pas vérifié : un vrai téléphone ; la justesse fiche par fiche.
+
+## 2026-12-26 — Des textes au ton de la cave (Claude)
+
+- Fait : 23 retouches de mots choisies avec le porteur du projet, plus les phrases voisines. Les mots d'informatique
+  (lignes, stock, critère, geste) laissent la place à ceux de la cave ; les onglets « Horizon » et « Chiffres »
+  deviennent « Garde » et « Inventaire ». Aucune table, route ni donnée ne change ; `/horizon` et `/bilan/cave` restent.
+- Décision : sans réseau, on dit « mouvement », pas « note », pour ne pas confondre avec les notes de dégustation.
+- Décision : « Marquer comme exceptionnel », les boutons courants (Enregistrer, Annuler, Supprimer, Boire) et les
+  statuts de garde ne bougent pas — clairs et déjà justes. Les onglets et colonnes du .xlsx non plus : l'import les lit.
+
+## 2026-12-25 — Export complet, et la place choisie sans réseau (Claude)
+
+- Fait : deux onglets de plus dans l'export .xlsx, relus par l'import. « Carte » : titre, réglage, vins écartés ou
+  ajoutés, mots pour les invités. « Parties » : date, joueurs, bouteilles, score, et une colonne « Détail » (JSON) qui
+  est la seule relue avec la date. Flux : `carte`, `carte_vin`, `partie` → `export.py` → .xlsx → `lecture.py` → aperçu
+  → les mêmes tables. Un onglet présent remplace le contenu ; absent, il n'y touche pas.
+- Fait : sans réseau, la page d'un vin demande quelle bouteille on prend quand il en occupe plusieurs. Flux : choix →
+  file du téléphone (IndexedDB) → `POST /api/gestes` avec `place` (`slot.id`) → `vins.mouvement` → place libérée.
+- Décision : le lien des invités n'est pas dans le fichier, il ouvre la carte sans code. À l'import, celui de la cave
+  reste.
+- Décision : une partie importée est vérifiée champ par champ (`parties.py`) ; illisible, elle est laissée de côté et
+  l'aperçu le dit. Une partie en cours ne montre pas ses bouteilles, sauf dans « Détail ».
+- Décision : si la place choisie s'est vidée avant le retour du réseau, la bouteille est comptée quand même et le
+  message invite à vérifier les casiers — écarté : refuser le geste, la bouteille est déjà bue.
+- Limite : une bouteille bue depuis Conseil au moment où le réseau tombe part sans place choisie. L'annuler et la
+  reprendre depuis sa page.
+- Limite : un vin renommé perd le lien avec ses parties passées à l'import suivant ; la partie reste lisible.
+- Vérifié : Chromium, Firefox et WebKitGTK au format téléphone, réseau coupé. Pas vérifié : un vrai téléphone.
+
 ## 2026-12-24 — Mise en ligne de l'ensemble (Claude)
 
 - Fait : PR 10 (les neuf pistes), 11 (vins connus) et 12 (gardes vérifiées) réunies et publiées, à la demande de Gaëtan.

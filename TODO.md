@@ -49,10 +49,11 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 ## Améliorations
 
 - [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
+- [ ] [S] Vins connus : ajouter les domaines d'OpenStreetMap (ODbL), son serveur a refusé les connexions le 26 décembre
+- [ ] [S] Appellations : faire relire le goût et la garde des IGP et de la Corrèze ajoutées de mémoire (lignes à profils d'`appellations_ajouts.txt`)
 - [ ] [XS] Relire goût, accords et garde d'`app/appellations_ajouts.txt`, repris de l'appellation parente
-- [ ] [XS] Vins connus : `telecharger_sirene` s'arrête à 10 000 exploitants dans l'Hérault, le reste a été relu à part (raccourci)
-- [ ] [S] Export .xlsx : ajouter la carte (vins écartés, mots pour les invités) et les parties à l'aveugle
-- [ ] [S] Sans réseau : choisir la place de la bouteille bue quand un vin en occupe plusieurs
+- [x] [S] Export .xlsx : ajouter la carte (vins écartés, mots pour les invités) et les parties à l'aveugle
+- [x] [S] Sans réseau : choisir la place de la bouteille bue quand un vin en occupe plusieurs
 - [ ] [S] Horizon : proposer à l'achat d'après les goûts du carnet
 - [ ] [S] Casiers : choisir l'ordre des casiers, et une orientation de rangement par colonne
 - [ ] [S] Essayer la cave sans réseau sur un iPhone et un Android : installer, mode avion, boire, rentrer un vin, revenir

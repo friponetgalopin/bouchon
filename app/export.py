@@ -1,4 +1,4 @@
-"""La cave, le journal, le carnet et les casiers dans un classeur .xlsx, avec les en-têtes que l'import sait relire."""
+"""Tout ce qui est propre à une cave dans un classeur .xlsx, avec les en-têtes que l'import sait relire."""
 
 import io
 import sqlite3
@@ -8,8 +8,8 @@ from string import ascii_uppercase
 from openpyxl import Workbook
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
-from app import casiers, degustation, gouts
-from app.lecture import COLONNES
+from app import carte, casiers, degustation, gouts, parties
+from app.colonnes import COLONNES
 
 
 def _valeur(champ: str, v):
@@ -59,6 +59,8 @@ def classeur(conn: sqlite3.Connection, cellar_id: int) -> bytes:
         ("Journal", "journal", conn.execute("SELECT * FROM movement WHERE cellar_id = ? ORDER BY id", (cellar_id,))),
         ("Carnet", "carnet", _carnet(conn, cellar_id)),
         ("Casiers", "casiers", _casiers(conn, cellar_id)),
+        ("Carte", "carte", carte.pour_export(conn, cellar_id)),
+        ("Parties", "parties", parties.lignes(conn, cellar_id)),
     ):
         ws = wb.create_sheet(titre)
         ws.append(list(COLONNES[table].values()))

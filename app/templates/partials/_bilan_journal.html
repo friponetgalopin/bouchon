@@ -2,7 +2,7 @@
 {% if vide %}
 <div class="empty"><p>Rien dans le journal. Chaque bouteille bue ou ajoutée avec le bouchon s'y inscrit.</p></div>
 {% elif not groupes %}
-<div class="empty"><p>Aucun mouvement ne correspond.</p><p><a href="/bilan/journal">Voir tout le journal</a></p></div>
+<div class="empty"><p>Rien de tel dans le journal.</p><p><a href="/bilan/journal">Voir tout le journal</a></p></div>
 {% else %}
 <p class="muted" role="status">{{ bues or "Aucune" }} bue{{ s(bues) }}, {{ rentrees or "aucune" }} rentrée{{ s(rentrees) }}</p>
 {% for titre, lignes in groupes %}

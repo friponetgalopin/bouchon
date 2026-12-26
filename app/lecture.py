@@ -8,76 +8,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from app import appellations, casiers, degustation, garde, gouts, vins
+from app import appellations, carte, casiers, degustation, garde, gouts, parties, vins
+from app.colonnes import COLONNES, REPERES, VARIANTES
 
-COLONNES = {
-    "cave": {
-        "domaine": "Domaine",
-        "cuvee": "Cuvée",
-        "appellation": "Appellation",
-        "region": "Région",
-        "millesime": "Millésime",
-        "quantite": "Quantité",
-        "prix_achat": "Prix d'achat",
-        "valeur": "Valeur actuelle",
-        "date_achat": "Date d'achat",
-        "garde_debut": "Garde (début)",
-        "garde_fin": "Garde (fin)",
-        "notes": "Notes",
-        "etoile": "Exceptionnel",
-        "couleur": "Couleur",
-    },
-    "journal": {
-        "date": "Date",
-        "mouvement": "Mouvement",
-        "vin": "Vin",
-        "millesime": "Millésime",
-        "nombre": "Nombre de bouteilles",
-        "commentaire": "Commentaire",
-    },
-    "carnet": {
-        "date": "Date",
-        "note": "Note",
-        "domaine": "Domaine",
-        "cuvee": "Cuvée",
-        "millesime": "Millésime",
-        "appellation": "Appellation",
-        "region": "Région",
-        "couleur": "Couleur",
-        "garde_debut": "Garde (début)",
-        "garde_fin": "Garde (fin)",
-        "reproches": "Reproches",
-        "plat": "Plat",
-        "commentaire": "Commentaire",
-    },
-    # D'abord une ligne par casier, sans place ; puis une ligne par bouteille rangée, dans l'ordre du rangement.
-    "casiers": {
-        "nom": "Casier",
-        "rangees": "Rangées",
-        "colonnes": "Colonnes",
-        "par_place": "Bouteilles par place",
-        "place": "Place",
-        "domaine": "Domaine",
-        "cuvee": "Cuvée",
-        "millesime": "Millésime",
-    },
-}
-REPERES = {"cave": "domaine", "journal": "vin", "carnet": "note", "casiers": "nom"}  # sans elle, ce n'est pas l'onglet
-VARIANTES = {
-    "cave": {
-        "annee": "millesime",
-        "qte": "quantite",
-        "prix achat": "prix_achat",
-        "valeur": "valeur",
-        "date achat": "date_achat",
-        "garde debut": "garde_debut",
-        "type": "couleur",
-        "garde fin": "garde_fin",
-    },
-    "journal": {"mouvement (entree/sortie)": "mouvement", "bouteilles": "nombre", "annee": "millesime"},
-    "carnet": {},
-    "casiers": {},
-}
 CALCULEES = {"statut", "annees restantes", "jauge de garde", "valeur de la ligne"}
 ORIGINE_TABLEUR = date(1899, 12, 30)
 MAX_LIGNES = 20_000
@@ -190,6 +123,20 @@ def _lire_place(v) -> tuple[int, int] | None:
     return (ord(s[0]) - 64, int(s[1:])) if s else None
 
 
+def _lire_oui_non(v) -> str:
+    s = garde.normaliser(lire_texte(v))
+    if s not in ("", "oui", "non"):
+        raise Illisible(f"« oui » ou « non » attendu, lu « {v} »")
+    return s
+
+
+def _lire_partie(v) -> dict | None:
+    try:
+        return parties.lire(lire_texte(v)) if lire_texte(v) else None
+    except ValueError:
+        raise Illisible("partie illisible, non reprise") from None
+
+
 LECTEURS = {
     "etoile": _lire_etoile,
     "couleur": _lire_couleur,
@@ -206,6 +153,9 @@ LECTEURS = {
     "note": _lire_note,
     "reproches": _lire_reproches,
     "place": _lire_place,
+    "decrire": _lire_oui_non,
+    "choix": _lire_oui_non,
+    "detail": _lire_partie,
     **dict.fromkeys(casiers.LIMITES, lire_entier),
 }
 
@@ -317,6 +267,17 @@ def analyser(brut: list[list], table: str, jour: date) -> Analyse:
         elif table == "carnet":
             if refus := _refus_note(ligne, jour):
                 a.illisibles.append((numero, *refus))
+                continue
+        elif table == "carte":
+            for c, maximum in carte.MAX.items():
+                if len(ligne[c]) > maximum:
+                    a.illisibles.append((numero, noms[c], f"coupé à {maximum} caractères"))
+                    ligne[c] = ligne[c][:maximum]
+        elif table == "parties":
+            if not ligne["detail"]:
+                continue
+            if not ligne["date"]:
+                a.illisibles.append((numero, "Date", "date absente, partie non reprise"))
                 continue
         elif table == "journal" and ligne["nombre"] is not None and ligne["nombre"] < 1:
             a.illisibles.append((numero, noms["nombre"], f"au moins 1 attendu, lu « {ligne['nombre']} »"))

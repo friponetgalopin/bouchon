@@ -95,7 +95,12 @@ def lire_nom(nom: str, lieu: str, domaine: str) -> tuple[str, str, str]:
     if m and re.search(r"\b(de|du|des|d|en|au|aux|la|le|sur) *$", plie[: m.start()]):
         m = None  # « Croix de Margaux » : le lieu fait partie du nom
     cuvee = nom[: m.start()] + " " + nom[m.end() :] if m else nom
-    return nettoyer(cuvee, domaine), gagne.nom if gagne else "", "" if gagne else region
+    cuvee = nettoyer(cuvee, domaine)
+    if gagne and "Premier Cru" in gagne.nom:
+        cuvee = re.sub(r"\b(premier|1er) cru\b", "", cuvee, flags=re.I).strip(" -–,;:.'")
+    if gagne and gagne.mere and set(connus.cle(cuvee).split()) <= set(connus.cle(gagne.nom).split()):
+        cuvee = ""  # « Lavières » en Savigny-lès-Beaune Premier Cru Les Lavières
+    return cuvee, gagne.nom if gagne else "", "" if gagne else region
 
 
 def nettoyer(cuvee: str, domaine: str) -> str:
@@ -107,10 +112,13 @@ def nettoyer(cuvee: str, domaine: str) -> str:
     for g, d in ("''", '""', "‘’", "“”"):
         if cuvee.startswith(g) and cuvee.endswith(d) and cuvee.count(g) + cuvee.count(d) in (2, 4):
             cuvee = cuvee[1:-1].strip()
-    return "" if connus.cle(cuvee) in BANALS else cuvee
+    if cuvee.endswith((" '", ' "')):  # le reste d'un « 'Montmains' » parti dans l'appellation
+        cuvee = cuvee[:-2].strip()
+    return "" if connus.cle(cuvee) in BANALS | {f"du {connus.cle(domaine)}"} else cuvee
 
 
 def xwines(chemin: str) -> list[tuple]:
+    """Les vins de France ; ceux des autres pays sont lus par vins_etranger.py."""
     vins = []
     with open(chemin, encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
@@ -123,11 +131,10 @@ def xwines(chemin: str) -> list[tuple]:
 
 
 DOMAINE = re.compile(r"(ch[aâ]teau|domaine|mas|clos|abbaye|prieur[ée]|vignobles?) \w", re.I)
-TROIS_REGIONS = ("Bordeaux", "Languedoc", "Roussillon")
 
 
 def openfoodfacts(chemin: str) -> list[tuple]:
-    """Les vins des trois régions dont le domaine et l'appellation sont écrits. Le nom de cuvée, trop mal tenu dans
+    """Les vins de France dont le domaine et l'appellation sont écrits. Le nom de cuvée, trop mal tenu dans
     cette source, n'est gardé que s'il est court et propre."""
     ouvrir = gzip.open if chemin.endswith(".gz") else open
     csv.field_size_limit(10**8)
@@ -151,9 +158,8 @@ def openfoodfacts(chemin: str) -> list[tuple]:
             domaine = nommer(domaine)
             if (
                 not a
-                or a.region not in TROIS_REGIONS
                 or not 2 <= len(domaine.split()) <= 7
-                or re.search(r"\d", domaine)
+                or re.search(r"\d| (de|du|des|la|le|les|et|d)$", domaine, re.I)
             ):
                 continue
             cuvee = lire_nom(nom, "", domaine)[0]
@@ -173,7 +179,7 @@ COULEURS = {
     "rouge": r"\brouge\b|red-wines",
     "blanc": r"\bblanc\b|white-wines",
     "rosé": r"\brose\b|rose-wines",
-    "bulles": r"sparkling-wines|\bcremant\b|\bblanquette\b",
+    "bulles": r"sparkling-wines|\bcremant\b|\bblanquette\b|\bchampagne\b",
 }
 PETITS = {"de", "du", "des", "la", "le", "les", "et", "d", "l", "en", "au", "aux", "sur", "à", "a", "lès", "sous"}
 
@@ -204,28 +210,58 @@ def nommer(texte: str) -> str:
     return re.sub(r"\w+", mot, texte)
 
 
-DEPARTEMENTS = {"33": "Bordeaux", "11": "Languedoc", "34": "Languedoc", "66": "Roussillon", "30": ""}  # Gard : ou Rhône
+# La région n'est dite que si le département n'en a qu'une : pas le Gard (Languedoc ou Rhône), ni le Rhône et la
+# Saône-et-Loire (Bourgogne ou Beaujolais).
+VIGNOBLES = {
+    "Bordeaux": "33",
+    "Languedoc": "11 34",
+    "Roussillon": "66",
+    "Bourgogne": "21 89",
+    "Champagne": "02 10 51",
+    "Alsace": "67 68",
+    "Lorraine": "54 57",
+    "Jura": "39",
+    "Savoie et Bugey": "01 73 74",
+    "Vallée du Rhône": "07 26 84",
+    "Provence": "04 06 13 83",
+    "Corse": "20",
+    "Sud-Ouest": "09 12 24 31 32 40 46 47 64 65 81 82",
+    "Loire": "03 18 36 37 41 44 45 49 53 63 72 79 85 86",
+    "Charentes": "16 17",
+}
+DEPARTEMENTS = {d: region for region, liste in VIGNOBLES.items() for d in liste.split()}
 FORMES = re.compile(
     r"^((SCEA|SCEV|EARL|EURL|SARL|SASU|SAS|SA|SNC|SCI|SC|GFA|GFV|GAEC|SCA|SICA|STE|SOCIETE|SOC|CIVILE|EXPLOITATION|"
     r"AGRICOLE|VITICOLE|GROUPEMENT|FONCIER|FONCIERE|DE|DU|DES|D|L|LA|LE|EXPL|EXP|AGR|COOPERATIVE|COOP)[ .']+)+"
 )
 ENSEIGNE = re.compile(
-    r"(CHATEAUX?|DOMAINES?|MAS|CLOS|ABBAYE|PRIEURE|CAVES?|CELLIERS?|VIGNERONS|VIGNOBLES?|LES VIGNERONS) \w"
+    r"(CHATEAUX?|DOMAINES?|CHAMPAGNES?|MAISON|MAS|CLOS|ABBAYE|PRIEURE|CAVES?|CELLIERS?|(LES )?VIGNERONS|VIGNOBLES?) \w"
 )
 
 
+NAF = ("01.21Z", "11.02A", "11.02B")  # culture de la vigne, vins effervescents, vinification
+API = "https://recherche-entreprises.api.gouv.fr/search?"
+
+
+def interroger(filtre: dict, page: int) -> dict:
+    time.sleep(0.2)  # l'API accepte 7 requêtes par seconde
+    fixe = {"etat_administratif": "A", "minimal": "true", "include": "siege,matching_etablissements", "per_page": 25}
+    with urllib.request.urlopen(API + urlencode(filtre | fixe | {"page": page}), timeout=60) as r:
+        return json.load(r)
+
+
 def telecharger_sirene(chemin: str) -> None:
-    """Les établissements viticoles ouverts des cinq départements, une ligne JSON chacun. Une dizaine de minutes."""
-    # raccourci : l'API s'arrête à 10 000 réponses, atteintes par les exploitants de l'Hérault ; relus par code_postal
-    url = "https://recherche-entreprises.api.gouv.fr/search?"
+    """Les établissements viticoles ouverts de France, une ligne JSON par entreprise. Une demi-heure environ."""
+    departements = [f"{i:02}" for i in range(1, 96) if i != 20] + ["2A", "2B"]
     with open(chemin, "w", encoding="utf-8") as f:
-        for departement, naf, seul in product(DEPARTEMENTS, ("01.21Z", "11.02B"), ("false", "true")):
-            p = {"departement": departement, "activite_principale": naf, "est_entrepreneur_individuel": seul}
-            p |= {"etat_administratif": "A", "minimal": "true", "include": "siege,matching_etablissements"}
-            page = pages = 1
+        a_lire = [
+            {"departement": d, "activite_principale": naf, "est_entrepreneur_individuel": seul}
+            for d, naf, seul in product(departements, NAF, ("false", "true"))
+        ]
+        for filtre in a_lire:  # s'allonge en route
+            page, pages, codes = 1, 1, set()
             while page <= pages:
-                with urllib.request.urlopen(url + urlencode(p | {"per_page": 25, "page": page}), timeout=60) as r:
-                    lu = json.load(r)
+                lu = interroger(filtre, page)
                 pages, page = lu["total_pages"], page + 1
                 for x in lu["results"]:
                     lieux = [
@@ -236,12 +272,15 @@ def telecharger_sirene(chemin: str) -> None:
                             m["statut_diffusion_etablissement"],
                         )
                         for m in (x["siege"], *x["matching_etablissements"])
-                        if m["activite_principale"] in ("01.21Z", "11.02B")
+                        if m["activite_principale"] in NAF
                     ]
+                    codes |= {cp for cp, *_ in lieux if cp}
                     # Le nom d'un entrepreneur individuel est celui d'une personne : il n'est pas gardé.
-                    raison = x["nom_raison_sociale"] if seul == "false" and x["statut_diffusion"] == "O" else ""
-                    f.write(json.dumps([departement, raison, lieux]) + "\n")
-                time.sleep(0.2)  # l'API accepte 7 requêtes par seconde
+                    societe = filtre["est_entrepreneur_individuel"] == "false" and x["statut_diffusion"] == "O"
+                    f.write(json.dumps([x["nom_raison_sociale"] if societe else "", lieux]) + "\n")
+            if lu["total_results"] >= 10_000 and (d := filtre.get("departement")):  # l'API s'arrête là
+                reste = {k: v for k, v in filtre.items() if k != "departement"}
+                a_lire += [reste | {"code_postal": cp} for cp in sorted(codes) if cp.startswith(d)]
 
 
 def sirene(chemin: str) -> list[tuple]:
@@ -250,33 +289,33 @@ def sirene(chemin: str) -> list[tuple]:
         telecharger_sirene(chemin)
     vins = []
     with open(chemin, encoding="utf-8") as f:
-        for departement, raison, lieux in map(json.loads, f):
-            noms = [raison] + [
-                n for cp, e, nc, s in lieux if s == "O" and cp[:2] == departement for n in [*(e or []), nc]
-            ]
-            for nom in noms:
+        for raison, lieux in map(json.loads, f):
+            publics = [(DEPARTEMENTS.get(cp[:2], ""), [*(e or []), nc]) for cp, e, nc, s in lieux if s == "O" and cp]
+            regions = {region for region, _ in publics}
+            noms = [(raison, regions.pop() if len(regions) == 1 else "")]
+            noms += [(n, region) for region, enseignes in publics for n in enseignes]
+            for nom, region in noms:
                 net = FORMES.sub("", " ".join(plier(nom or "").upper().split()) + " ").strip()
                 net = re.sub(r"( (SCEA|SCEV|EARL|EURL|SARL|SAS|GFA|GAEC|SC|SCA))+$", "", net)
                 if ENSEIGNE.match(net) and len(net.split()) <= 7 and not re.search(r"\d", net):
                     debut = plier(nom).upper().find(net)  # l'écriture d'origine, avec ses apostrophes et ses traits
                     propre = nom[debut : debut + len(net)].upper() if debut >= 0 else net
-                    vins.append((nommer(propre), "", "", DEPARTEMENTS[departement], ""))
+                    vins.append((nommer(propre), "", "", region, ""))
     return vins
 
 
 def ecrire(source: str, vins: list[tuple]) -> None:
-    """Un fichier ne répète pas ce que disent ceux qui le précèdent : xwines, openfoodfacts, puis sirene."""
-    deja, domaines = set(), set()
+    """Un fichier ne répète pas ce que disent ceux qui le précèdent dans SOURCES."""
+    deja, domaines = set(), {connus.cle(v[0]) for v in vins if v[1] or v[2]}
     for avant in list(SOURCES)[: list(SOURCES).index(source)]:
         with (connus.DOSSIER / f"{avant}.csv").open(encoding="utf-8", newline="") as f:
             for v in csv.DictReader(f, delimiter=";"):
                 deja.add(tuple(connus.cle(v[c]) for c in ("domaine", "cuvee", "appellation")))
                 domaines.add(connus.cle(v["domaine"]))
     uniques = {tuple(connus.cle(c) for c in v): v for v in vins if v[0]}
+    # Un nom seul n'apprend rien si le domaine est déjà là avec ses vins. X-Wines dit au moins le type.
     lignes = [
-        uniques[k]
-        for k in sorted(uniques)
-        if k[:3] not in deja and (k[1] or k[2] or source != "sirene" or k[0] not in domaines)
+        uniques[k] for k in sorted(uniques) if k[:3] not in deja and (any((k[1], k[2], k[4])) or k[0] not in domaines)
     ]
     with (connus.DOSSIER / f"{source}.csv").open("w", encoding="utf-8", newline="") as f:
         sortie = csv.writer(f, delimiter=";", lineterminator="\n")
