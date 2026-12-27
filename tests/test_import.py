@@ -64,6 +64,13 @@ def test_csv_windows_et_valeurs_refusees():
     assert "Garde (fin)" in a.absentes
 
 
+def test_exceptionnel_illisible_signale():
+    octets = b"Domaine;Exceptionnel\nA;oui\nB;non\nC;Le rouge de tous les jours\nD;\nE;FAUX\n"
+    a = lecture.analyser(lecture.lire_csv(octets), "cave", J)
+    assert [x["etoile"] for x in a.lignes] == [1, 0, 0, 0, 0]
+    assert [(n, c) for n, c, _ in a.illisibles] == [(4, "Exceptionnel")]
+
+
 def test_rapprochement():
     def w(domaine, cuvee, millesime):
         return {"domaine": domaine, "cuvee": cuvee, "millesime": millesime}
