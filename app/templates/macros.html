@@ -56,8 +56,10 @@
 </div>{% endmacro %}
 
 {# Une page sans rien à montrer tant que la cave est vide. data-cave-vide : app.js la recharge après l'ajout #}
-{% macro cave_vide(phrase) %}<div class="empty stack-m" data-cave-vide><p>{{ phrase }}</p><p>{{ ajouter_vin() }}</p></div>{% endmacro %}
-{% macro ajouter_vin(classe="") %}<button class="btn btn-primary{{ classe }}" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>{% endmacro %}
+{% macro cave_vide(phrase, url) %}<div class="empty stack-m" data-cave-vide><p>{{ phrase }}</p><p>{{ ajouter_vin() }}</p>{{ voir_garnie(url) }}</div>{% endmacro %}
+{# La même page dans la cave garnie, pour voir ce qu'elle donne #}
+{% macro voir_garnie(url) %}<form method="post" action="/visite"><input type="hidden" name="next" value="{{ url }}"><button class="lien" type="submit">Voir cette page remplie</button></form>{% endmacro %}
+{% macro ajouter_vin(classe="", principal=True) %}<button class="btn{{ " btn-primary" if principal }}{{ classe }}" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>{% endmacro %}
 
 {% macro badge(w) %}<span class="badge s-{{ w.classe }}">{{ w.statut }}</span>{% endmacro %}
 

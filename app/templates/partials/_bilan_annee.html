@@ -1,8 +1,8 @@
-{% from "macros.html" import icone %}
+{% from "macros.html" import icone, voir_garnie %}
 {% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
 {% macro vin(m) %}{% if m.w %}<a href="/vins/{{ m.w.id }}">{{ m.vin }}</a>{% else %}{{ m.vin }}{% endif %}{% if m.millesime %} {{ m.millesime }}{% endif %}{% endmacro %}
 {% if not annees %}
-<div class="empty"><p>Aucune bouteille bue ou rentrée à une date connue. La première s'inscrit avec le bouchon.</p></div>
+<div class="empty"><p>Aucune bouteille bue ou rentrée à une date connue. La première s'inscrit avec le bouchon.</p>{{ voir_garnie("/bilan") }}</div>
 {% else %}
 <header class="annee-tete">
   {% if avant %}<a class="btn btn-icone" href="/bilan?annee={{ avant }}" aria-label="Voir {{ avant }}">{{ icone("retour") }}</a>{% endif %}

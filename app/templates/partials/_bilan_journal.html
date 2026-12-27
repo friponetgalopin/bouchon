@@ -1,6 +1,7 @@
+{% from "macros.html" import voir_garnie %}
 {% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
 {% if vide %}
-<div class="empty"><p>Rien dans le journal. Chaque bouteille bue ou ajoutée avec le bouchon s'y inscrit.</p></div>
+<div class="empty"><p>Rien dans le journal. Chaque bouteille bue ou ajoutée avec le bouchon s'y inscrit.</p>{{ voir_garnie("/bilan/journal") }}</div>
 {% elif not groupes %}
 <div class="empty"><p>Rien de tel dans le journal.</p><p><a href="/bilan/journal">Voir tout le journal</a></p></div>
 {% else %}

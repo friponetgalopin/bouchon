@@ -127,7 +127,7 @@
   {% else %}
   <section class="empty stack-s">
     {% if tour_fini %}<p>Plus d'autre bouteille.</p><p><a class="btn" href="{{ relancer }}">Revenir à la première</a></p>
-    {% elif not en_stock %}{{ cave_vide("Cave vide.") }}
+    {% elif not en_stock %}{{ cave_vide("Cave vide.", "/conseil?" ~ {"q": q}|urlencode) }}
     {% else %}<p>Aucune bouteille en cave ne réunit ces critères. En retirer un élargit le choix.</p>{% endif %}
   </section>
   {{ achats() }}

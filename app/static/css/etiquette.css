@@ -17,11 +17,32 @@
   /* L'arrivée : l'étiquette au nom de la cave, son code, puis la première bouteille */
   .arrivee { display: grid; gap: var(--space-3); width: min(100%, 26rem); margin-inline: auto; text-align: center; & h1 { margin: 0; color: var(--color-ink); } & .reglages { text-align: left; } }
   .garder-code { display: grid; gap: var(--space-2); justify-items: center; text-align: center; & .cluster { justify-content: center; gap: var(--space-2); } }
-  .arrivee .garder-code { padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-brass); }
+  .arrivee-guide { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-brass); }
   .debut { display: grid; gap: var(--space-2); margin-top: var(--space-4); text-align: center; }
 
   /* Une cave qu'on visite : le rappel et la sortie, posés sur le verre */
   .visite { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-3); padding: var(--space-2) var(--space-3) 0; color: var(--color-verre-ink); text-align: center; & p { flex-basis: 100%; } & .lien { color: inherit; } & :focus-visible { outline-color: var(--color-verre-ink); } }
+
+  /* La prise en main : une étiquette lie-de-vin en haut de l'écran, et la chose à toucher cerclée */
+  .guide:not([hidden]) {
+    position: sticky; top: var(--space-2); z-index: 5; display: grid; gap: var(--space-2); width: min(100% - 1.25rem, 40rem); margin: var(--space-2) auto 0; padding: var(--space-3) 1.25rem var(--space-1);
+    background: var(--color-accent); color: var(--color-paper); box-shadow: inset 0 0 0 4px var(--color-accent), inset 0 0 0 5px var(--color-brass);
+    & h2 { font-size: var(--step-1); }
+    & li:not([hidden]) { display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
+    & .lien { color: inherit; font-weight: 500; }
+    & :focus-visible { outline-color: var(--color-paper); }
+  }
+  .guide [data-reprendre][hidden] { display: none; }
+  .guide-pied { display: flex; justify-content: space-between; align-items: center; font-size: var(--step--1); }
+  .guidee .visite { display: none; }
+  .guide-cible { outline: 3px solid var(--color-brass); outline-offset: 4px; }
+  .fenetre[open]:has(> .guide) {
+    display: flex; flex-direction: column; max-height: 92dvh;
+    & > .guide { position: static; flex: none; width: 100%; margin: 0; }
+    & > #fenetre-contenu { flex: 1; min-height: 0; }
+    & > .bouchon-sorti { display: none; }
+    & .gestes { padding-top: var(--space-3); }
+  }
 
   /* Listes imprimées sur le papier : un filet entre deux lignes, pas de cadre */
   .stack-3 { display: grid; gap: var(--space-3); }

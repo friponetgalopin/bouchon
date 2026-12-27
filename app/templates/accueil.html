@@ -4,15 +4,23 @@
 {% block page %}
 <div class="arrivee" data-cave-vide>
   <h1 class="cave-nom">{{ nom }}</h1>
-  {% if not request.state.visite %}{{ garder_code(code, nom) }}{% endif %}
+  {% set initie = request.state.visite or request.cookies.get("guide") == "fait" %}
+  {% if not initie %}
+  <form class="arrivee-guide" method="post" action="/visite">
+    <h2>Prise en main</h2>
+    <p>Rentrer une bouteille, en choisir une, la boire : les gestes, dans une cave déjà garnie.</p>
+    <button class="btn btn-primary large" type="submit" name="guide" value="1">Commencer</button>
+  </form>
+  {% endif %}
   <h2>Première bouteille</h2>
-  {{ ajouter_vin(" large") }}
+  {{ ajouter_vin(" large", initie) }}
   {% if not request.state.visite %}
   <div class="reglages">
     <a href="/profil#importer">{{ icone("envoyer") }}<span>Importer un tableur<small>Fichier .xlsx ou .csv</small></span></a>
     <a href="/autres">{{ icone("verre") }}<span>Ranger autre chose que du vin<small>Rhum, bière, sirop</small></span></a>
-    <form method="post" action="/visite"><button type="submit">{{ icone("loupe") }}<span>Visiter une cave garnie<small>21 vins, casiers et carnet remplis</small></span></button></form>
+    {% if initie %}<form method="post" action="/visite"><button type="submit" name="guide" value="1">{{ icone("conseil") }}<span>Reprendre la prise en main<small>Dans une cave déjà garnie</small></span></button></form>{% endif %}
   </div>
+  {{ garder_code(code, nom) }}
   {% endif %}
 </div>
 {% endblock %}

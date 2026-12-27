@@ -229,8 +229,11 @@ def new_cellar(request: Request, nom: str = Form(""), conn=Depends(db.get_db)):
 
 
 @router.post("/visite")
-def visit(request: Request, conn=Depends(db.get_db)):
-    """Ouvre une cave garnie, propre à ce visiteur : il peut tout y toucher. La sienne reste ouverte derrière."""
+def visit(request: Request, next: str = Form("/"), guide: bool = Form(False), conn=Depends(db.get_db)):
+    """Ouvre une cave garnie, propre à ce visiteur : il peut tout y toucher. La sienne reste ouverte derrière.
+
+    guide : commence la prise en main (guide.js) ; sinon la visite s'ouvre sur la page next.
+    """
     cellar_id = _visitee(conn, request)
     if not cellar_id:
         with db.transaction(conn):
@@ -247,7 +250,12 @@ def visit(request: Request, conn=Depends(db.get_db)):
             sql = "INSERT INTO cellar(name, code, titre, visite) VALUES (?, ?, 'La cave garnie', 1)"
             cellar_id = conn.execute(sql, (cle, cle)).lastrowid
             visite.remplir(conn, cellar_id, garde.today())
-    return set_cookie(conn, cellar_id, RedirectResponse("/", status_code=303), nom="visite", jours=1)
+    response = RedirectResponse("/" if guide else _safe_next(next), status_code=303)
+    if guide:
+        response.set_cookie("guide", "0", max_age=365 * 86400, samesite="lax", secure=config.SECURE)  # lu par guide.js
+    elif request.cookies.get("guide") != "fait":
+        response.delete_cookie("guide")
+    return set_cookie(conn, cellar_id, response, nom="visite", jours=1)
 
 
 @router.post("/visite/quitter")

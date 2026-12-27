@@ -84,8 +84,9 @@ def test_repas_dont_la_reponse_se_perd(page, serveur, conn, cave):  # noqa: F811
 
 def test_de_la_porte_a_la_premiere_bouteille(page, serveur, conn):  # noqa: F811
     page.goto(serveur.url)
-    page.get_by_role("button", name="Visiter une cave garnie").click()
+    page.get_by_role("button", name="Essayer dans une cave garnie").click()
     voir(page.get_by_text("Château Haut-Marelle").first).to_be_attached()
+    page.get_by_role("button", name="Continuer sans guide").click()
     page.get_by_role("link", name="Créer ma cave").click()
     page.get_by_label("Son nom").fill("Chez Paul")
     page.get_by_role("button", name="Créer la cave").click()

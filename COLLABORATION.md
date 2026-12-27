@@ -19,8 +19,13 @@ Format d'une entrée :
 
 ## 2026-12-27 — L'arrivée d'un nouvel utilisateur (Claude)
 
-- Fait : la porte dit à quoi sert l'appli et propose trois entrées : son code, « Créer ma cave », « Visiter une cave
-  garnie ». Créer une cave demande son nom, puis montre une étiquette à ce nom, avec le code à copier ou à envoyer.
+- Fait : la porte dit à quoi sert l'appli et propose trois entrées : son code, « Créer ma cave », « Essayer dans une
+  cave garnie ». Créer une cave demande son nom, puis montre une étiquette à ce nom : la prise en main, la première bouteille,
+  et le code à copier ou à envoyer.
+- Fait : la prise en main. Dans la cave garnie, une étiquette lie-de-vin dit quoi toucher et cercle l'endroit. Elle
+  avance quand le geste est fait : bouchon, saisie, fiche, conseil, boire, casiers, garde. Onze étapes sur les vraies
+  pages, à arrêter quand on veut, à reprendre depuis Profil.
+- Fait : une page vide propose « Voir cette page remplie » : la même, dans la cave garnie.
 - Fait : la première bouteille se confirme comme les suivantes, avec « Un autre vin ». Toute page vide a le même bouton
   « Ajouter un vin ». Sous 6 vins, la liste garde ce bouton et dit à quoi sert le bouchon.
 - Fait : Profil change le nom de la cave, et rappelle le code sous « Refermer la cave ».
@@ -34,8 +39,12 @@ Visiter → POST /visite → efface les visites de plus de 24 h (ou au-delà de 
 Quitter → POST /visite/quitter → cookie « visite » effacé → sa cave si elle est ouverte ici, sinon la porte
 ```
 
-- Décision : pas de tutoriel. On comprend une cave en la touchant, pas en lisant des bulles — écarté : la visite guidée,
-  les étapes numérotées, la fenêtre d'accueil.
+- Décision : un parcours guidé, contre la règle « pas de tutoriel dans les écrans » de CLAUDE.md. La première version s'en
+  passait ; le porteur du projet a répondu que la prise en main restait le problème. Il n'existe que dans la cave de
+  visite, donc les écrans d'une vraie cave restent sans mode d'emploi — écarté : des bulles à lire sans rien faire.
+- Décision : le guide suit ce qui apparaît à l'écran (`_guide.html` porte les textes et les cibles, `guide.js` les
+  observe), sans rien ajouter aux pages. Changer un bouton du parcours demande de revoir sa cible : le test le signale.
+  Où on en est tient dans le cookie `guide` (numéro d'étape, puis « fait ») ; rien en base.
 - Décision : la cave garnie est une cave à part, une par visiteur, au lieu de trois vins chargés dans la sienne : ils se
   mêlaient aux vraies bouteilles et s'enlevaient un par un. `/exemple` et `exemple.csv` disparaissent.
 - Décision : pendant une visite, ni import, ni code, ni copie sur le téléphone. `/api/` ignore le cookie « visite » : la

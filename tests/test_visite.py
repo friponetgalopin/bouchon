@@ -30,6 +30,23 @@ def test_visiter_depuis_la_porte(client, conn, cave):
     assert "Le code de ta cave" in r.text
 
 
+def test_prise_en_main_et_page_remplie(logged, conn, cave):
+    assert "Commencer" in logged.get("/").text  # proposée d'abord à qui vient de créer sa cave
+    r = logged.post("/visite", data={"guide": "1", "next": "/horizon"}, follow_redirects=False)
+    assert r.headers["location"] == "/" and r.cookies["guide"] == "0"
+    assert "Toucher le bouchon" in logged.get("/").text
+    logged.post("/visite/quitter")
+    for page in ("/horizon", "/bilan/cave", "/carte", "/repas", "/aveugle", "/casiers", "/bilan", "/bilan/journal"):
+        assert f'value="{page}"' in logged.get(page).text, page
+    r = logged.post("/visite", data={"next": "/horizon"})
+    assert r.url.path == "/horizon" and "guide" not in logged.cookies
+    r = logged.post("/visite", data={"next": "//exemple.fr"}, follow_redirects=False)
+    assert r.headers["location"] == "/"
+    logged.post("/visite/quitter")
+    logged.cookies.set("guide", "fait")
+    assert "Commencer" not in logged.get("/").text and "Reprendre la prise en main" in logged.get("/").text
+
+
 def test_la_visite_ne_touche_pas_a_sa_cave(logged, conn, cave):
     mien = vin(conn, cave, domaine="Le mien", quantite=3)
     r = logged.post("/visite")
