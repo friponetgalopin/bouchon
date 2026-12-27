@@ -17,6 +17,18 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-27 — Mise en ligne et clôture (Claude)
+
+- Fait : la PR 20 est en ligne depuis 22h14, avec les PR 18 et 19 qu'elle contient. Demande du porteur du projet :
+  « publie moi tout ça et on clôture le projet ».
+- Le premier déploiement a échoué : le serveur n'a pas répondu en SSH, rien n'a été copié. Relancer le travail échoué
+  a suffi, comme le 26 décembre.
+- Vérifié en local, au format téléphone, avec une cave de 150 bouteilles : import égal au tableur, filtres, boire,
+  noter, annuler, export relu à l'identique, ancien export avec carte et parties, base de la version précédente.
+- Vérifié en ligne : la page du code et les fichiers servis. Pas l'intérieur d'une cave.
+- Revenir en arrière : `git revert -m 1 59b82db` puis push sur `main`. L'ancien code s'ouvre sur la base actuelle.
+- Pas vérifié : un vrai téléphone, Safari, Firefox, la vraie cave, la sauvegarde de nuit → TODO.md.
+
 ## 2026-12-27 — Critères de recherche ; carte des vins et jeu à l'aveugle retirés (Claude)
 
 - Demande : des critères complets mais digestes, en repartant du tableur d'origine. Il se trie par domaine et se résume
