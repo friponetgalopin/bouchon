@@ -59,7 +59,9 @@ def etat(conn: sqlite3.Connection, cave: int, chemin: str = "") -> Etat:
     ouverte = next((p for p in PAGES if p.url == chemin and p.cle not in vues and p.cle != "code"), None)
     if ouverte:
         voir(conn, cave, ouverte.cle)
-    urls = {p.url for p in PAGES if p.cle in vues or p in (neuve, ouverte)}
+    # Le bouchon n'attend pas son annonce : après un import, c'est le seul « Ajouter » d'un téléphone.
+    sans_attendre = {p for p in PAGES if p.cle == "bouchon" and comptes[p.compte] >= p.seuil}
+    urls = {p.url for p in PAGES if p.cle in vues or p in {neuve, ouverte} | sans_attendre}
     nb = comptes["vins"]
     return Etat(frozenset(urls), neuve, simple=nb < SIMPLE, tout=False, grande=nb >= GRANDE)
 

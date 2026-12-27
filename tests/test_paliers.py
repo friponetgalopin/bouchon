@@ -39,7 +39,11 @@ def test_cave_vide(neuve):
 def test_une_page_a_la_fois(neuve, conn, cave):
     remplir(conn, cave, 3)
     page = neuve.get("/").text
-    assert annonce(page) == "Ton code" and nav(page) == {"/", "/profil"} and 'type="search"' not in page
+    assert (
+        annonce(page) == "Ton code"
+        and nav(page) == {"/", "/profil", "/partials/bouchon"}
+        and 'type="search"' not in page
+    )
     neuve.post("/pages/code", headers={"HX-Request": "true"})
     page = neuve.get("/").text
     assert annonce(page) == "Le bouchon" and nav(page) == {"/", "/profil", "/partials/bouchon"}
@@ -59,9 +63,16 @@ def test_la_premiere_bouteille_bue_ouvre_les_bues(neuve, conn, cave):
     assert annonce(neuve.get("/").text) == "Bues"
 
 
+def test_exporter_des_le_premier_vin(neuve, conn, cave):
+    assert "/cave.xlsx" not in neuve.get("/profil").text
+    remplir(conn, cave, 1)
+    assert "/cave.xlsx" in neuve.get("/profil").text
+
+
 def test_gros_import(neuve, conn, cave):
     remplir(conn, cave, 40, quantite=3)
     page = neuve.get("/").text
+    assert "/partials/bouchon" in nav(page)  # ajouter sans avoir refermé l'annonce du code
     assert 'type="search"' in page and annonce(page) == "Ton code" and "Afficher toutes les pages" in page
     vus = []
     while (nom := annonce(neuve.get("/").text)) and len(vus) < 20:
