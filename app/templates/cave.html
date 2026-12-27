@@ -1,10 +1,13 @@
 {% extends "base_app.html" %}
 {% from "macros.html" import ajouter_vin, icone %}
 {% block page %}
-<div class="titre">
+{% set pages = request.state.pages %}
+{% if pages.neuve %}{% include "partials/_annonce.html" %}{% endif %}
+<div class="titre"{% if not pages.tout %} data-etape{% endif %}>
   <h1 class="visually-hidden">Cave</h1>
   <button class="btn grand-ecran" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
 </div>
+{% if not pages.simple %}
 <form id="filtres" class="filtres" action="/" method="get" hx-get="/partials/vins" hx-target="#resultats" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
   <input type="hidden" name="f" value="1">
   <label class="recherche">
@@ -22,11 +25,7 @@
     <label><input type="radio" name="vue" value="tableau"{% if vue == "tableau" %} checked{% endif %}><span>Tableau</span></label>
   </fieldset>
 </form>
-<section id="resultats" aria-label="Vins" hx-get="/partials/vins" hx-trigger="cave-maj from:body" hx-include="#filtres">{% include "partials/_vins.html" %}</section>
-{% if tous|length < 6 %}
-<div class="debut">
-  {{ ajouter_vin(" large") }}
-  <p class="muted small">Le bouchon sert à boire ou à ajouter une bouteille, depuis toutes les pages.</p>
-</div>
 {% endif %}
+<section id="resultats" aria-label="Vins" hx-get="/partials/vins" hx-trigger="cave-maj from:body" hx-include="#filtres">{% include "partials/_vins.html" %}</section>
+{% if pages.simple %}<p class="debut">{{ ajouter_vin(" large") }}</p>{% endif %}
 {% endblock %}

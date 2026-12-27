@@ -17,43 +17,38 @@ Format d'une entrée :
 
 <!-- entrées -->
 
-## 2026-12-27 — L'arrivée d'un nouvel utilisateur (Claude)
+## 2026-12-27 — Une cave commence simple et s'étoffe (Claude)
 
-- Fait : la porte dit à quoi sert l'appli et propose trois entrées : son code, « Créer ma cave », « Essayer dans une
-  cave garnie ». Créer une cave demande son nom, puis montre une étiquette à ce nom : la prise en main, la première bouteille,
-  et le code à copier ou à envoyer.
-- Fait : la prise en main. Dans la cave garnie, une étiquette lie-de-vin dit quoi toucher et cercle l'endroit. Elle
-  avance quand le geste est fait : bouchon, saisie, fiche, conseil, boire, casiers, garde. Onze étapes sur les vraies
-  pages, à arrêter quand on veut, à reprendre depuis Profil.
-- Fait : une page vide propose « Voir cette page remplie » : la même, dans la cave garnie.
-- Fait : la première bouteille se confirme comme les suivantes, avec « Un autre vin ». Toute page vide a le même bouton
-  « Ajouter un vin ». Sous 6 vins, la liste garde ce bouton et dit à quoi sert le bouchon.
-- Fait : Profil change le nom de la cave, et rappelle le code sous « Refermer la cave ».
-- Données : deux colonnes ajoutées à `cellar` au démarrage. `titre`, le nom affiché (vide : `name`, comme avant).
-  `visite`, 1 pour une cave de visite. Rien ne part vers l'extérieur, aucune tâche de fond.
+- Fait : une cave neuve n'a qu'un écran, son nom, « Ajouter un vin » et « Importer un tableur ». Les autres pages
+  arrivent une à une : code (1 vin), bouchon (2), Conseil (3), Carnet (1re bouteille bue), Garde (6), Casiers
+  (12 bouteilles), Inventaire (10 vins), Un repas (12), Année (5 bues), Journal (8 bues), La carte (15), À l'aveugle (18), Autres (20).
+- Fait : la page qui arrive est annoncée une fois, en tête de la cave, et porte un point dans la navigation. La
+  suivante attend qu'on l'ait ouverte ou refermée, même après un gros import.
+- Fait : rien n'est verrouillé. Profil, « Toutes les pages », liste celles qui manquent, avec un lien et leur seuil ;
+  « Tout afficher » les met toutes. Une adresse directe marche toujours, et la page ouverte reste.
+- Fait : sous 6 vins, ni recherche, ni filtres, ni totaux, et Profil est réduit.
+- Fait, pour toutes les caves : la fiche d'ajout montre domaine, appellation, millésime et bouteilles, le reste est
+  replié ; sur la page d'un vin, l'étoile et la suppression aussi ; dans Profil, le texte sur la confidentialité aussi.
+- Fait : le nom de la cave se change dans Profil. Le code se copie ou s'envoie.
+- Données : deux colonnes ajoutées à `cellar` au démarrage. `titre`, le nom affiché (vide : `name`). `pages`, les clés
+  déjà vues, « * » pour toutes. Une cave qui contient déjà quelque chose passe à « * » : elle garde tout. Rien ne
+  part vers l'extérieur, aucune tâche de fond.
 
 ```
-Visiter → POST /visite → efface les visites de plus de 24 h (ou au-delà de 20)
-                       → cellar (visite = 1) + visite.remplir : wine, rack, slot, movement, tasting, autre
-                       → cookie « visite », prioritaire sur « acces » → les pages habituelles, avec un rappel en haut
-Quitter → POST /visite/quitter → cookie « visite » effacé → sa cave si elle est ouverte ici, sinon la porte
+page demandée → acces.gate → paliers.etat : cellar.pages + comptes (wine, movement) → request.state.pages
+                           → la page ouverte s'ajoute à cellar.pages
+              → base_app.html : onglets et vues déjà arrivés → cave.html : annonce de la dernière
+Refermer l'annonce → POST /pages/<clé>     Tout afficher → POST /pages/tout → cellar.pages = « * »
 ```
 
-- Décision : un parcours guidé, contre la règle « pas de tutoriel dans les écrans » de CLAUDE.md. La première version s'en
-  passait ; le porteur du projet a répondu que la prise en main restait le problème. Il n'existe que dans la cave de
-  visite, donc les écrans d'une vraie cave restent sans mode d'emploi — écarté : des bulles à lire sans rien faire.
-- Décision : le guide suit ce qui apparaît à l'écran (`_guide.html` porte les textes et les cibles, `guide.js` les
-  observe), sans rien ajouter aux pages. Changer un bouton du parcours demande de revoir sa cible : le test le signale.
-  Où on en est tient dans le cookie `guide` (numéro d'étape, puis « fait ») ; rien en base.
-- Décision : la cave garnie est une cave à part, une par visiteur, au lieu de trois vins chargés dans la sienne : ils se
-  mêlaient aux vraies bouteilles et s'enlevaient un par un. `/exemple` et `exemple.csv` disparaissent.
-- Décision : pendant une visite, ni import, ni code, ni copie sur le téléphone. `/api/` ignore le cookie « visite » : la
-  copie sans réseau et les mouvements en attente restent ceux de la vraie cave.
-- Décision : deux caves peuvent porter le même nom, sinon on apprendrait celui de la cave d'un autre. `bouchon code
-  --nouveau` se sert toujours de `name`, et affiche le nom choisi à côté.
-- Décision : les domaines de la cave garnie sont inventés, un test vérifie qu'aucun n'est dans la base de vins connus.
+- Décision : l'ordre et les seuils sont une seule liste, `PAGES` dans `app/paliers.py`. La place des pages dans la navigation
+  reste dans `base_app.html` (VUES). Un test vérifie que les deux portent les mêmes adresses.
+- Décision : pas de tutoriel. Un parcours guidé en 11 étapes dans une cave garnie a été codé puis retiré : le porteur
+  du projet le trouvait trop chargé, et demandait que l'appli elle-même commence simple.
+- Décision : les trois vins d'exemple disparaissent (`/exemple`) : ils se mêlaient aux vraies bouteilles.
+- Limite : les seuils sont choisis au jugé, à revoir en regardant quelqu'un s'en servir.
 - Limite : un code perdu reste perdu, sauf si l'administrateur le relit sur le serveur (`bouchon code`).
-- Pas vérifié : un vrai téléphone, « Envoyer le code » (le partage n'existe pas dans le navigateur d'essai), Safari, Firefox.
+- Pas vérifié : un vrai téléphone, « Envoyer le code », Safari, Firefox.
 
 ## 2026-12-26 — L'appli devient une étiquette (Claude)
 

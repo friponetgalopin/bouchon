@@ -14,10 +14,8 @@
     </label>
     <button class="btn" type="submit">Ouvrir la cave</button>
   </form>
-  <div class="seuil-creer">
-    <p>Ranger sa cave, choisir la bouteille, noter ce qui s'est bu.</p>
-    <a class="btn" href="/nouvelle-cave">Créer ma cave</a>
-    <form method="post" action="/visite"><input type="hidden" name="guide" value="1"><button class="lien" type="submit">Essayer dans une cave garnie</button></form>
-  </div>
+  <form class="seuil-creer" method="post" action="/nouvelle-cave">
+    <button class="btn" type="submit">Créer ma cave</button>
+  </form>
 </main>
 {% endblock %}

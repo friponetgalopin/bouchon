@@ -1,9 +1,8 @@
-{% from "macros.html" import icone, nom, voir_garnie %}
+{% from "macros.html" import icone, nom %}
 {% from "partials/_casier.html" import casier %}
 {% if not plan %}
 <div class="empty depart-casiers">
   <p>Aucun casier. Le premier se dessine à partir d'une de ces formes.</p>
-  {{ voir_garnie("/casiers") }}
 </div>
 {% include "partials/_formes.html" %}
 {% else %}

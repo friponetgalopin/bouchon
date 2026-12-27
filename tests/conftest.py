@@ -14,6 +14,9 @@ def data_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATE", "2026-12-01")
     db.init()
     acces.init()
+    ouverte = db.connect()
+    ouverte.execute("UPDATE cellar SET pages = '*'")  # une cave installée ; celle qui débute : test_paliers.py
+    ouverte.close()
     return tmp_path
 
 

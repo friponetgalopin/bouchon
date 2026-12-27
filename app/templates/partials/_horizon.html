@@ -19,7 +19,7 @@
 {% if partiel %}<p id="horizon-annonce" class="visually-hidden" role="status" hx-swap-oob="true">{{ titre }}. {{ constats|join(" ") }}</p>{% endif %}
 {% if vide %}
 <h1>Garde</h1>
-{{ cave_vide("Cave vide. Les années à boire s'affichent dès la première bouteille.", "/horizon") }}
+{{ cave_vide("Cave vide. Les années à boire s'affichent dès la première bouteille.") }}
 {% else %}
 <header class="hz-tete">
   {% if lots or nb_achats %}

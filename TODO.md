@@ -50,8 +50,8 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
-- [ ] [M] Arrivée d'un nouvel utilisateur : nom de la cave, code à garder, cave garnie à visiter — fait, à cocher une fois en ligne
-- [ ] [S] Arrivée : regarder quelqu'un qui ne connaît pas l'appli créer sa cave, sans l'aider
+- [ ] [M] Cave neuve : un seul écran, puis les pages une à une (`app/paliers.py`) — fait, à cocher une fois en ligne
+- [ ] [S] Seuils d'arrivée des pages : choisis au jugé, à revoir en regardant quelqu'un remplir sa cave sans l'aider
 - [ ] [S] Rayon « Autres bouteilles » (`/autres`) : fait, à cocher une fois en ligne
 - [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
 - [ ] [S] Vins connus : ajouter les domaines d'OpenStreetMap (ODbL), son serveur a refusé les connexions le 26 décembre

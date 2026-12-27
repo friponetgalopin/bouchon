@@ -14,35 +14,22 @@
 
   .cave-nom { margin-top: var(--space-2); font: 400 3.75rem / 1.1 var(--font-script); overflow-wrap: anywhere; }
 
-  /* L'arrivée : l'étiquette au nom de la cave, son code, puis la première bouteille */
-  .arrivee { display: grid; gap: var(--space-3); width: min(100%, 26rem); margin-inline: auto; text-align: center; & h1 { margin: 0; color: var(--color-ink); } & .reglages { text-align: left; } }
+  /* Une cave neuve : son nom, et une seule chose à faire */
+  .arrivee { display: grid; gap: var(--space-4); width: min(100%, 26rem); margin-inline: auto; padding-block: var(--space-5); text-align: center; & h1 { margin: 0; color: var(--color-ink); } }
   .garder-code { display: grid; gap: var(--space-2); justify-items: center; text-align: center; & .cluster { justify-content: center; gap: var(--space-2); } }
-  .arrivee-guide { display: grid; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-brass); }
-  .debut { display: grid; gap: var(--space-2); margin-top: var(--space-4); text-align: center; }
+  .debut { display: grid; margin-top: var(--space-4); }
 
-  /* Une cave qu'on visite : le rappel et la sortie, posés sur le verre */
-  .visite { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-3); padding: var(--space-2) var(--space-3) 0; color: var(--color-verre-ink); text-align: center; & p { flex-basis: 100%; } & .lien { color: inherit; } & :focus-visible { outline-color: var(--color-verre-ink); } }
-
-  /* La prise en main : une étiquette lie-de-vin en haut de l'écran, et la chose à toucher cerclée */
-  .guide:not([hidden]) {
-    position: sticky; top: var(--space-2); z-index: 5; display: grid; gap: var(--space-2); width: min(100% - 1.25rem, 40rem); margin: var(--space-2) auto 0; padding: var(--space-3) 1.25rem var(--space-1);
+  /* La page qui vient d'arriver : une petite étiquette lie-de-vin en tête de la cave, et un point dans la navigation */
+  .annonce {
+    position: relative; display: grid; justify-items: center; gap: var(--space-2); margin-bottom: var(--space-3); padding: var(--space-3) var(--space-5); text-align: center;
     background: var(--color-accent); color: var(--color-paper); box-shadow: inset 0 0 0 4px var(--color-accent), inset 0 0 0 5px var(--color-brass);
     & h2 { font-size: var(--step-1); }
-    & li:not([hidden]) { display: grid; gap: var(--space-2); justify-items: center; text-align: center; }
-    & .lien { color: inherit; font-weight: 500; }
+    & .code-donne, & .lien { color: inherit; }
     & :focus-visible { outline-color: var(--color-paper); }
   }
-  .guide [data-reprendre][hidden] { display: none; }
-  .guide-pied { display: flex; justify-content: space-between; align-items: center; font-size: var(--step--1); }
-  .guidee .visite { display: none; }
-  .guide-cible { outline: 3px solid var(--color-brass); outline-offset: 4px; }
-  .fenetre[open]:has(> .guide) {
-    display: flex; flex-direction: column; max-height: 92dvh;
-    & > .guide { position: static; flex: none; width: 100%; margin: 0; }
-    & > #fenetre-contenu { flex: 1; min-height: 0; }
-    & > .bouchon-sorti { display: none; }
-    & .gestes { padding-top: var(--space-3); }
-  }
+  .annonce-fermer { position: absolute; top: 5px; right: 5px; display: grid; place-content: center; width: var(--tap); height: var(--tap); padding: 0; background: none; border: 0; color: inherit; cursor: pointer; }
+  .onglets a, .vues a { position: relative; }
+  .point { position: absolute; top: 0.625rem; left: calc(50% + 1.625rem); width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--color-brass); }
 
   /* Listes imprimées sur le papier : un filet entre deux lignes, pas de cadre */
   .stack-3 { display: grid; gap: var(--space-3); }
@@ -94,8 +81,7 @@
   }
   @layer components {
     .groupe header { justify-content: center; }
-    .visite p { flex-basis: auto; }
-    .debut .btn { display: none; }  /* déjà en tête de page */
+    .debut { display: none; }  /* déjà en tête de page */
     .vin { width: min(100% - 2 * var(--space-3), 40rem); margin: var(--space-3) auto; padding: 0; }
   }
 }

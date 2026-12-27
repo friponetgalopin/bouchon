@@ -26,15 +26,15 @@ def stock(conn, wine_id):
     return conn.execute("SELECT quantite FROM wine WHERE id = ?", (wine_id,)).fetchone()["quantite"]
 
 
-def test_cave_vide_puis_premiere_bouteille(logged, conn):
+def test_cave_vide_puis_premiere_bouteille(logged):
     r = logged.get("/").text
-    assert "Première bouteille" in r and conn.execute("SELECT code FROM cellar").fetchone()["code"] in r
+    assert "Ma cave" in r and "Ajouter un vin" in r
     for page in ("/horizon", "/bilan/cave", "/carte", "/aveugle", "/repas", "/conseil?q=gigot"):
         assert "data-cave-vide" in logged.get(page).text, page
     r = logged.post("/vins", data={"domaine": "Mas Test", "quantite": "2"})
     assert "Un autre vin" in r.text and "cave-maj" in r.headers["hx-trigger"]
     r = logged.get("/").text
-    assert "Mas Test" in r and "data-cave-vide" not in r and "Le bouchon sert" in r
+    assert "Mas Test" in r and "data-cave-vide" not in r
 
 
 def test_liste_filtree(logged, conn, cave):

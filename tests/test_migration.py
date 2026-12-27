@@ -59,15 +59,18 @@ def test_toutes_les_tables_s_ajoutent_ensemble_a_une_cave_existante(tmp_path, mo
     conn.close()
 
 
-def test_ajout_du_nom_choisi_et_de_la_visite(tmp_path, monkeypatch):
+def test_ajout_du_nom_choisi_et_des_pages(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "DATA_DIR", tmp_path)
     monkeypatch.setattr(config, "DB_PATH", tmp_path / "ancien.sqlite3")
     db.init()
     conn = db.connect()
     conn.execute("ALTER TABLE cellar DROP COLUMN titre")
-    conn.execute("ALTER TABLE cellar DROP COLUMN visite")
-    conn.execute("INSERT INTO cellar(name, code) VALUES ('A', 'ABC123')")
+    conn.execute("ALTER TABLE cellar DROP COLUMN pages")
+    conn.execute("INSERT INTO cellar(name, code) VALUES ('A', 'ABC123'), ('Vide', 'ABC124'), ('Bue', 'ABC125')")
+    conn.execute("INSERT INTO wine(cellar_id, domaine) VALUES (1, 'Mas')")
+    conn.execute("INSERT INTO movement(cellar_id, vin, nombre) VALUES (3, 'Mas', 1)")
     db.init()
     db.init()
-    assert tuple(conn.execute("SELECT name, code, titre, visite FROM cellar").fetchone()) == ("A", "ABC123", "", 0)
+    caves = [tuple(c) for c in conn.execute("SELECT name, code, titre, pages FROM cellar ORDER BY id")]
+    assert caves == [("A", "ABC123", "", "*"), ("Vide", "ABC124", "", ""), ("Bue", "ABC125", "", "*")]
     conn.close()

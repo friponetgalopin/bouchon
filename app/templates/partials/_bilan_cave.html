@@ -1,7 +1,7 @@
 {% from "macros.html" import cave_vide %}
 {% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
 {% if not bouteilles %}
-{{ cave_vide("Cave vide. L'inventaire se remplit dès la première bouteille.", "/bilan/cave") }}
+{{ cave_vide("Cave vide. L'inventaire se remplit dès la première bouteille.") }}
 {% else %}
 <div class="etiqs">
 <article class="etiq inventaire">

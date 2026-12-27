@@ -6,20 +6,17 @@ import sqlite3
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.exceptions import HTTPException
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from app import config, db, garde, visite
+from app import config, db, paliers
 from app.web import is_htmx, render
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans 0/O ni 1/I
 MAX_ATTEMPTS = 5
 BLOCK_MINUTES = 15
 MAX_NOM = 40
-MAX_VISITES = 20  # caves de visite gardées à la fois ; au-delà, la plus ancienne s'efface
 MAX_CELLARS = 50  # raccourci : création ouverte à tous, plafonnée ; à revoir si le public s'élargit
 OPEN_PATHS = {"/code", "/nouvelle-cave", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js"}
-OPEN_PATHS |= {"/visite", "/visite/quitter"}
 OPEN_PATHS |= {"/hors-ligne"}  # une page vide : le téléphone la garde d'avance et la remplit avec ses propres données
 
 router = APIRouter()
@@ -78,12 +75,12 @@ def cookie_value(conn: sqlite3.Connection, cellar_id: int) -> str:
     return f"{cellar_id}.{_signature(conn, cellar)}"
 
 
-def cellar_from_cookie(conn: sqlite3.Connection, value: str, visite: bool = False) -> int | None:
+def cellar_from_cookie(conn: sqlite3.Connection, value: str) -> int | None:
     """La cave ouverte par ce cookie ; None s'il est absent, falsifié, ou si le code a changé."""
     raw_id, _, signature = value.partition(".")
     if not (raw_id.isascii() and raw_id.isdigit() and len(raw_id) < 10):
         return None
-    cellar = conn.execute("SELECT id, code FROM cellar WHERE id = ? AND visite = ?", (int(raw_id), visite)).fetchone()
+    cellar = conn.execute("SELECT id, code FROM cellar WHERE id = ?", (int(raw_id),)).fetchone()
     if cellar and hmac.compare_digest(_signature(conn, cellar).encode(), signature.encode()):
         return cellar["id"]
     return None
@@ -103,19 +100,18 @@ async def gate(request: Request, call_next):
         return await call_next(request)
     conn = db.connect()
     try:
-        sienne = cellar_from_cookie(conn, request.cookies.get("acces", ""))
-        # /api/ : ce que le téléphone garde et renvoie concerne sa vraie cave, jamais celle qu'il visite.
-        visitee = None if path.startswith("/api/") else _visitee(conn, request)
+        cellar_id = cellar_from_cookie(conn, request.cookies.get("acces", ""))
+        if cellar_id:
+            request.state.pages = paliers.etat(conn, cellar_id, path if request.method == "GET" else "")
     finally:
         conn.close()
-    cellar_id = visitee or sienne
     if cellar_id is None:
         if path.startswith("/api/"):
             return JSONResponse({"detail": "Code d'accès requis"}, status_code=401)
         if is_htmx(request):
             return Response(headers={"HX-Redirect": "/code"})
         return RedirectResponse(f"/code?next={quote(path)}", status_code=303)
-    request.state.cellar_id, request.state.visite, request.state.a_sa_cave = cellar_id, bool(visitee), bool(sienne)
+    request.state.cellar_id = cellar_id
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"  # rien à relire avec « Précédent » une fois verrouillé
     return response
@@ -124,17 +120,6 @@ async def gate(request: Request, call_next):
 def current_cellar(request: Request) -> int:
     """Dépendance : cave=Depends(current_cellar). Seule source du cellar_id, jamais un paramètre d'URL."""
     return request.state.cellar_id
-
-
-def sa_cave(request: Request) -> int:
-    """current_cellar, pour ce qui n'a pas de sens dans une cave de visite : son code, son nom, un import."""
-    if request.state.visite:
-        raise HTTPException(409, "Impossible pendant la visite.")
-    return request.state.cellar_id
-
-
-def _visitee(conn: sqlite3.Connection, request: Request) -> int | None:
-    return cellar_from_cookie(conn, request.cookies.get("visite", ""), visite=True)
 
 
 def _safe_next(path: str) -> str:
@@ -175,16 +160,14 @@ def enter_code(request: Request, code: str = Form(""), next: str = Form("/"), co
 
 
 def _open(conn: sqlite3.Connection, cellar_id: int, path: str) -> Response:
-    response = set_cookie(conn, cellar_id, RedirectResponse(path, status_code=303))
-    response.delete_cookie("visite")
-    return response
+    return set_cookie(conn, cellar_id, RedirectResponse(path, status_code=303))
 
 
-def set_cookie(conn: sqlite3.Connection, cellar_id: int, response: Response, nom="acces", jours=365) -> Response:
+def set_cookie(conn: sqlite3.Connection, cellar_id: int, response: Response) -> Response:
     response.set_cookie(
-        nom,
+        "acces",
         cookie_value(conn, cellar_id),
-        max_age=jours * 86400,
+        max_age=365 * 86400,
         httponly=True,
         samesite="lax",
         secure=config.SECURE,
@@ -192,78 +175,26 @@ def set_cookie(conn: sqlite3.Connection, cellar_id: int, response: Response, nom
     return response
 
 
-def _trop_de_creations(conn: sqlite3.Connection, request: Request, quoi: str) -> bool:
-    """Compte une création de plus, à part des codes ratés ; vrai au-delà de MAX_ATTEMPTS en BLOCK_MINUTES."""
-    cle = f"{quoi} {request.client.host if request.client else '?'}"
-    conn.execute("DELETE FROM attempt WHERE at <= datetime('now', ?)", (f"-{BLOCK_MINUTES} minutes",))
-    if conn.execute("SELECT count(*) FROM attempt WHERE ip = ?", (cle,)).fetchone()[0] >= MAX_ATTEMPTS:
-        return True
-    conn.execute("INSERT INTO attempt(ip) VALUES (?)", (cle,))
-    return False
-
-
-@router.get("/nouvelle-cave")
-def new_cellar_page(request: Request):
-    return render(request, "nouvelle_cave.html", nom="Ma cave", max_nom=MAX_NOM)
-
-
 @router.post("/nouvelle-cave")
-def new_cellar(request: Request, nom: str = Form(""), conn=Depends(db.get_db)):
-    """Crée une cave vide et l'ouvre ; l'écran d'accueil affiche son code."""
-    error, status = "", 429
-    try:
-        with db.transaction(conn):
-            last = conn.execute("SELECT max(id) FROM cellar").fetchone()[0] or 0
-            if conn.execute("SELECT count(*) FROM cellar WHERE NOT visite").fetchone()[0] >= MAX_CELLARS:
-                error = "Plus de place pour une nouvelle cave. La personne qui a donné l'adresse peut en libérer une."
-            elif _trop_de_creations(conn, request, "creation"):
-                error = f"{MAX_ATTEMPTS} caves créées à l'instant. Réessayer dans {BLOCK_MINUTES} min."
-            else:
-                cellar_id = create_cellar(conn, f"Cave {last + 1}")
-                nommer(conn, cellar_id, nom)
-    except ValueError as e:  # la transaction défait la cave sans nom, et ne la compte pas
-        error, status = str(e), 400
+def new_cellar(request: Request, conn=Depends(db.get_db)):
+    """Crée une cave vide et l'ouvre ; son nom se change dans Profil."""
+    ip = "creation " + (request.client.host if request.client else "?")  # compteur séparé des codes ratés
+    with db.transaction(conn):
+        conn.execute("DELETE FROM attempt WHERE at <= datetime('now', ?)", (f"-{BLOCK_MINUTES} minutes",))
+        recent = conn.execute("SELECT count(*) FROM attempt WHERE ip = ?", (ip,)).fetchone()[0]
+        total, last = conn.execute("SELECT count(*), max(id) FROM cellar").fetchone()
+        error = ""
+        if total >= MAX_CELLARS:
+            error = "Plus de place pour une nouvelle cave. La personne qui a donné l'adresse peut en libérer une."
+        elif recent >= MAX_ATTEMPTS:
+            error = f"{MAX_ATTEMPTS} caves créées à l'instant. Réessayer dans {BLOCK_MINUTES} min."
+        if not error:
+            conn.execute("INSERT INTO attempt(ip) VALUES (?)", (ip,))
+            cellar_id = create_cellar(conn, f"Cave {(last or 0) + 1}")
+            nommer(conn, cellar_id, "Ma cave")
     if error:
-        return render(request, "nouvelle_cave.html", status_code=status, nom=nom, max_nom=MAX_NOM, error=error)
+        return render(request, "code.html", status_code=429, next="/", error=error)
     return _open(conn, cellar_id, "/")
-
-
-@router.post("/visite")
-def visit(request: Request, next: str = Form("/"), guide: bool = Form(False), conn=Depends(db.get_db)):
-    """Ouvre une cave garnie, propre à ce visiteur : il peut tout y toucher. La sienne reste ouverte derrière.
-
-    guide : commence la prise en main (guide.js) ; sinon la visite s'ouvre sur la page next.
-    """
-    cellar_id = _visitee(conn, request)
-    if not cellar_id:
-        with db.transaction(conn):
-            if _trop_de_creations(conn, request, "visite"):
-                error = f"{MAX_ATTEMPTS} visites à l'instant. Réessayer dans {BLOCK_MINUTES} min."
-                return render(request, "code.html", status_code=429, next="/", error=error)
-            conn.execute(
-                "DELETE FROM cellar WHERE visite AND (created_at <= datetime('now', '-1 day') OR id NOT IN"
-                " (SELECT id FROM cellar WHERE visite ORDER BY id DESC LIMIT ?))",
-                (MAX_VISITES - 1,),
-            )
-            # En minuscules : un code saisi passe en majuscules, aucun ne peut donc ouvrir une visite.
-            cle = "visite-" + secrets.token_hex(16)
-            sql = "INSERT INTO cellar(name, code, titre, visite) VALUES (?, ?, 'La cave garnie', 1)"
-            cellar_id = conn.execute(sql, (cle, cle)).lastrowid
-            visite.remplir(conn, cellar_id, garde.today())
-    response = RedirectResponse("/" if guide else _safe_next(next), status_code=303)
-    if guide:
-        response.set_cookie("guide", "0", max_age=365 * 86400, samesite="lax", secure=config.SECURE)  # lu par guide.js
-    elif request.cookies.get("guide") != "fait":
-        response.delete_cookie("guide")
-    return set_cookie(conn, cellar_id, response, nom="visite", jours=1)
-
-
-@router.post("/visite/quitter")
-def leave():
-    """Retour à sa cave si elle est ouverte sur cet appareil, sinon à la porte."""
-    response = RedirectResponse("/", status_code=303)
-    response.delete_cookie("visite")
-    return response
 
 
 @router.post("/verrouiller")

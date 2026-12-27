@@ -58,9 +58,14 @@ document.addEventListener("alpine:init", () => {
     fermer() {
       this.$root.close();
     },
-    // Première bouteille : la page « cave vide » d'où elle vient n'a plus lieu d'être, une fois la fenêtre fermée.
+    // Fermée par le serveur, avec un message qu'un rechargement effacerait.
+    terminer() {
+      this.perimee = false;
+      this.fermer();
+    },
+    // Une cave qui débute change de page en page : elle se recharge une fois la fenêtre fermée, pour montrer la suite.
     remplie() {
-      this.perimee ||= Boolean(document.querySelector("[data-cave-vide]"));
+      this.perimee ||= Boolean(document.querySelector("[data-cave-vide], [data-etape]"));
     },
     fermee() {
       if (this.perimee) location.reload();
@@ -84,6 +89,7 @@ document.addEventListener("click", (event) => {
     avant[champ] = elements[champ].value;
     elements[champ].value = valeur;
   }
+  if (vin.cuvee) elements.cuvee.closest("details").open = true; // ce qui vient d'être rempli se voit
   const annulable = "choix" in bouton.dataset;
   const zone = bouton.closest("#connus");
   zone.replaceChildren();

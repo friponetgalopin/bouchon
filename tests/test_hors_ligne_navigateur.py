@@ -74,6 +74,7 @@ def capture(page, nom):
 
 
 def entrer(page, serveur, conn, cave):
+    conn.execute("UPDATE cellar SET pages = '*'")  # la base du serveur n'est pas celle de conftest.py
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
     page.goto(serveur.url + "/code")
     page.get_by_label("Le code de ta cave").fill(code)

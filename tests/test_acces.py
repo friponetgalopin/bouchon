@@ -61,8 +61,8 @@ def test_cookie_falsifie(client, conn, cave):
 
 
 def test_requete_d_un_autre_site_et_corps_trop_gros(logged):
-    assert logged.post("/visite", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
-    assert logged.post("/visite", headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
+    assert logged.post("/verrouiller", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert logged.post("/verrouiller", headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
     assert logged.post("/vins", data={"notes": "x" * 6_000_000}).status_code == 413
 
 
@@ -109,30 +109,19 @@ def test_noms_de_cave(conn):
         acces.renew_code(conn, "Inconnue")
 
 
-def creer(client, nom="Cave du quai"):
-    return client.post("/nouvelle-cave", data={"nom": nom})
-
-
 def test_creer_sa_cave(client, conn, monkeypatch):
-    assert "Créer la cave" in client.get("/nouvelle-cave").text
-    r = creer(client, " Cave  du <quai> ")
+    r = client.post("/nouvelle-cave")
     nouvelle = conn.execute("SELECT * FROM cellar ORDER BY id DESC").fetchone()
-    assert nouvelle["titre"] == "Cave du <quai>" and "Cave du &lt;quai&gt;" in r.text
-    assert (
-        "Première bouteille" in r.text and nouvelle["code"] in r.text and nouvelle["code"] in client.get("/profil").text
-    )
-    for vide in ("", "  ", "x" * 41):
-        r = creer(client, vide)
-        assert r.status_code == 400 and "Nom à indiquer" in r.text
+    assert "Ma cave" in r.text and "Ajouter un vin" in r.text and nouvelle["code"] in client.get("/profil").text
     for _ in range(4):
-        creer(client)  # deux caves peuvent porter le même nom
-    r = creer(client)
+        client.post("/nouvelle-cave")
+    r = client.post("/nouvelle-cave")
     assert r.status_code == 429 and conn.execute("SELECT count(*) FROM cellar").fetchone()[0] == 6
     # Créer des caves ne bloque pas la saisie d'un code.
     assert client.post("/code", data={"code": nouvelle["code"]}, follow_redirects=False).status_code == 303
     conn.execute("DELETE FROM attempt")
     monkeypatch.setattr(acces, "MAX_CELLARS", 6)
-    assert "Plus de place pour une nouvelle cave" in creer(client).text
+    assert "Plus de place pour une nouvelle cave" in client.post("/nouvelle-cave").text
 
 
 def test_renommer_sa_cave(logged, conn, cave):

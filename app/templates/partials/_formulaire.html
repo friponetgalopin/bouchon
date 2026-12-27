@@ -15,18 +15,18 @@
       {{ champ("millesime", "Millésime", w.millesime if w, mode="numeric", exemple="2019") }}
       {{ champ("quantite", "Bouteilles", w.quantite if w else 1, mode="numeric", exemple="0") }}
     </div>
-    <label class="field">
-      <span class="field-label">Type de vin</span>
-      <select name="couleur" aria-describedby="err-couleur" autocomplete="off">
-        <option value="">D'après l'appellation</option>
-        {% for t in types %}<option value="{{ t }}"{% if w and w.couleur == t %} selected{% endif %}>{{ t|capitalize }}</option>{% endfor %}
-      </select>
-      <span class="field-error" id="err-couleur"></span>
-    </label>
-    {{ champ("cuvee", "Cuvée", w.cuvee if w, exemple="Vide pour le grand vin") }}
     <details class="commentaire"{% if w %} open{% endif %}>
-      <summary>Garde, prix, notes</summary>
+      <summary>Cuvée, type, garde, prix</summary>
       <div class="saisie-champs">
+        {{ champ("cuvee", "Cuvée", w.cuvee if w, exemple="Vide pour le grand vin") }}
+        <label class="field">
+          <span class="field-label">Type de vin</span>
+          <select name="couleur" aria-describedby="err-couleur" autocomplete="off">
+            <option value="">D'après l'appellation</option>
+            {% for t in types %}<option value="{{ t }}"{% if w and w.couleur == t %} selected{% endif %}>{{ t|capitalize }}</option>{% endfor %}
+          </select>
+          <span class="field-error" id="err-couleur"></span>
+        </label>
         <div class="trio">
           {{ champ("garde_debut", "Garde, début", w.garde_debut if w, mode="numeric", exemple="2024") }}
           {{ champ("garde_fin", "Garde, fin", w.garde_fin if w, mode="numeric", exemple="2032") }}

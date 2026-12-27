@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS cellar (
     name       TEXT NOT NULL UNIQUE,
     code       TEXT NOT NULL UNIQUE,
     titre      TEXT NOT NULL DEFAULT '',     -- le nom choisi, affiché ; vide = name, qui reste l'identifiant unique
-    visite     INTEGER NOT NULL DEFAULT 0,   -- 1 = cave garnie d'un visiteur, effacée le lendemain
+    pages      TEXT NOT NULL DEFAULT '',     -- clés des pages déjà vues (paliers.py) ; « * » = toutes
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -223,8 +223,11 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE wine ADD COLUMN couleur TEXT NOT NULL DEFAULT ''")
     if "titre" not in columns(conn, "cellar"):
         conn.execute("ALTER TABLE cellar ADD COLUMN titre TEXT NOT NULL DEFAULT ''")
-    if "visite" not in columns(conn, "cellar"):
-        conn.execute("ALTER TABLE cellar ADD COLUMN visite INTEGER NOT NULL DEFAULT 0")
+    if "pages" not in columns(conn, "cellar"):
+        conn.execute("ALTER TABLE cellar ADD COLUMN pages TEXT NOT NULL DEFAULT ''")
+        # Une cave qui sert déjà garde toutes ses pages.
+        for table in ("wine", "autre", "movement", "tasting", "rack"):
+            conn.execute(f"UPDATE cellar SET pages = '*' WHERE id IN (SELECT cellar_id FROM {table})")
 
 
 def init() -> None:

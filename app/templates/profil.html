@@ -4,9 +4,9 @@
 {% block page %}
 <div class="profil">
   <h1>Profil</h1>
-  {% if not request.state.visite %}{% include "partials/_code.html" %}{% endif %}
-  {% include "partials/_chiffres.html" %}
-  {% if not request.state.visite %}
+  {% include "partials/_code.html" %}
+  {% set simple = request.state.pages.simple %}
+  {% if not simple %}{% include "partials/_chiffres.html" %}{% endif %}
   <div class="reglages">
     <details>
       <summary>{{ icone("crayon") }}<span>Nom de la cave<small>{{ nom }}</small></span></summary>
@@ -19,12 +19,24 @@
       <summary>{{ icone("envoyer") }}<span>Importer un tableur<small>Fichier .xlsx ou .csv</small></span></summary>
       {% include "partials/_import.html" %}
     </details>
+    {% if not simple %}
     <a href="/cave.xlsx" download>{{ icone("telecharger") }}<span>Exporter ma cave<small>Fichier .xlsx, lisible sans code</small></span></a>
     {% include "partials/_telephone.html" %}
-    <form method="post" action="/visite"><button type="submit" name="guide" value="1">{{ icone("conseil") }}<span>Prise en main<small>Les gestes, dans une cave déjà garnie</small></span></button></form>
+    {% endif %}
+    {% if a_venir %}
+    <details>
+      <summary>{{ icone("plus") }}<span>Toutes les pages<small>Elles arrivent à mesure que la cave se remplit</small></span></summary>
+      <ul class="liste">
+        {% for p, quand in a_venir %}<li>{% if p.cle == "bouchon" %}<button class="liste-nom" type="button" hx-get="{{ p.url }}" hx-target="#fenetre-contenu">{% else %}<a class="liste-nom" href="{{ p.url }}">{% endif %}<span>{{ p.nom }}</span><small>{{ p.phrase }} {{ quand }}.</small>{{ "</button>"|safe if p.cle == "bouchon" else "</a>"|safe }}</li>{% endfor %}
+      </ul>
+      <form method="post" action="/pages/tout"><button class="btn" type="submit">Tout afficher</button></form>
+    </details>
+    {% endif %}
     <form method="post" action="/verrouiller"><button type="submit">{{ icone("cadenas") }}<span>Refermer la cave<small>Se rouvre avec le code {{ code }}</small></span></button></form>
   </div>
-  <p class="muted small">Seul ton code ouvre cette cave. La personne qui administre le serveur peut la lire. Cet appareil en garde une copie sans les prix, pour les moments sans réseau, effacée quand la cave est refermée.</p>
-  {% endif %}
+  <details class="commentaire">
+    <summary>Qui peut lire cette cave</summary>
+    <p class="muted small">Seul ton code ouvre cette cave. La personne qui administre le serveur peut la lire. Cet appareil en garde une copie sans les prix, pour les moments sans réseau, effacée quand la cave est refermée.</p>
+  </details>
 </div>
 {% endblock %}

@@ -82,20 +82,29 @@ def test_repas_dont_la_reponse_se_perd(page, serveur, conn, cave):  # noqa: F811
     assert stock(conn, a) == 5
 
 
-def test_de_la_porte_a_la_premiere_bouteille(page, serveur, conn):  # noqa: F811
+def test_une_cave_qui_debute(page, serveur, conn):  # noqa: F811
     page.goto(serveur.url)
-    page.get_by_role("button", name="Essayer dans une cave garnie").click()
-    voir(page.get_by_text("Château Haut-Marelle").first).to_be_attached()
-    page.get_by_role("button", name="Continuer sans guide").click()
-    page.get_by_role("link", name="Créer ma cave").click()
-    page.get_by_label("Son nom").fill("Chez Paul")
-    page.get_by_role("button", name="Créer la cave").click()
-    voir(page.get_by_role("heading", name="Chez Paul")).to_be_visible()
-    for domaine in ("Mas Un", "Mas Deux"):
-        page.get_by_role("button", name=re.compile("Ajouter un vin|Un autre vin")).last.click()
-        page.locator("[name=domaine]").fill(domaine)
+    page.get_by_role("button", name="Créer ma cave").click()
+    voir(page.get_by_role("heading", name="Ma cave")).to_be_visible()
+    voir(page.locator("nav")).to_have_count(0)
+    page.get_by_role("button", name="Ajouter un vin").click()
+    for i in range(3):
+        page.locator("[name=domaine]").fill(f"Mas {i}")
         page.get_by_role("button", name="Enregistrer", exact=True).click()
         voir(page.get_by_role("heading", name="Vin ajouté")).to_be_visible()
+        if i < 2:
+            page.get_by_role("button", name="Un autre vin").click()
     page.get_by_role("button", name="Fermer").click()
-    voir(page.get_by_role("link", name="Mas Deux")).to_be_visible()  # l'accueil a laissé la place à la liste
-    voir(page.get_by_role("heading", name="Première bouteille")).to_have_count(0)
+    annonce = page.get_by_role("complementary", name="Nouveau")
+    voir(annonce.get_by_role("heading", name="Ton code")).to_be_visible()  # la page s'est rechargée seule
+    annonce.get_by_role("button", name="C'est noté").click()
+    voir(annonce).to_have_count(0)
+    page.reload()
+    annonce.get_by_role("button", name="Ouvrir").click()
+    voir(page.locator(".gestes")).to_be_visible()
+    voir(page.get_by_role("link", name="Quoi ouvrir ?")).to_have_count(0)
+    page.keyboard.press("Escape")
+    page.reload()
+    annonce.get_by_role("link", name="Ouvrir").click()
+    voir(page).to_have_url(re.compile("/conseil$"))
+    voir(page.get_by_role("navigation", name="Pages").get_by_role("link")).to_have_text(["Cave", "Conseil", "Profil"])

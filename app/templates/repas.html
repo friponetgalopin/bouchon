@@ -40,7 +40,7 @@
   {% endfor %}
 
   {% if not etapes %}
-    {% if not en_stock %}{{ cave_vide("Cave vide. Les vins se choisissent dès la première bouteille.", "/repas") }}
+    {% if not en_stock %}{{ cave_vide("Cave vide. Les vins se choisissent dès la première bouteille.") }}
     {% elif not m.inconnus %}
     <ul class="repas-exemples">
       {% for titre, plats, lien in exemples %}<li><a href="{{ lien }}"><strong>{{ titre }}</strong><span>{{ plats|join(", ") }}</span></a></li>{% endfor %}

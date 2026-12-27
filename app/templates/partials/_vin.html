@@ -26,17 +26,22 @@
     {% if w.prix_achat is not none or w.date_achat %}<div><dt>Acheté</dt><dd>{{ w.prix_achat|euros(True) }}{% if w.date_achat %} en {{ w.date_achat|mois_annee }}{% endif %}</dd></div>{% endif %}
     {% if w.notes %}<div><dt>Notes</dt><dd class="vin-notes">{{ w.notes }}</dd></div>{% endif %}
   </dl>
-  {% if w.couleur %}<a class="btn large" href="/conseil?vin={{ w.id }}">Accords</a>{% endif %}
-  <div hx-get="/partials/carnet/vin/{{ w.id }}" hx-trigger="load" hx-target="this"></div>
-  <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
-    <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
-    <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>
-  </form>
+  {% if w.couleur and "/conseil" in request.state.pages.urls %}<a class="btn large" href="/conseil?vin={{ w.id }}">Accords</a>{% endif %}
+  {% if "/carnet" in request.state.pages.urls %}<div hx-get="/partials/carnet/vin/{{ w.id }}" hx-trigger="load" hx-target="this"></div>{% endif %}
   <details class="commentaire"{% if commentaire %} open{% endif %}>
     <summary>Ajouter un commentaire</summary>
     <label class="field"><span class="visually-hidden">Commentaire</span><input id="commentaire" name="commentaire" value="{{ commentaire }}" autocomplete="off" placeholder="Bu sur un gigot, offert par un ami…"></label>
   </details>
-  <button class="lien danger" type="button" hx-delete="/vins/{{ w.id }}" hx-swap="none" hx-confirm="Supprimer {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }} ? Le journal garde ses entrées et ses sorties.">Supprimer ce vin</button>
+  <details class="commentaire">
+    <summary>Étoile, suppression</summary>
+    <div class="stack-3">
+      <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
+        <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
+        <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>
+      </form>
+      <button class="lien danger" type="button" hx-delete="/vins/{{ w.id }}" hx-swap="none" hx-confirm="Supprimer {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }} ? Le journal garde ses entrées et ses sorties.">Supprimer ce vin</button>
+    </div>
+  </details>
 </div>
 <div class="vin-actions">
   <div role="status">
