@@ -1,5 +1,5 @@
 """Le rayon « Autres bouteilles » : tout ce qui n'est pas du vin. Table à part, donc jamais lue par le conseil,
-la garde, le quiz, la carte, les casiers ni les bilans. Chaque fonction reçoit cellar_id et filtre dessus."""
+la garde, les casiers ni les bilans. Chaque fonction reçoit cellar_id et filtre dessus."""
 
 import sqlite3
 

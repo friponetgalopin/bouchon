@@ -1,22 +1,37 @@
-<div class="facettes">
+{% macro pastilles(titre, nom) %}
+{% if choix[nom]|length > 1 or coches[nom] %}
+<fieldset class="pastilles">
+  <legend>{{ titre }}</legend>
+  <div>{% for v in choix[nom] %}<label><input type="checkbox" name="{{ nom }}" value="{{ v }}"{% if v in coches[nom] %} checked{% endif %}><span>{{ v[0]|upper }}{{ v[1:] }}</span></label>{% endfor %}</div>
+</fieldset>
+{% endif %}
+{% endmacro %}
+{% macro liste(titre, nom) %}
+{% if choix[nom]|length > 1 or coches[nom] %}
+<fieldset class="facette">
+  <legend>{{ titre }}</legend>
+  <div class="facette-liste">{% for v in choix[nom] %}<label class="case"><input type="checkbox" name="{{ nom }}" value="{{ v }}"{% if v in coches[nom] %} checked{% endif %}><span>{{ v }}</span></label>{% endfor %}</div>
+</fieldset>
+{% endif %}
+{% endmacro %}
+<div class="criteres">
   <label class="field"><span class="field-label">Trier par</span>
     <select name="tri">{% for cle, nom in tris.items() %}<option value="{{ cle }}"{% if cle == tri %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select></label>
-  {% for titre, nom, valeurs, coches in choix if valeurs %}
-  <details class="facette"{% if coches %} open{% endif %}>
-    <summary>{{ titre }}</summary>
-    <div class="facette-liste" role="group" aria-label="{{ titre }}">
-      {% for v in valeurs %}<label class="case"><input type="checkbox" name="{{ nom }}" value="{{ v }}"{% if v in coches %} checked{% endif %}><span>{{ v }}</span></label>{% endfor %}
+  {{ pastilles("Garde", "garde") }}
+  {{ pastilles("Type", "couleur") }}
+  {{ pastilles("Casier", "casier") }}
+  {{ pastilles("Région", "region") }}
+  {{ pastilles("Millésime", "decennie") }}
+  <details class="plus"{% if coches.appellation or coches.domaine or filtres.etoile or not filtres.masquer %} open{% endif %}>
+    <summary>Plus de critères</summary>
+    <div class="criteres">
+      {{ liste("Appellation", "appellation") }}
+      {{ liste("Domaine", "domaine") }}
+      <div>
+        {% if etoiles or filtres.etoile %}<label class="case"><input type="checkbox" name="etoile" value="1"{% if filtres.etoile %} checked{% endif %}><span>Vins exceptionnels seulement</span></label>{% endif %}
+        <label class="case"><input type="checkbox" name="epuises" value="1"{% if not filtres.masquer %} checked{% endif %}><span>Avec les vins épuisés</span></label>
+      </div>
     </div>
-    {% if nom == "casier" %}<a class="facette-plan" href="/casiers">Voir le plan des casiers</a>{% endif %}
   </details>
-  {% endfor %}
-  <details class="facette"{% if filtres.de or filtres.a %} open{% endif %}>
-    <summary>Millésime</summary>
-    <div class="plage">
-      <label class="field"><span class="field-label">De</span><input name="de" inputmode="numeric" maxlength="4" value="{{ filtres.de or '' }}"></label>
-      <label class="field"><span class="field-label">À</span><input name="a" inputmode="numeric" maxlength="4" value="{{ filtres.a or '' }}"></label>
-    </div>
-  </details>
-  <label class="case"><input type="checkbox" name="masquer" value="1"{% if filtres.masquer %} checked{% endif %}><span>Masquer les vins épuisés</span></label>
-  <button class="btn btn-primary" type="button" data-refermer>Voir les vins</button>
+  <button class="btn btn-primary" type="button" data-refermer><span id="voir-liste">{% include "partials/_voir_liste.html" %}</span></button>
 </div>

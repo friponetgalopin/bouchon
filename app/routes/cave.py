@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from collections import Counter
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, Header, Query, Request
@@ -17,78 +18,72 @@ PAQUET = 30
 GESTES = {"boire": vins.SORTIE, "ajouter": vins.ENTREE}
 
 
-def _annee(texte: str) -> int | None:
-    return int(texte) if texte.isascii() and texte.isdigit() and len(texte) <= 4 else None
-
-
-def _retirables(p, filtres: dict) -> list[tuple[str, str]]:
-    """Chaque filtre en cours, avec l'adresse de la même liste sans lui."""
-    paires = [(k, v) for k, v in p.multi_items() if v]
-    dits = [(v, (k, v)) for k, v in paires if k in ("statut", "casier", "region", "couleur", "appellation", "domaine")]
-    dits += [(f"{mot} {filtres[k]}", (k, p[k])) for k, mot in (("de", "Depuis"), ("a", "Jusqu'à")) if filtres[k]]
-    if not filtres["masquer"]:
-        dits.append(("Avec les vins épuisés", ("f", p["f"])))
-    return [(dit, "/?" + urlencode([x for x in paires if x != paire])) for dit, paire in dits]
-
-
 def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
     """Tout ce qu'affichent la liste et les filtres, d'après les paramètres de l'URL."""
     p = request.query_params
     filtres = {
         "q": p.get("q", ""),
-        "regions": p.getlist("region"),
-        "statuts": p.getlist("statut"),
-        "appellations": p.getlist("appellation"),
-        "domaines": p.getlist("domaine"),
+        "statuts": [s for v in p.getlist("garde") for s in vins.URGENCES.get(v, (v,))],
         "couleurs": p.getlist("couleur"),
         "racks": p.getlist("casier"),
-        "de": _annee(p.get("de", "")),
-        "a": _annee(p.get("a", "")),
-        # Une case décochée n'est pas envoyée : « f » distingue « décochée » de « première visite ».
-        "masquer": "masquer" in p or "f" not in p,
+        "regions": p.getlist("region"),
+        "decennies": p.getlist("decennie"),
+        "appellations": p.getlist("appellation"),
+        "domaines": p.getlist("domaine"),
+        "etoile": "etoile" in p,
+        "masquer": "epuises" not in p,
     }
     tous = casiers.situer(conn, cave, vins.tous(conn, cave, garde.today()))
     choisis = vins.filtrer(tous, **filtres)
+    choix = _choix([w for w in tous if w["quantite"] or not filtres["masquer"]])
+    paires = [(k, v) for k, v in p.multi_items() if v]
+    dits = {"etoile": "Exceptionnels", "epuises": "Avec les vins épuisés"}
+    retirables = [
+        (dits.get(k, v), "/?" + urlencode([x for x in paires if x != (k, v)]))
+        for k, v in paires
+        if k in choix or k in dits
+    ]
     tri = p.get("tri") if p.get("tri") in vins.TRIS else "garde"
-    groupes = vins.grouper(choisis, tri)
-    epuises = len(vins.filtrer(tous, **filtres | {"masquer": False})) - len(choisis)
-    sans_masque = [(k, v) for k, v in p.multi_items() if k not in ("f", "masquer")]
-    presents = {w["statut"] for w in tous}
-    retirables = _retirables(p, filtres)
-    rangements = sorted({pl["nom"] for w in tous for pl in w["places"]}, key=garde.normaliser)
-    if any(w["a_ranger"] > 0 for w in tous):
-        rangements.append(vins.A_RANGER)
-    # Le rayon n'a ni région ni garde : un filtre de vin l'écarte, la recherche le garde.
-    rayon = [] if retirables else autres.chercher(conn, cave, filtres["q"])
     return {
         "tous": tous,
         "vins": choisis,
-        "groupes": groupes,
-        "autres": rayon,
-        "tri": tri,
-        "tris": {cle: nom for cle, nom in vins.TRIS.items() if cle != "casier" or rangements},
-        "plat": not choisis and bool(phrase.comprendre(filtres["q"]).plats),
-        "epuises": epuises,
-        "voir_epuises": "/?" + urlencode([("f", "1"), *sans_masque]),
+        "groupes": vins.grouper(choisis, tri),
+        # Le rayon n'a ni région ni garde : un filtre de vin l'écarte, la recherche le garde.
+        "autres": [] if retirables else autres.chercher(conn, cave, filtres["q"]),
+        "epuises": len(vins.filtrer(tous, **filtres | {"masquer": False})) - len(choisis),
+        "voir_epuises": "/?" + urlencode([*paires, ("epuises", "1")]),
         "vue": "tableau" if p.get("vue") == "tableau" else "liste",
         "bouteilles": sum(w["quantite"] for w in choisis),
         "total": sum(w["total"] for w in choisis),
+        "plat": not choisis and bool(phrase.comprendre(filtres["q"]).plats),
         "filtres": filtres,
+        "tri": tri,
+        "tris": {cle: nom for cle, nom in vins.TRIS.items() if cle != "casier" or choix["casier"]},
+        "choix": choix,
+        "coches": {cle: p.getlist(cle) for cle in choix},
+        "etoiles": any(w["etoile"] for w in tous),
         "retirables": retirables,
-        "actifs": len(retirables),
-        "choix": [
-            ("Garde", "statut", [s for s in (*garde.STATUTS, garde.SANS_STATUT) if s in presents], filtres["statuts"]),
-            ("Casier", "casier", rangements, filtres["racks"]),
-            ("Région", "region", vins.valeurs(tous, "region"), filtres["regions"]),
-            (
-                "Type",
-                "couleur",
-                [c for c in appellations.TYPES if c in {w["couleur"] for w in tous}],
-                filtres["couleurs"],
-            ),
-            ("Appellation", "appellation", vins.valeurs(tous, "appellation"), filtres["appellations"]),
-            ("Domaine", "domaine", vins.valeurs(tous, "domaine"), filtres["domaines"]),
-        ],
+        "sans_filtre": "/?" + urlencode([x for x in paires if x[0] in ("tri", "vue")]),
+    }
+
+
+def _choix(presents: list[dict]) -> dict[str, list[str]]:
+    """Les valeurs de chaque filtre qui donnent au moins un vin."""
+    regions = Counter()
+    for w in presents:
+        regions[w["region"]] += w["quantite"]
+    rangements = sorted({pl["nom"] for w in presents for pl in w["places"]}, key=garde.normaliser)
+    if rangements and any(w["a_ranger"] > 0 for w in presents):
+        rangements.append(vins.A_RANGER)
+    statuts, couleurs = {w["statut"] for w in presents}, {w["couleur"] for w in presents}
+    return {
+        "garde": [titre for titre, stades in vins.URGENCES.items() if statuts & set(stades)],
+        "couleur": [c for c in appellations.TYPES if c in couleurs],
+        "casier": rangements,
+        "region": [r for r, _ in regions.most_common() if r],  # la plus fournie d'abord
+        "decennie": sorted({vins.decennie(w) for w in presents}),
+        "appellation": vins.valeurs(presents, "appellation"),
+        "domaine": vins.valeurs(presents, "domaine"),
     }
 
 

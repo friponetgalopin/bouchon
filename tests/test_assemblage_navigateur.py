@@ -97,7 +97,7 @@ def test_une_cave_qui_debute(page, serveur, conn):  # noqa: F811
     page.get_by_role("button", name="Fermer").click()
     annonce = page.get_by_role("complementary", name="Nouveau")
     voir(annonce.get_by_role("heading", name="Ton code")).to_be_visible()  # la page s'est rechargée seule
-    annonce.get_by_role("button", name="C'est noté").click()
+    annonce.get_by_role("button", name="Fermer").click()
     voir(annonce).to_have_count(0)
     page.reload()
     annonce.get_by_role("button", name="Ouvrir").click()

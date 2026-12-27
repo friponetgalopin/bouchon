@@ -47,14 +47,13 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Garder la valeur du jour dans chaque mouvement — le bilan compte la valeur bue au prix d'aujourd'hui (raccourci)
 - [ ] [XS] Horizon : relire la liste `REPERES` d'`app/horizon.py` (vins proposés à l'achat), écrite de mémoire comme les gardes
 - [x] [M] Carnet de dégustation : noter ce qu'on boit, en déduire ses goûts (`/carnet`)
-- [ ] [XS] Carte des vins : l'imprimer pour de vrai et la faire scanner par un invité
-- [ ] [XS] À l'aveugle : jouer une vraie soirée à table
 
 ## Améliorations
 
 - [ ] [L] Deux listes, En cave et Bues, une seule barre de menu, « Filtrer et trier » — fait, à cocher une fois en ligne
-- [ ] [S] Retirer du code les pages qui n'ont plus d'entrée, après accord : Garde (`/horizon`), Inventaire (`/bilan/cave`), Année (`/bilan`), Journal (`/bilan/journal`), et les calculs de goûts sans écran (`gouts.portrait`, `pour_la_cave`, `a_essayer`)
-- [ ] [M] Refaire dans la nouvelle structure : carte des vins, jeu à l'aveugle, casiers, repas (écrans d'avant, seulement reliés autrement)
+- [ ] [S] Retirer du code les pages qui n'ont plus d'entrée, après accord : Garde (`/horizon`), Inventaire (`/bilan/cave`) et Année (`/bilan`), et les calculs de goûts sans écran (`gouts.portrait`, `pour_la_cave`, `a_essayer`)
+- [ ] [XS] Tables `partie`, `carte` et `carte_vin` : plus lues depuis le 27 décembre, à effacer si personne ne les regrette
+- [ ] [M] Refaire dans la nouvelle structure : casiers, repas (écrans d'avant, seulement reliés autrement)
 - [ ] [M] Cave neuve : un seul écran, puis les pages une à une (`app/paliers.py`) — fait, à cocher une fois en ligne
 - [ ] [S] Seuils d'arrivée des pages : choisis au jugé, à revoir en regardant quelqu'un remplir sa cave sans l'aider
 - [x] [S] Rayon « Autres bouteilles » (`/autres`)
@@ -62,7 +61,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 - [ ] [S] Vins connus : ajouter les domaines d'OpenStreetMap (ODbL), son serveur a refusé les connexions le 26 décembre
 - [ ] [S] Appellations : faire relire le goût et la garde des IGP et de la Corrèze ajoutées de mémoire (lignes à profils d'`appellations_ajouts.txt`)
 - [ ] [XS] Relire goût, accords et garde d'`app/appellations_ajouts.txt`, repris de l'appellation parente
-- [x] [S] Export .xlsx : ajouter la carte (vins écartés, mots pour les invités) et les parties à l'aveugle
+- [x] [S] Export .xlsx : ajouter la carte (vins écartés, mots pour les invités) et les parties à l'aveugle ; retiré le 27 décembre avec ces deux pages
 - [x] [S] Sans réseau : choisir la place de la bouteille bue quand un vin en occupe plusieurs
 - [ ] [S] Horizon : proposer à l'achat d'après les goûts du carnet
 - [ ] [S] Casiers : choisir l'ordre des casiers, et une orientation de rangement par colonne

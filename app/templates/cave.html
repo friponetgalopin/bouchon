@@ -9,14 +9,13 @@
 </div>
 {% if not pages.simple %}
 <form id="filtres" class="filtres" action="/" method="get" hx-get="/partials/vins" hx-target="#resultats" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
-  <input type="hidden" name="f" value="1">
   <label class="recherche">
     <span class="visually-hidden">Chercher une bouteille</span>
     {{ icone("loupe") }}
     <input type="search" name="q" value="{{ filtres.q }}" placeholder="Chercher une bouteille" autocomplete="off">
   </label>
   <details class="tiroir">
-    <summary>{{ icone("curseurs") }}Filtrer et trier <span id="nb-filtres">{% if actifs %}({{ actifs }}){% endif %}</span></summary>
+    <summary>{{ icone("curseurs") }}Filtrer et trier <span id="nb-filtres">{% if retirables %}({{ retirables|length }}){% endif %}</span></summary>
     <div id="facettes" hx-get="/partials/filtres" hx-trigger="cave-maj from:body" hx-target="this" hx-include="#filtres">{% include "partials/_filtres.html" %}</div>
   </details>
   <fieldset class="bascule grand-ecran">

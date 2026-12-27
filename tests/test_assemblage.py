@@ -98,23 +98,15 @@ def test_le_conseil_tient_compte_du_carnet(logged, conn, cave, rangee):
 def test_chaque_page_dit_ou_elle_est(logged, conn, cave, rangee):
     """L'onglet marqué, et le retour vers lui quand la page n'est pas l'onglet lui-même."""
     pages = {
-        "/": ("/casiers", "/autres", "/aveugle", "/horizon", "/bilan/cave"),
+        "/": ("/casiers", "/autres", "/horizon", "/bilan/cave"),
         "/conseil": ("/repas",),
-        "/carnet": ("/bilan", "/bilan/journal"),
-        "/profil": ("/carte",),
+        "/carnet": ("/bilan",),
+        "/profil": ("/bilan/journal",),
     }
     for onglet, autres in pages.items():
         for url in (onglet, *autres):
             texte = logged.get(url).text
             assert re.findall(r'<a href="([^"]+)" aria-current="page"', texte) == [onglet], url
             assert (f'class="vin-nav retour"><a href="{onglet}"' in texte) == (url != onglet), url
-    assert 'href="/casiers"' in logged.get("/profil").text
-
-
-def test_la_carte_des_invites_ne_dit_ni_place_ni_avis(client, conn, cave, rangee):
-    from app import carte
-
-    carte.partager(conn, cave)
-    texte = client.get(f"/invite/{carte.reglages(conn, cave)['jeton']}").text
-    assert "Domaine Pradel" in texte and "Mur" not in texte
-    assert "attente.js" not in texte and "hors_ligne.js" not in texte  # rien ne s'installe chez les invités
+    profil = logged.get("/profil").text
+    assert 'href="/casiers"' in profil and 'href="/bilan/journal"' in profil

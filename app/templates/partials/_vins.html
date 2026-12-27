@@ -1,16 +1,17 @@
 {% from "macros.html" import badge, etoile, icone, jauge %}
-{% if partiel %}<span id="nb-filtres" hx-swap-oob="true">{% if actifs %}({{ actifs }}){% endif %}</span>{% endif %}
+{% if partiel %}<span id="nb-filtres" hx-swap-oob="true">{% if retirables %}({{ retirables|length }}){% endif %}</span><span id="voir-liste" hx-swap-oob="true">{% include "partials/_voir_liste.html" %}</span>{% endif %}
 {% if retirables %}
 <ul class="retirables" aria-label="Filtres en cours">
-  {% for dit, sans in retirables %}<li><a href="{{ sans }}" aria-label="Retirer : {{ dit }}">{{ dit }}{{ icone("fermer") }}</a></li>{% endfor %}
+  {% for dit, sans in retirables %}<li><a href="{{ sans }}" aria-label="Retirer : {{ dit }}">{{ dit[0]|upper }}{{ dit[1:] }}{{ icone("fermer") }}</a></li>{% endfor %}
+  {% if retirables|length > 1 %}<li><a class="tout" href="{{ sans_filtre }}">Tout effacer</a></li>{% endif %}
 </ul>
 {% endif %}
-{% if vins and not request.state.pages.simple %}<p class="compte">{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if (actifs or filtres.q) and total %}, {{ total|euros }}{% endif %}</p>{% endif %}
+{% if vins and not request.state.pages.simple %}<p class="compte">{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if (retirables or filtres.q) and total %}, {{ total|euros }}{% endif %}</p>{% endif %}
 {% if not vins and not autres %}
 <div class="empty">
   {% if epuises %}<p>{{ epuises }} vin{{ "s" if epuises > 1 }} épuisé{{ "s" if epuises > 1 }} {{ "correspondent" if epuises > 1 else "correspond" }}.</p><p><a href="{{ voir_epuises }}">Afficher les vins épuisés</a></p>
-  {% elif plat %}<p>Aucun vin de ce nom en cave.</p><p><a class="btn" href="/conseil?{{ {'q': filtres.q}|urlencode }}">Quel vin avec « {{ filtres.q }} » ?</a></p>
-  {% else %}<p>Rien de tel en cave.</p><p><a href="/">{{ "Effacer les filtres" if actifs else "Revoir toute la cave" }}</a></p>{% endif %}
+  {% elif plat %}<p>Aucun vin de ce nom en cave.</p><p><a class="btn" href="/conseil?{{ {'q': filtres.q}|urlencode }}">Accords avec « {{ filtres.q }} »</a></p>
+  {% else %}<p>Rien de tel en cave.</p><p><a href="{{ sans_filtre }}">Voir toute la cave</a></p>{% endif %}
 </div>
 {% elif vins and vue == "tableau" %}
 <div class="tableau tableau-vins" tabindex="0" role="region" aria-label="Tableau des vins">

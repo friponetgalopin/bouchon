@@ -84,7 +84,7 @@ def test_enrichir_et_filtrer():
     assert noms() == ["Château Bêta", "Mas Delta"] and len(noms(masquer=False)) == 3
     assert noms(q="  BETA douteux ") == ["Château Bêta"] and noms(q="beta gamma") == []
     assert noms(statuts=["Passé", garde.SANS_STATUT]) == ["Château Bêta", "Mas Delta"]
-    assert noms(regions=["Roussillon"], de=2015, a=2025, masquer=False) == ["Mas Gamma"]
+    assert noms(regions=["Roussillon"], decennies=["Années 2020"], masquer=False) == ["Mas Gamma"]
 
 
 def test_valider():

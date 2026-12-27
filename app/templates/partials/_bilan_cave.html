@@ -16,7 +16,7 @@
   <p class="cave-compte">{{ bouteilles }} bouteille{{ s(bouteilles) }}</p>
   {% if premier %}<p class="cave-annees">{{ premier }}{% if dernier != premier %} – {{ dernier }}{% endif %}</p>{% endif %}
   <ul class="cave-types">
-    {% for i, t, n in types %}<li><a href="/?f=1&amp;masquer=1&amp;couleur={{ (t or 'À renseigner')|urlencode }}"><i class="rond-type t-{{ i }}"></i>{{ n }} {{ {"rouge": "rouge", "blanc": "blanc", "rosé": "rosé", "bulles": "bulles", "doux": "doux"}.get(t, "sans type") }}{{ s(n) if t in ("rouge", "blanc", "rosé") }}</a></li>{% endfor %}
+    {% for i, t, n in types %}<li><a href="/?couleur={{ (t or 'À renseigner')|urlencode }}"><i class="rond-type t-{{ i }}"></i>{{ n }} {{ {"rouge": "rouge", "blanc": "blanc", "rosé": "rosé", "bulles": "bulles", "doux": "doux"}.get(t, "sans type") }}{{ s(n) if t in ("rouge", "blanc", "rosé") }}</a></li>{% endfor %}
   </ul>
   {% if pile.un > 1 %}<p class="muted small">Un rond pour {{ pile.un }} bouteilles</p>{% endif %}
   <p class="cave-pied"><span>{{ references }} vin{{ s(references) }}</span>{% if total %}<span>{{ total|euros }}</span>{% endif %}</p>
@@ -35,7 +35,7 @@
   <section>
     <h2>Provenance</h2>
     <ul class="contre-lignes">
-      {% for nom, n in regions %}<li>{% if nom %}<a href="/?f=1&amp;masquer=1&amp;region={{ nom|urlencode }}"><span>{{ nom }}</span><b>{{ n }}</b></a>{% else %}<p><span>Sans région</span><b>{{ n }}</b></p>{% endif %}</li>{% endfor %}
+      {% for nom, n in regions %}<li>{% if nom %}<a href="/?region={{ nom|urlencode }}"><span>{{ nom }}</span><b>{{ n }}</b></a>{% else %}<p><span>Sans région</span><b>{{ n }}</b></p>{% endif %}</li>{% endfor %}
     </ul>
   </section>
   {% if payees or bues or (total and cotees < bouteilles) %}

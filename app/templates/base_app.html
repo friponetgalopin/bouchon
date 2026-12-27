@@ -3,8 +3,8 @@
 {% from "macros.html" import bouchon, bouchon_sorti, icone %}
 {# Une bouteille est en cave ou elle est bue. Ces pages s'ouvrent depuis une autre, où elles ramènent. #}
 {% set RETOURS = {
-  "/casiers": ("/", "En cave"), "/autres": ("/", "En cave"), "/horizon": ("/", "En cave"), "/bilan/cave": ("/", "En cave"), "/aveugle": ("/", "En cave"),
-  "/repas": ("/conseil", "Conseil"), "/carte": ("/profil", "Profil"), "/bilan": ("/carnet", "Bues"), "/bilan/journal": ("/carnet", "Bues"),
+  "/casiers": ("/", "En cave"), "/autres": ("/", "En cave"), "/horizon": ("/", "En cave"), "/bilan/cave": ("/", "En cave"),
+  "/repas": ("/conseil", "Conseil"), "/bilan": ("/carnet", "Bues"), "/bilan/journal": ("/profil", "Profil"),
 } %}
 {# Seules les pages déjà arrivées s'affichent (paliers.py) ; un point signale la dernière #}
 {% set pages = request.state.pages %}

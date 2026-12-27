@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.exceptions import HTTPException
 from fastapi.responses import RedirectResponse, Response
 
-from app import autres, carte, casiers, db, degustation, export, garde, gouts, paliers, parties, vins
+from app import autres, casiers, db, degustation, export, garde, gouts, paliers, vins
 from app.acces import MAX_NOM, current_cellar, nom, nommer, renew_code, set_cookie
 from app.colonnes import AUTRES
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx
@@ -22,7 +22,7 @@ AUCUN = "(aucun)"  # « Ne pas importer » : FastAPI confond un champ vide avec 
 
 def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
     tables = {"nb_vins": "wine", "nb_mouvements": "movement", "nb_notes": "tasting", "nb_casiers": "rack"}
-    tables |= {"nb_carte": "carte_vin", "nb_parties": "partie", "nb_autres": "autre"}
+    tables["nb_autres"] = "autre"
     sql = "SELECT count(*) FROM {} WHERE cellar_id = ?"
     return {cle: conn.execute(sql.format(table), (cave,)).fetchone()[0] for cle, table in tables.items()}
 
@@ -60,15 +60,13 @@ def lire_envoi(
     onglet_journal: str | None = Form(None),
     onglet_carnet: str | None = Form(None),
     onglet_casiers: str | None = Form(None),
-    onglet_carte: str | None = Form(None),
-    onglet_parties: str | None = Form(None),
     onglet_autres: str | None = Form(None),
     table: str = Form(""),
 ) -> dict:
     """Dépendance commune à l'aperçu et à l'import : les deux lisent le fichier exactement pareil."""
     octets, jour = fichier.file.read(), garde.today()
     choisis = {"cave": onglet_cave, "journal": onglet_journal, "carnet": onglet_carnet, "casiers": onglet_casiers}
-    choisis |= {"carte": onglet_carte, "parties": onglet_parties, "autres": onglet_autres}
+    choisis["autres"] = onglet_autres
     r = {**dict.fromkeys(COLONNES), "onglets": None, "table": None, "erreur": None}
     try:
         if (fichier.filename or "").lower().endswith(".xlsx"):
@@ -109,8 +107,6 @@ def _apercu(request: Request, conn: sqlite3.Connection, cave: int, envoi: dict, 
         "journal": remplace_journal,
         "carnet": bool(envoi["carnet"] and comptes["nb_notes"]),
         "casiers": bool(envoi["casiers"] and comptes["nb_casiers"]),
-        "carte": bool(envoi["carte"] and (comptes["nb_carte"] or carte.personnalisee(conn, cave))),
-        "parties": bool(envoi["parties"] and comptes["nb_parties"]),
         "autres": bool(envoi["autres"] and comptes["nb_autres"]),
     }
     contexte = {
@@ -190,14 +186,8 @@ def enregistrer(conn: sqlite3.Connection, cave: int, envoi: dict, mode: str) -> 
             for ligne in envoi["carnet"].lignes:
                 degustation.ajouter(conn, cave, None, ligne, ligne)
         degustation.relier(conn, cave)
-        if envoi["carte"]:
-            carte.remplacer(conn, cave, envoi["carte"].lignes)
-        if envoi["parties"]:
-            parties.remplacer(conn, cave, envoi["parties"].lignes)
         if envoi["autres"]:
             autres.remplacer(conn, cave, envoi["autres"].lignes)
-        carte.relier(conn, cave)
-        parties.relier(conn, cave)
         if table_journal:
             vus = set()
             if table_cave or mode == "remplacer":

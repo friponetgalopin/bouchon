@@ -7,7 +7,7 @@
   {% if neuve.cle == "code" %}<p class="code-donne">{{ code }}</p>{% endif %}
   <p>{{ neuve.phrase }}</p>
   {% if neuve.cle == "bouchon" %}<button class="btn" type="button" hx-get="{{ neuve.url }}" hx-target="#fenetre-contenu">Ouvrir</button>
-  {% elif neuve.cle == "code" %}<button class="btn" type="button" hx-post="/pages/code" hx-target="closest .annonce" hx-swap="delete">C'est noté</button>
+  {% elif neuve.cle == "code" %}<button class="btn" type="button" hx-post="/pages/code" hx-target="closest .annonce" hx-swap="delete">Fermer</button>
   {% else %}<a class="btn" href="{{ neuve.url }}">Ouvrir</a>{% endif %}
   {% if request.state.pages.grande %}<form method="post" action="/pages/tout"><button class="lien" type="submit">Afficher toutes les pages</button></form>{% endif %}
 </aside>

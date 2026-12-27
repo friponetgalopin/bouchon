@@ -80,7 +80,7 @@ def test_ferme_sans_code(client):
 def test_absente_de_toutes_les_pages_de_vin(logged, conn, cave):
     remplir(conn, cave)
     pages = ("/casiers", "/horizon", "/bilan", "/bilan/cave", "/bilan/journal", "/profil", "/carnet",
-             "/conseil?q=dessert", "/repas?menu=Gigot&convives=4", "/carte", "/aveugle", "/api/hors-ligne",
+             "/conseil?q=dessert", "/repas?menu=Gigot&convives=4", "/api/hors-ligne",
              "/partials/bouchon/boire/vins?q=rhum")  # fmt: skip
     avant = {url: logged.get(url).text for url in pages}
     logged.post("/autres", data=RHUM)

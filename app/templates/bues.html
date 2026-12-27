@@ -8,7 +8,7 @@
 <div class="bues">
   <h1>Bues</h1>
   {% if not nb %}
-  <div class="empty"><p>Les bouteilles bues arrivent ici, à noter d'un verre.</p></div>
+  <div class="empty"><p>Aucune bouteille bue. La première s'inscrit ici, à sa date.</p></div>
   {% else %}
   {% if cette_annee %}<p class="compte">{{ cette_annee }} bouteille{{ "s" if cette_annee > 1 }} en {{ annee }}</p>{% endif %}
   {% if nb > paquet %}

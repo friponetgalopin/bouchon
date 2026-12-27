@@ -33,13 +33,12 @@
     <label class="field"><span class="visually-hidden">Commentaire</span><input id="commentaire" name="commentaire" value="{{ commentaire }}" autocomplete="off" placeholder="Bu sur un gigot, offert par un ami…"></label>
   </details>
   <details class="commentaire">
-    <summary>Étoile{% if w.profil and w.quantite %}, jeu à l'aveugle{% endif %}, suppression</summary>
+    <summary>Étoile, suppression</summary>
     <div class="stack-3">
       <form hx-post="/vins/{{ w.id }}/etoile" hx-target="#vin" hx-disabled-elt="find button">
         <input type="hidden" name="etoile" value="{{ 0 if w.etoile else 1 }}">
         <button id="etoiler" class="btn large" type="submit">{{ "Retirer l'étoile" if w.etoile else "Marquer comme exceptionnel" }}</button>
       </form>
-      {% if w.profil and w.quantite %}<a class="btn large" href="/aveugle/table?vin={{ w.id }}">Servir à l'aveugle</a>{% endif %}
       <button class="lien danger" type="button" hx-delete="/vins/{{ w.id }}" hx-swap="none" hx-confirm="Supprimer {{ w.domaine }} {{ w.cuvee }} {{ w.millesime or '' }} ? Le journal garde ses entrées et ses sorties.">Supprimer ce vin</button>
     </div>
   </details>

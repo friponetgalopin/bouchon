@@ -22,7 +22,7 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // Envoyer ou copier ce que porte x-ref="source" : un champ (le lien de la carte) ou un texte (le code de la cave).
+  // Envoyer ou copier ce que porte x-ref="source" : le code de la cave.
   Alpine.data("partage", () => ({
     envoiPossible: Boolean(navigator.share),
     envoyer() {
@@ -102,7 +102,7 @@ document.addEventListener("click", (event) => {
   elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « D'après l'appellation »
 });
 
-// « Voir les vins » referme « Filtrer et trier » ; la liste, dessous, suit déjà chaque choix.
+// « Voir les bouteilles » referme « Filtrer et trier » ; la liste, dessous, suit déjà chaque choix.
 document.addEventListener("click", (event) => {
   const tiroir = event.target.closest("[data-refermer]")?.closest("details.tiroir");
   if (!tiroir) return;

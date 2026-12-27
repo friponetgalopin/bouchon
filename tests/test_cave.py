@@ -1,5 +1,6 @@
 """Page Cave : liste, fiche, formulaire, mouvements."""
 
+import re
 from datetime import date
 
 import pytest
@@ -29,7 +30,7 @@ def stock(conn, wine_id):
 def test_cave_vide_puis_premiere_bouteille(logged):
     r = logged.get("/").text
     assert "Ma cave" in r and "Ajouter un vin" in r
-    for page in ("/horizon", "/bilan/cave", "/carte", "/aveugle", "/repas", "/conseil?q=gigot"):
+    for page in ("/horizon", "/bilan/cave", "/repas", "/conseil?q=gigot"):
         assert "data-cave-vide" in logged.get(page).text, page
     r = logged.post("/vins", data={"domaine": "Mas Test", "quantite": "2"})
     assert "Un autre vin" in r.text and "cave-maj" in r.headers["hx-trigger"]
@@ -48,13 +49,13 @@ def test_liste_filtree(logged, conn, cave):
         garde.euros(4000)
         in logged.get("/partials/vins?domaine=Domaine 1&domaine=Domaine 2&domaine=Domaine 3&domaine=Domaine 4").text
     )
-    r = logged.get("/partials/vins?f=1&q=epuise")  # case « Masquer » décochée
-    assert r.text.count('href="/vins/') == 1 and r.headers["hx-replace-url"] == "/?f=1&q=epuise"
+    r = logged.get("/partials/vins?epuises=1&q=epuise")
+    assert r.text.count('href="/vins/') == 1 and r.headers["hx-replace-url"] == "/?epuises=1&q=epuise"
     r = logged.get("/partials/vins?q=epuise")
-    assert "1 vin épuisé correspond" in r.text and 'href="/?f=1&amp;q=epuise"' in r.text
+    assert "1 vin épuisé correspond" in r.text and 'href="/?q=epuise&amp;epuises=1"' in r.text
     assert "Rien de tel en cave" in logged.get("/partials/vins?q=zzz").text
     assert "<table>" in logged.get("/?vue=tableau").text
-    assert logged.get("/?de=xx&a=²").status_code == 200
+    assert logged.get("/?tri=xx&garde=xx&decennie=²&casier=xx").status_code == 200
 
 
 def test_groupes_par_urgence(logged, conn, cave):
@@ -105,21 +106,37 @@ def test_trier_toute_la_cave(conn, cave, rangees):
         *vides,
     ]
     assert ordre("valeur") == [("Valeur de la bouteille", "BDAEC"), *vides]
-    assert ordre("domaine") == [("Domaine, de A à Z", "ABCDE"), *vides]
+    assert ordre("domaine") == [("De A à Z", "ABCDE"), *vides]
     assert ordre("casier") == [("Caisse", "A"), ("Mur", "A"), ("À ranger", "ABCDE"), *vides]
     assert [g[0]["quantite"] for _, g in vins.grouper(tous, "casier")][:3] == [1, 2, 1]  # 4 en tout, pas 12
-    assert ordre("couleur")[-2:] == [("Type à renseigner", "D"), *vides]
     assert ordre("xyz") == ordre("garde")
 
 
 def test_filtrer_par_casier_puis_retirer(logged, rangees):
-    r = logged.get("/partials/vins?f=1&masquer=1&casier=Mur&region=Loire&tri=casier").text
+    r = logged.get("/partials/vins?casier=Mur&region=Loire&tri=casier").text
     assert r.count('<li><a href="/vins/') == 3 and ">Mur</h2>" in r  # Caisse, Mur, à ranger
-    assert "Retirer : Mur" in r and 'href="/?f=1&amp;masquer=1&amp;region=Loire&amp;tri=casier"' in r
+    assert "Retirer : Mur" in r and 'href="/?region=Loire&amp;tri=casier"' in r
     a_ranger = logged.get("/partials/vins", params={"casier": "À ranger", "domaine": "E"}).text
     assert a_ranger.count('<li><a href="/vins/') == 1
     page = logged.get("/?tri=millesime&casier=Mur").text
     assert '<option value="millesime" selected>' in page and 'name="casier" value="Mur" checked' in page
+
+
+def test_criteres(logged, conn, cave, rangees):
+    def trouves(**criteres):
+        r = logged.get("/partials/vins", params=criteres).text
+        return "".join(re.findall(r"<strong>(\w)</strong>", r))
+
+    assert trouves(decennie="Années 2010") == "ABDE" and trouves(decennie=["Années 2010", "Sans millésime"]) == "ABCDE"
+    assert trouves(couleur="blanc", decennie="Années 2010") == "E" and trouves(q="2019") == "AD"
+    assert trouves(garde="À ouvrir maintenant") == "" and trouves(garde="Garde à renseigner") == "ABCDE"
+    assert trouves(etoile="1") == "" and trouves(domaine="F") == "" and trouves(domaine="F", epuises="1") == "F"
+    page = logged.get("/").text
+    assert page.index('value="Loire"') < page.index('value="Alsace"')  # la région la plus fournie d'abord
+    assert 'value="F"' not in page and 'name="etoile"' not in page  # rien qui mène à une liste vide
+    assert "Voir les 8 bouteilles" in page and "Voir la bouteille" in logged.get("/partials/vins?domaine=B").text
+    r = logged.get("/partials/vins?couleur=blanc&region=Alsace&tri=valeur").text
+    assert 'href="/?tri=valeur">Tout effacer' in r
 
 
 def test_un_plat_cherche_dans_la_liste_mene_au_conseil(logged, conn, cave):

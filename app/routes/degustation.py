@@ -129,7 +129,7 @@ def noter(
 def _la_note(conn: sqlite3.Connection, cave: int, tasting_id: int) -> dict:
     d = degustation.une(conn, cave, tasting_id)
     if not d:
-        raise HTTPException(404, "Cette note n'est plus dans ton carnet.")
+        raise HTTPException(404, "Cette note n'existe plus.")
     return d
 
 

@@ -26,12 +26,18 @@ REGIONS = ("Bordeaux", "Languedoc", "Roussillon")
 A_RANGER = "À ranger"
 TRIS = {
     "garde": "À boire d'abord",
+    "domaine": "Domaine",
     "millesime": "Millésime",
     "region": "Région",
-    "couleur": "Type",
     "casier": "Casier",
-    "domaine": "Domaine, de A à Z",
     "valeur": "Valeur",
+}
+# Les six stades de garde en groupes, du plus pressé au moins pressé : les titres de la liste et le filtre « Garde ».
+URGENCES = {
+    "À ouvrir maintenant": garde.URGENTS,
+    "Prêtes à boire": ("Fin d'apogée", "À point"),
+    "À laisser dormir": ("Peut attendre", "Trop jeune"),
+    "Garde à renseigner": (garde.SANS_STATUT,),
 }
 ENTREE, SORTIE = "entrée", "sortie"
 
@@ -78,18 +84,20 @@ def filtrer(
     domaines=(),
     couleurs=(),
     racks=(),
-    de: int | None = None,
-    a: int | None = None,
+    decennies=(),
+    etoile: bool = False,
     masquer: bool = True,
 ) -> list[dict]:
-    """Un filtre vide ne filtre pas ; un filtre de millésime écarte les vins sans millésime.
+    """Un filtre vide ne filtre pas ; deux valeurs d'un même filtre s'ajoutent, deux filtres se croisent.
 
     racks : des noms de casiers, ou A_RANGER ; les vins sont alors passés par casiers.situer().
     """
     mots = garde.normaliser(q).split()
 
     def garder(w: dict) -> bool:
-        texte = garde.normaliser(" ".join([*(w[c] for c in CHERCHES), (w["profil"] or {}).get("cepages", "")]))
+        texte = garde.normaliser(
+            " ".join([*(w[c] for c in CHERCHES), str(w["millesime"] or ""), (w["profil"] or {}).get("cepages", "")])
+        )
         return (
             (not regions or w["region"] in regions)
             and (not statuts or w["statut"] in statuts)
@@ -97,13 +105,17 @@ def filtrer(
             and (not couleurs or w["couleur"] in couleurs)
             and (not domaines or w["domaine"] in domaines)
             and (not racks or any(p["nom"] in racks for p in w["places"]) or (A_RANGER in racks and w["a_ranger"] > 0))
-            and (de is None or (w["millesime"] is not None and w["millesime"] >= de))
-            and (a is None or (w["millesime"] is not None and w["millesime"] <= a))
+            and (not decennies or decennie(w) in decennies)
+            and (not etoile or w["etoile"])
             and (not masquer or w["quantite"] > 0)
             and all(mot in texte for mot in mots)
         )
 
     return [w for w in vins if garder(w)]
+
+
+def decennie(w: dict) -> str:
+    return f"Années {w['millesime'] // 10 * 10}" if w["millesime"] else "Sans millésime"
 
 
 def prioritaires(vins: list[dict]) -> list[dict]:
@@ -114,16 +126,10 @@ def prioritaires(vins: list[dict]) -> list[dict]:
 
 def par_urgence(vins: list[dict]) -> list[tuple[str, list[dict]]]:
     """La cave en groupes, du plus pressé au moins pressé. Les groupes vides sont omis."""
-    groupes = {
-        "À ouvrir maintenant": garde.URGENTS,
-        "Prêtes à boire": ("Fin d'apogée", "À point"),
-        "À laisser dormir": ("Peut attendre", "Trop jeune"),
-        "Garde à renseigner": (garde.SANS_STATUT,),
-    }
     en_stock = [w for w in vins if w["quantite"] > 0]
     ranges = [
         (titre, sorted((w for w in en_stock if w["statut"] in statuts), key=lambda w: w["garde_fin"] or 0))
-        for titre, statuts in groupes.items()
+        for titre, statuts in URGENCES.items()
     ]
     ranges.append(("Épuisées", [w for w in vins if w["quantite"] == 0]))
     return [(titre, groupe) for titre, groupe in ranges if groupe]
@@ -137,19 +143,21 @@ def grouper(vins: list[dict], tri: str) -> list[tuple[str, list[dict]]]:
     if tri == "casier":
         groupes = _par_casier(en_stock)
     elif tri == "domaine":
-        groupes = [(TRIS[tri], en_stock)]  # l'ordre de tous()
+        groupes = [("De A à Z", sorted(en_stock, key=_alphabetique))]
     elif tri == "valeur":
         groupes = [("Valeur de la bouteille", sorted(en_stock, key=lambda w: -(w["valeur"] or 0)))]
     else:
         par_valeur: dict = {}
         for w in en_stock:
             par_valeur.setdefault(w[tri], []).append(w)
-        rangs = {t: i for i, t in enumerate(appellations.TYPES)}
-        cle = {"millesime": int, "region": garde.normaliser, "couleur": rangs.__getitem__}[tri]
-        connus = sorted((v for v in par_valeur if v), key=cle)
-        groupes = [(str(v)[0].upper() + str(v)[1:], par_valeur[v]) for v in connus]
+        connus = sorted((v for v in par_valeur if v), key=lambda v: garde.normaliser(str(v)))
+        groupes = [(str(v), par_valeur[v]) for v in connus]
         groupes.append((f"{TRIS[tri]} à renseigner", [w for v, g in par_valeur.items() if not v for w in g]))
     return [(titre, groupe) for titre, groupe in (*groupes, ("Épuisées", epuises)) if groupe]
+
+
+def _alphabetique(w: dict) -> tuple:
+    return garde.normaliser(w["domaine"]), garde.normaliser(w["cuvee"]), w["millesime"] or 0
 
 
 def _par_casier(vins: list[dict]) -> list[tuple[str, list[dict]]]:

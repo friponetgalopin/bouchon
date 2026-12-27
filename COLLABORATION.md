@@ -17,20 +17,43 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-27 — Critères de recherche ; carte des vins et jeu à l'aveugle retirés (Claude)
+
+- Demande : des critères complets mais digestes, en repartant du tableur d'origine. Il se trie par domaine et se résume
+  par garde, décennie et appellation : ce sont les critères repris, avec le casier et la région.
+- Fait : « Filtrer et trier » montre un tri et cinq critères, une ligne chacun : garde, type, casier, région, millésime
+  par décennie. « Plus de critères » ouvre appellation, domaine, vins exceptionnels, vins épuisés. Un critère à une seule
+  valeur ne s'affiche pas, une valeur qui ne donnerait rien non plus. Le bouton dit combien de bouteilles restent.
+- Fait : la garde se filtre avec les groupes de la liste (`vins.URGENCES`) au lieu des six stades. Une année précise
+  s'écrit dans la recherche ; les champs de/à disparaissent. Six tris : à boire d'abord, domaine, millésime, région, casier, valeur.
+- Décision : « sur téléphone, plus de filtres », noté plus bas, ne tient plus : le porteur du projet les a demandés.
+- Fait : la carte des vins, sa page pour les invités (`/invite/…`, qui s'ouvrait sans code) et le jeu à l'aveugle sont
+  retirés, avec la dépendance `segno`. Leurs liens ne répondent plus.
+- Données : rien d'effacé. Les tables `partie`, `carte` et `carte_vin` restent, plus rien ne les lit. L'export n'a plus
+  leurs onglets ; un ancien export qui les contient s'importe, sans eux.
+- Corrigé : le journal n'avait plus d'entrée, alors que le pitch le prévoit. Il est dans Profil, « Entrées et sorties ».
+- Textes : les phrases nouvelles repassées au ton de la contre-étiquette (ni je ni tu, des faits).
+
+```
+GET /partials/vins?garde=…&couleur=…&tri=… → wine + slot → vins.filtrer → vins.grouper → liste + compte du bouton
+```
+
+- Pas vérifié : un vrai téléphone, Safari, Firefox.
+
 ## 2026-12-27 — Deux listes : en cave, bues (Claude)
 
 - Demande : les pages étaient trop chargées, et la structure d'ensemble brouillonne. Quatre variantes de menu ont été
   écartées ; coller deux pages en une aussi. Retenu : une bouteille est en cave, ou elle est bue.
 - Fait : une seule barre, En cave, Conseil, Bouchon, Bues, Profil. Le menu du haut disparaît ; une page secondaire
   porte un retour vers celle qui l'ouvre (`RETOURS` dans `base_app.html`).
-- Fait : En cave montre toute la liste, sans groupe replié. « Filtrer et trier », fermé au départ, a sept tris (à boire
-  d'abord, millésime, région, type, casier, domaine, valeur) et les filtres, casier compris. Chaque filtre en cours se
+- Fait : En cave montre toute la liste, sans groupe replié. « Filtrer et trier », fermé au départ, a les tris et les
+  filtres (voir l'entrée au-dessus). Chaque filtre en cours se
   retire d'un toucher. Les autres bouteilles sont au bout de la liste et dans la recherche. Un plat cherché là mène au
   Conseil.
 - Fait : Bues réunit les sorties du journal et les notes. Une note rejoint la sortie du même vin si elle date du jour même ou des
   deux semaines qui suivent. Une bouteille sans note se note en la touchant.
-- Déplacé : casiers et carte des vins dans Profil, l'aveugle sur la page d'une bouteille, le repas dans Conseil.
-- Sans entrée, mais toujours à leur adresse : Garde, Inventaire, Année, Journal. La page des goûts est retirée ; l'avis
+- Déplacé : casiers dans Profil, le repas dans Conseil.
+- Sans entrée, mais toujours à leur adresse : Garde, Inventaire, Année. La page des goûts est retirée ; l'avis
   d'après les goûts reste sur la bouteille et dans le conseil.
 - Les paliers de l'entrée suivante sont réduits à : code (1 vin), bouchon (2), Conseil (3), Bues (1re bue), Casiers (12 bouteilles).
 - Données : aucune table ni colonne ajoutée, rien d'effacé, rien d'envoyé à l'extérieur, aucune tâche de fond.

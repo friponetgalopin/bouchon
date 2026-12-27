@@ -22,7 +22,7 @@
     {% if nb_vins or nb_autres %}<a href="/cave.xlsx" download>{{ icone("telecharger") }}<span>Exporter ma cave<small>Fichier .xlsx, lisible sans code</small></span></a>{% endif %}
     {% if "/casiers" in request.state.pages.urls %}<a href="/casiers">{{ icone("casier") }}<span>Casiers<small>La place de chaque bouteille</small></span></a>{% endif %}
     {% if not simple %}
-    <a href="/carte">{{ icone("carte") }}<span>Carte des vins<small>À montrer ou envoyer aux invités</small></span></a>
+    <a href="/bilan/journal">{{ icone("journal") }}<span>Journal<small>Entrées et sorties</small></span></a>
     {% include "partials/_telephone.html" %}
     {% endif %}
     {% if a_venir %}

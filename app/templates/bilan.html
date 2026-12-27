@@ -4,7 +4,7 @@
 {% block head %}<link rel="stylesheet" href="{{ static('css/bilan.css') }}">{% if vue == "cave" %}<link rel="stylesheet" href="{{ static('css/inventaire.css') }}">{% endif %}{% endblock %}
 {% block page %}
 <div class="bilan">
-  <h1 class="visually-hidden">{{ {"annee": "Année", "cave": "Inventaire", "journal": "Journal"}[vue] }}</h1>
+  <h1{% if vue != "journal" %} class="visually-hidden"{% endif %}>{{ {"annee": "Année", "cave": "Inventaire", "journal": "Journal"}[vue] }}</h1>
   {% if vue == "journal" and not vide %}
   <form id="filtres-journal" class="filtres-journal" action="/bilan/journal" method="get" hx-get="/partials/bilan/journal" hx-target="#journal" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
     <label class="recherche">

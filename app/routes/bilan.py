@@ -83,7 +83,7 @@ def partie_cave(request: Request, ctx: dict = Depends(_cave)):
 
 @router.get("/bilan/journal")
 def page_journal(request: Request, ctx: dict = Depends(_journal)):
-    return render(request, "bilan.html", onglet="carnet", vue="journal", **ctx)
+    return render(request, "bilan.html", onglet="profil", vue="journal", **ctx)
 
 
 @router.get("/partials/bilan/journal")

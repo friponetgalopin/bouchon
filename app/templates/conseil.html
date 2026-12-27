@@ -51,7 +51,7 @@
     {% for idee in idees %}<li><a class="btn" href="/conseil?{{ {'q': idee}|urlencode }}">{{ idee }}</a></li>{% endfor %}
     <li><a class="btn" href="/conseil?q=Bouteille+du+jour">Bouteille du jour</a></li>
   </ul>
-  {% if not request.state.pages.simple %}<p><a href="/repas">Tout un repas, un vin par plat</a></p>{% endif %}
+  {% if not request.state.pages.simple %}<p><a href="/repas">Un repas, un vin par plat</a></p>{% endif %}
 
   {% elif mode == "incompris" %}
   <section class="stack-m">

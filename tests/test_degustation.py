@@ -119,7 +119,7 @@ def remplir(logged):
 
 def test_bues_vide_puis_remplie(logged):
     assert "/carnet" in logged.get("/").text
-    assert "Les bouteilles bues arrivent ici" in logged.get("/carnet").text
+    assert "Aucune bouteille bue" in logged.get("/carnet").text
     remplir(logged)
     r = logged.get("/carnet").text
     assert "Novembre 2026" in r and "Mémorable" in r and "bouteilles en 2026" not in r  # bues ailleurs
