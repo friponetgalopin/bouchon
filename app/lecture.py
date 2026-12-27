@@ -94,7 +94,10 @@ def _lire_couleur(v) -> str:
 
 
 def _lire_etoile(v) -> int:
-    return int(garde.normaliser(lire_texte(v)) in ("oui", "x", "1", "vrai", "true"))
+    s = garde.normaliser(lire_texte(v))
+    if s not in ("", "oui", "x", "1", "vrai", "true", "non", "0", "faux", "false"):
+        raise Illisible(f"« oui » ou « non » attendu, lu « {v} »")
+    return int(s in ("oui", "x", "1", "vrai", "true"))
 
 
 def _lire_note(v) -> int | None:

@@ -50,6 +50,20 @@ Refermer l'annonce → POST /pages/<clé>     Tout afficher → POST /pages/tout
 - Limite : un code perdu reste perdu, sauf si l'administrateur le relit sur le serveur (`bouchon code`).
 - Pas vérifié : un vrai téléphone, « Envoyer le code », Safari, Firefox.
 
+## 2026-12-27 — Vérification avant livraison (Claude)
+
+- Vérifié sur le code en ligne (a512149), lancé en local, Chromium au format téléphone, cave d'essai de 150
+  bouteilles : les quatre points de la version minimale du pitch. Import : 49 vins, 150 bouteilles et 4 381,80 €, comme le tableur. Une autre cave
+  reçoit une 404 sur un vin qui n'est pas à elle. Boire, ajouter et annuler s'écrivent au journal. L'export réimporté
+  ressort identique.
+- Corrigé : un texte autre que oui ou non dans la colonne « Exceptionnel » disparaissait à l'import sans rien dire.
+  L'aperçu le signale maintenant comme les autres valeurs illisibles (`lecture.py`). Flux inchangé : fichier →
+  `POST /donnees/apercu` → `lecture.analyser` → aperçu. Aucune table touchée.
+- « Fini quand : une cave peut être rentrée » : atteint avec la cave d'essai. La vraie cave reste à importer et à
+  comparer à son tableur.
+- Fait : TODO.md coché d'après ce qui est en ligne ; README.md dit comment tenir le site.
+- Pas vérifié : la sauvegarde de nuit (pas d'accès au serveur), un vrai iPhone, Safari et Firefox depuis l'étiquette.
+
 ## 2026-12-26 — L'appli devient une étiquette (Claude)
 
 - Fait : toute l'interface est du papier blanc à filet doré collé sur du verre bouteille. Barre du bas en texte seul,
