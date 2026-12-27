@@ -51,27 +51,6 @@ COLONNES = {
         "cuvee": "Cuvée",
         "millesime": "Millésime",
     },
-    # La première ligne porte les réglages (« Décrire le goût » rempli) ; les suivantes, les vins choisis à la main.
-    # Le lien des invités est un secret : il n'est pas dans le fichier.
-    "carte": {
-        "titre": "Titre",
-        "sous_titre": "Sous le titre",
-        "decrire": "Décrire le goût",
-        "domaine": "Domaine",
-        "cuvee": "Cuvée",
-        "millesime": "Millésime",
-        "choix": "Sur la carte",
-        "mot": "Mot pour les invités",
-    },
-    # Seul « Détail » est relu ; les autres colonnes sont là pour être lues dans le tableur.
-    "parties": {
-        "date": "Date",
-        "mode": "Partie",
-        "joueurs": "Joueurs",
-        "bouteilles": "Bouteilles",
-        "score": "Score",
-        "detail": "Détail",
-    },
     "autres": {"nom": "Nom", "genre": "Ce que c'est", "quantite": "Quantité", "notes": "Notes"},
 }
 AUTRES = "Autres bouteilles"  # le seul onglet dont le nom n'est pas la clé : « Autres » seul est trop courant
@@ -81,8 +60,6 @@ REPERES = {
     "journal": "vin",
     "carnet": "note",
     "casiers": "nom",
-    "carte": "decrire",
-    "parties": "detail",
     "autres": "nom",
 }
 VARIANTES = {
@@ -99,7 +76,5 @@ VARIANTES = {
     "journal": {"mouvement (entree/sortie)": "mouvement", "bouteilles": "nombre", "annee": "millesime"},
     "carnet": {},
     "casiers": {},
-    "carte": {},
-    "parties": {},
     "autres": {"type": "genre", "bouteilles": "quantite"},
 }

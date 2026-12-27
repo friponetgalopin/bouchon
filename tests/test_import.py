@@ -6,7 +6,7 @@ from datetime import date, datetime
 import pytest
 from openpyxl import Workbook
 
-from app import garde, lecture
+from app import lecture
 from app.lecture import Illisible
 from app.rapprochement import rapprocher
 from tests.test_cave import vin
@@ -62,6 +62,13 @@ def test_csv_windows_et_valeurs_refusees():
     ]
     assert [(n, c) for n, c, _ in a.illisibles] == [(2, "Valeur actuelle"), (3, "Millésime"), (3, "Quantité")]
     assert "Garde (fin)" in a.absentes
+
+
+def test_exceptionnel_illisible_signale():
+    octets = b"Domaine;Exceptionnel\nA;oui\nB;non\nC;Le rouge de tous les jours\nD;\nE;FAUX\n"
+    a = lecture.analyser(lecture.lire_csv(octets), "cave", J)
+    assert [x["etoile"] for x in a.lignes] == [1, 0, 0, 0, 0]
+    assert [(n, c) for n, c, _ in a.illisibles] == [(4, "Exceptionnel")]
 
 
 def test_rapprochement():
@@ -151,13 +158,6 @@ def test_choix_onglet_et_fichiers_illisibles(logged, conn):
         r = logged.post("/donnees/import", files={"fichier": (nom, octets)})
         assert r.status_code == 200 and "bandeau-erreur" in r.text
     assert not conn.execute("SELECT 1 FROM wine").fetchone()
-
-
-def test_exemple_sans_defaut():
-    from app.routes.cave import EXEMPLE
-
-    a = lecture.analyser(lecture.lire_csv(EXEMPLE.read_bytes()), "cave", garde.today())
-    assert len(a.lignes) == 3 and not a.illisibles and not a.absentes
 
 
 def test_export_relu_a_l_identique(logged, conn, cave):

@@ -38,3 +38,13 @@ Lire dans cet ordre :
 
 Le code : `app/main.py` (application, en-têtes, santé), `app/routes/` (les pages et fragments HTMX),
 `app/db.py` (SQLite, migrations), `app/templates/`, `app/static/`, `tests/`.
+
+## Une fois en ligne
+
+| Besoin | Comment |
+|---|---|
+| Ouvrir une cave à quelqu'un | lui donner l'adresse : « Créer ma cave », puis garder le code affiché |
+| Retrouver un code perdu | sur le serveur, en SSH : `uv run bouchon code` dans le dossier du projet |
+| Emporter sa cave | Profil, « Exporter ma cave » : un .xlsx que l'import relit |
+| Annuler une mise en ligne | `git revert -m 1 <commit de fusion>` puis push sur `main` (STACK.md §13) |
+| Restaurer les données | STACK.md §13, « Restaurer des données » ; la sauvegarde de nuit dépend de `RESTIC_REPOSITORY` |

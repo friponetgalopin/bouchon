@@ -6,7 +6,7 @@ from itertools import groupby
 from fastapi import APIRouter, Depends, Request
 
 from app import bilan, db, garde, vins
-from app.acces import current_cellar
+from app.acces import current_cellar, nom
 from app.web import MOIS_ENTIERS as MOIS
 from app.web import render
 
@@ -29,8 +29,7 @@ def _annee(request: Request, conn=Depends(db.get_db), cave: int = Depends(curren
 
 
 def _cave(conn=Depends(db.get_db), cave: int = Depends(current_cellar)) -> dict:
-    nom = conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"]
-    return {"nom": nom, **bilan.cave(*_lire(conn, cave), garde.today())}
+    return {"nom": nom(conn, cave), **bilan.cave(*_lire(conn, cave), garde.today())}
 
 
 def _titre(m: dict) -> str:
@@ -84,7 +83,7 @@ def partie_cave(request: Request, ctx: dict = Depends(_cave)):
 
 @router.get("/bilan/journal")
 def page_journal(request: Request, ctx: dict = Depends(_journal)):
-    return render(request, "bilan.html", onglet="carnet", vue="journal", **ctx)
+    return render(request, "bilan.html", onglet="profil", vue="journal", **ctx)
 
 
 @router.get("/partials/bilan/journal")

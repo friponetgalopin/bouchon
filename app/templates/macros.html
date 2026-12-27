@@ -14,10 +14,11 @@
   "coche": '<path d="m5 12 5 5 9-10"/>',
   "crayon": '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5ZM15 5l4 4"/>',
   "corbeille": '<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  "journal": '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',
   "loupe": '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
   "curseurs": '<path d="M4 8h8M16 8h4M4 16h2M10 16h10"/><circle cx="14" cy="8" r="2"/><circle cx="8" cy="16" r="2"/>',
   "telephone": '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
-  "carte": '<path d="M6 2h12a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1ZM9 7h6M9 12h6M9 17h3"/>',
+  "casier": '<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h18M12 3v18"/>',
   "cadenas": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
 } %}
 {% macro icone(nom) -%}
@@ -43,6 +44,21 @@
   {% if liste is not none %}<datalist id="liste-{{ nom }}">{% for v in liste %}<option value="{{ v }}">{% endfor %}</datalist>{% endif %}
 </label>
 {%- endmacro %}
+
+{# Le code de la cave et de quoi le garder #}
+{% macro garder_code(code, nom) %}<div class="garder-code" x-data="partage">
+  <p class="field-label">Ton code</p>
+  <strong class="code-donne" x-ref="source" data-quoi="Code" data-titre="Bouchon" data-texte="{{ nom }}, code {{ code }}">{{ code }}</strong>
+  <p class="small">Ni e-mail ni mot de passe : sans ce code, la cave ne se rouvre pas.</p>
+  <p class="cluster">
+    <button class="btn" type="button" x-show="envoiPossible" x-on:click="envoyer">{{ icone("envoyer") }}Envoyer le code</button>
+    <button class="btn" type="button" x-on:click="copier">Copier le code</button>
+  </p>
+</div>{% endmacro %}
+
+{# Une page sans rien à montrer tant que la cave est vide. data-cave-vide : app.js la recharge après l'ajout #}
+{% macro cave_vide(phrase) %}<div class="empty stack-m" data-cave-vide><p>{{ phrase }}</p><p>{{ ajouter_vin() }}</p></div>{% endmacro %}
+{% macro ajouter_vin(classe="") %}<button class="btn btn-primary{{ classe }}" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>{% endmacro %}
 
 {% macro badge(w) %}<span class="badge s-{{ w.classe }}">{{ w.statut }}</span>{% endmacro %}
 

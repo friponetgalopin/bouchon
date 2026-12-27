@@ -36,10 +36,10 @@ def test_bue_depuis_le_conseil_puis_annulee(logged, conn, cave, rangee):
     assert "Prise en <strong>Mur A3</strong>" in r.text and f"/carnet/noter?vin={pauillac}" in r.text
     assert etat(conn, cave, pauillac) == (2, 2, 1)
     assert 'value="le gigot"' in logged.get(f"/carnet/noter?vin={pauillac}").text  # le plat suit dans le carnet
-    assert "Domaine Pradel" in logged.get("/carnet").text and "À noter" in logged.get("/carnet").text
+    assert "Domaine Pradel" in logged.get("/carnet").text and "a-noter" in logged.get("/carnet").text
     logged.post(f"/mouvements/{re.search(r'/mouvements/([0-9]+)/annuler', r.text)[1]}/annuler", headers=HTMX)
     assert etat(conn, cave, pauillac) == (3, 3, 0)
-    assert "à noter" not in logged.get("/carnet").text
+    assert "Domaine Pradel" not in logged.get("/carnet").text
 
 
 def test_repas_sorti_puis_annule(logged, conn, cave, rangee):
@@ -70,7 +70,7 @@ def test_bue_sans_reseau_puis_annulee(logged, conn, cave, rangee):
     for _ in range(2):  # renvoyé : ne libère pas une seconde place
         assert casiers.dire(logged.post("/api/gestes", json=geste).json()["vin"]["places"]) == "Mur A1, A2"
     assert etat(conn, cave, pauillac) == (2, 2, 1)
-    assert "Sorti le 30 nov." in logged.get("/carnet").text
+    assert "le 30 nov." in logged.get("/carnet").text
     rendu = logged.post("/api/gestes", json=geste | {"annule": True}).json()["vin"]
     assert casiers.dire(rendu["places"]) == "Mur A1, A2, A3"
     assert etat(conn, cave, pauillac) == (3, 3, 0)
@@ -95,27 +95,18 @@ def test_le_conseil_tient_compte_du_carnet(logged, conn, cave, rangee):
     assert "Proche de tes meilleures notes" in logged.get("/conseil?q=charcuterie").text
 
 
-def test_chaque_page_est_dans_un_seul_onglet(logged, conn, cave, rangee):
-    vues = {
-        "/": ("/", "/casiers", "/horizon", "/bilan/cave", "/autres"),
-        "/conseil": ("/conseil", "/repas", "/carte", "/aveugle"),
-        "/carnet": ("/carnet", "/bilan", "/bilan/journal"),
-        "/profil": ("/profil",),
+def test_chaque_page_dit_ou_elle_est(logged, conn, cave, rangee):
+    """L'onglet marqué, et le retour vers lui quand la page n'est pas l'onglet lui-même."""
+    pages = {
+        "/": ("/casiers", "/autres", "/horizon", "/bilan/cave"),
+        "/conseil": ("/repas",),
+        "/carnet": ("/bilan",),
+        "/profil": ("/bilan/journal",),
     }
-    for onglet, pages in vues.items():
-        for url in pages:
+    for onglet, autres in pages.items():
+        for url in (onglet, *autres):
             texte = logged.get(url).text
-            assert re.findall(r'<a href="([^"]+)" aria-current="page"', texte) == [
-                onglet,
-                *[url] * (onglet != "/profil"),
-            ]
-            assert all(f'href="{autre}"' in texte for autre in pages)
-
-
-def test_la_carte_des_invites_ne_dit_ni_place_ni_avis(client, conn, cave, rangee):
-    from app import carte
-
-    carte.partager(conn, cave)
-    texte = client.get(f"/invite/{carte.reglages(conn, cave)['jeton']}").text
-    assert "Domaine Pradel" in texte and "Mur" not in texte
-    assert "attente.js" not in texte and "hors_ligne.js" not in texte  # rien ne s'installe chez les invités
+            assert re.findall(r'<a href="([^"]+)" aria-current="page"', texte) == [onglet], url
+            assert (f'class="vin-nav retour"><a href="{onglet}"' in texte) == (url != onglet), url
+    profil = logged.get("/profil").text
+    assert 'href="/casiers"' in profil and 'href="/bilan/journal"' in profil

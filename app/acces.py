@@ -8,12 +8,13 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse, Response
 
-from app import config, db
+from app import config, db, paliers
 from app.web import is_htmx, render
 
 ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans 0/O ni 1/I
 MAX_ATTEMPTS = 5
 BLOCK_MINUTES = 15
+MAX_NOM = 40
 MAX_CELLARS = 50  # raccourci : création ouverte à tous, plafonnée ; à revoir si le public s'élargit
 OPEN_PATHS = {"/code", "/nouvelle-cave", "/healthz", "/healthz/lb", "/robots.txt", "/manifest.webmanifest", "/sw.js"}
 OPEN_PATHS |= {"/hors-ligne"}  # une page vide : le téléphone la garde d'avance et la remplit avec ses propres données
@@ -37,6 +38,18 @@ def create_cellar(conn: sqlite3.Connection, name: str) -> int:
 def renew_code(conn: sqlite3.Connection, name: str) -> None:
     if not conn.execute("UPDATE cellar SET code = ? WHERE name = ?", (_new_code(), name)).rowcount:
         raise ValueError(f"Aucune cave ne s'appelle « {name} ».")
+
+
+def nom(conn: sqlite3.Connection, cellar_id: int) -> str:
+    return conn.execute("SELECT coalesce(nullif(titre, ''), name) FROM cellar WHERE id = ?", (cellar_id,)).fetchone()[0]
+
+
+def nommer(conn: sqlite3.Connection, cellar_id: int, titre: str) -> None:
+    """Le nom affiché. Deux caves peuvent porter le même : personne n'apprend ainsi le nom de celle d'un autre."""
+    titre = " ".join(titre.split())
+    if not 1 <= len(titre) <= MAX_NOM:
+        raise ValueError(f"Nom à indiquer, {MAX_NOM} caractères au plus.")
+    conn.execute("UPDATE cellar SET titre = ? WHERE id = ?", (titre, cellar_id))
 
 
 def init() -> None:
@@ -74,7 +87,7 @@ def cellar_from_cookie(conn: sqlite3.Connection, value: str) -> int | None:
 
 
 async def gate(request: Request, call_next):
-    """Middleware : rien ne passe sans cookie valable, sauf OPEN_PATHS, /static et la carte des invités."""
+    """Middleware : rien ne passe sans cookie valable, sauf OPEN_PATHS et /static."""
     path = request.url.path
     if request.method not in ("GET", "HEAD"):
         # Les navigateurs annoncent l'origine : un formulaire posté depuis un autre site est refusé (CSRF).
@@ -83,11 +96,13 @@ async def gate(request: Request, call_next):
         length = request.headers.get("content-length", "0")
         if "transfer-encoding" in request.headers or not length.isdigit() or int(length) > config.MAX_BODY:
             return PlainTextResponse("Fichier trop lourd : 5 Mo au maximum.", status_code=413)
-    if path in OPEN_PATHS or path.startswith(("/static/", "/invite/")):  # /invite/ : le jeton du lien fait foi
+    if path in OPEN_PATHS or path.startswith("/static/"):
         return await call_next(request)
     conn = db.connect()
     try:
         cellar_id = cellar_from_cookie(conn, request.cookies.get("acces", ""))
+        if cellar_id:
+            request.state.pages = paliers.etat(conn, cellar_id, path if request.method == "GET" else "")
     finally:
         conn.close()
     if cellar_id is None:
@@ -162,7 +177,7 @@ def set_cookie(conn: sqlite3.Connection, cellar_id: int, response: Response) -> 
 
 @router.post("/nouvelle-cave")
 def new_cellar(request: Request, conn=Depends(db.get_db)):
-    """Crée une cave vide et l'ouvre ; l'écran d'accueil affiche son code."""
+    """Crée une cave vide et l'ouvre ; son nom se change dans Profil."""
     ip = "creation " + (request.client.host if request.client else "?")  # compteur séparé des codes ratés
     with db.transaction(conn):
         conn.execute("DELETE FROM attempt WHERE at <= datetime('now', ?)", (f"-{BLOCK_MINUTES} minutes",))
@@ -176,6 +191,7 @@ def new_cellar(request: Request, conn=Depends(db.get_db)):
         if not error:
             conn.execute("INSERT INTO attempt(ip) VALUES (?)", (ip,))
             cellar_id = create_cellar(conn, f"Cave {(last or 0) + 1}")
+            nommer(conn, cellar_id, "Ma cave")
     if error:
         return render(request, "code.html", status_code=429, next="/", error=error)
     return _open(conn, cellar_id, "/")

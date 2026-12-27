@@ -1,4 +1,4 @@
-"""Le carnet : noter un vin, relire ses notes, voir ses goûts et ce qu'ils conseillent."""
+"""Bues : les bouteilles sorties de la cave et leur note ; noter un vin."""
 
 import json
 import sqlite3
@@ -24,56 +24,44 @@ def _jour(iso: str) -> str:
     return f"{int(iso[8:])} {MOIS[int(iso[5:7]) - 1]}"
 
 
-def _notes(toutes: list[dict], q: str, tout: bool) -> dict:
-    """Les notes affichées, groupées par mois."""
+def _bues(conn: sqlite3.Connection, cave: int, q: str, tout: bool) -> dict:
+    """Les bouteilles bues affichées, groupées par mois."""
+    toutes = degustation.bues(conn, cave)
+    notees = [d for d in toutes if d["id"]]
     trouvees = degustation.filtrer(toutes, q)
     montrees = trouvees if tout else trouvees[:PAQUET]
     mois: dict[str, list[dict]] = {}
     for d in montrees:
-        titre = f"{MOIS_LONGS[int(d['date'][5:7]) - 1]} {d['date'][:4]}"
-        plus = {"jour": _jour(d["date"]), "surprise": calcul.surprise(toutes, d)}
+        titre = f"{MOIS_LONGS[int(d['date'][5:7]) - 1]} {d['date'][:4]}" if d["date"] else "Sans date"
+        plus = {"jour": _jour(d["date"]) if d["date"] else ""}
+        plus["surprise"] = calcul.surprise(notees, d) if d["id"] else ""
         plus["reproches"] = [calcul.REPROCHES[r][0] for r in d["reproches"]]
         mois.setdefault(titre, []).append(d | plus)
-    return {"mois": mois, "q": q, "reste": len(trouvees) - len(montrees), "nb": len(toutes)}
+    annee = str(garde.today().year)
+    return {
+        "mois": mois,
+        "q": q,
+        "reste": len(trouvees) - len(montrees),
+        "nb": len(toutes),
+        "annee": annee,
+        "cette_annee": sum(d["nombre"] for d in toutes if d["de_la_cave"] and d["date"][:4] == annee),
+    }
 
 
 @router.get("/carnet")
 def page(request: Request, q: str = "", conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    jour = garde.today()
-    toutes = degustation.toutes(conn, cave)
-    g = calcul.calculer(toutes)
-    en_cave = vins.tous(conn, cave, jour)
-    a_noter = [dict(r) | {"jour": _jour(r["bu_le"])} for r in degustation.a_noter(conn, cave, jour)]
-    familles = {
-        f: sorted((e for e in g.effets.values() if e.famille == f), key=lambda e: (-e.ecart, -e.vins))
-        for f in calcul.POIDS
-    }
-    connues = {w["connue"] for w in (*toutes, *en_cave)}
-    return render(
-        request,
-        "carnet.html",
-        onglet="carnet",
-        g=g,
-        a_noter=a_noter,
-        portrait=calcul.portrait(g),
-        manque=calcul.MIN_VINS - g.vins,
-        marquants=[*g.nets(1)[:6], *reversed(g.nets(-1)[:4])],
-        familles=familles,
-        conseils=calcul.pour_la_cave(g, en_cave, jour.year),
-        essais=calcul.a_essayer(g, connues) if g.fiable else [],
-        **_notes(toutes, q, False),
-    )
+    return render(request, "bues.html", onglet="carnet", paquet=PAQUET, **_bues(conn, cave, q, False))
 
 
 @router.get("/partials/carnet")
-def notes(
+def liste(
     request: Request,
     q: str = "",
     tout: bool = False,
     conn=Depends(db.get_db),
     cave: int = Depends(current_cellar),
 ):
-    return render(request, "partials/_carnet_notes.html", **_notes(degustation.toutes(conn, cave), q, tout))
+    return render(request, "partials/_bues.html", **_bues(conn, cave, q, tout))
 
 
 @router.get("/partials/carnet/vin/{wine_id:int}")
@@ -141,7 +129,7 @@ def noter(
 def _la_note(conn: sqlite3.Connection, cave: int, tasting_id: int) -> dict:
     d = degustation.une(conn, cave, tasting_id)
     if not d:
-        raise HTTPException(404, "Cette note n'est plus dans ton carnet.")
+        raise HTTPException(404, "Cette note n'existe plus.")
     return d
 
 

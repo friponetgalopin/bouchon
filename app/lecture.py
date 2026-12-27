@@ -8,7 +8,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from app import appellations, autres, carte, casiers, degustation, garde, gouts, parties, vins
+from app import appellations, autres, casiers, degustation, garde, gouts, vins
 from app.colonnes import COLONNES, REPERES, VARIANTES
 
 CALCULEES = {"statut", "annees restantes", "jauge de garde", "valeur de la ligne"}
@@ -94,7 +94,10 @@ def _lire_couleur(v) -> str:
 
 
 def _lire_etoile(v) -> int:
-    return int(garde.normaliser(lire_texte(v)) in ("oui", "x", "1", "vrai", "true"))
+    s = garde.normaliser(lire_texte(v))
+    if s not in ("", "oui", "x", "1", "vrai", "true", "non", "0", "faux", "false"):
+        raise Illisible(f"« oui » ou « non » attendu, lu « {v} »")
+    return int(s in ("oui", "x", "1", "vrai", "true"))
 
 
 def _lire_note(v) -> int | None:
@@ -123,20 +126,6 @@ def _lire_place(v) -> tuple[int, int] | None:
     return (ord(s[0]) - 64, int(s[1:])) if s else None
 
 
-def _lire_oui_non(v) -> str:
-    s = garde.normaliser(lire_texte(v))
-    if s not in ("", "oui", "non"):
-        raise Illisible(f"« oui » ou « non » attendu, lu « {v} »")
-    return s
-
-
-def _lire_partie(v) -> dict | None:
-    try:
-        return parties.lire(lire_texte(v)) if lire_texte(v) else None
-    except ValueError:
-        raise Illisible("partie illisible, non reprise") from None
-
-
 LECTEURS = {
     "etoile": _lire_etoile,
     "couleur": _lire_couleur,
@@ -153,9 +142,6 @@ LECTEURS = {
     "note": _lire_note,
     "reproches": _lire_reproches,
     "place": _lire_place,
-    "decrire": _lire_oui_non,
-    "choix": _lire_oui_non,
-    "detail": _lire_partie,
     **dict.fromkeys(casiers.LIMITES, lire_entier),
 }
 
@@ -267,17 +253,6 @@ def analyser(brut: list[list], table: str, jour: date) -> Analyse:
         elif table == "carnet":
             if refus := _refus_note(ligne, jour):
                 a.illisibles.append((numero, *refus))
-                continue
-        elif table == "carte":
-            for c, maximum in carte.MAX.items():
-                if len(ligne[c]) > maximum:
-                    a.illisibles.append((numero, noms[c], f"coupé à {maximum} caractères"))
-                    ligne[c] = ligne[c][:maximum]
-        elif table == "parties":
-            if not ligne["detail"]:
-                continue
-            if not ligne["date"]:
-                a.illisibles.append((numero, "Date", "date absente, partie non reprise"))
                 continue
         elif table == "autres":
             if refus := autres.valider(ligne):

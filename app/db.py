@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS cellar (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     name       TEXT NOT NULL UNIQUE,
     code       TEXT NOT NULL UNIQUE,
+    titre      TEXT NOT NULL DEFAULT '',     -- le nom choisi, affiché ; vide = name, qui reste l'identifiant unique
+    pages      TEXT NOT NULL DEFAULT '',     -- clés des pages déjà vues (paliers.py) ; « * » = toutes
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -26,7 +28,7 @@ CREATE TABLE IF NOT EXISTS attempt (
     at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- À l'aveugle : une partie, ses questions et ses réponses. Le nom des vins y est recopié, elle leur survit.
+-- Jeu à l'aveugle, retiré le 27 décembre 2026 : plus rien ne lit cette table, les parties jouées y restent.
 CREATE TABLE IF NOT EXISTS partie (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     cellar_id INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
@@ -134,7 +136,7 @@ CREATE TABLE IF NOT EXISTS geste (
     PRIMARY KEY (cellar_id, cle)
 );
 
--- La carte des vins montrée aux invités. jeton : secret du lien, NULL tant qu'elle n'est pas partagée.
+-- Carte des vins, retirée le 27 décembre 2026 : plus rien ne lit ces deux tables, leur contenu y reste.
 CREATE TABLE IF NOT EXISTS carte (
     cellar_id  INTEGER PRIMARY KEY REFERENCES cellar(id) ON DELETE CASCADE,
     titre      TEXT NOT NULL DEFAULT '',
@@ -143,8 +145,6 @@ CREATE TABLE IF NOT EXISTS carte (
     jeton      TEXT UNIQUE
 );
 
--- Un vin mis ou retiré à la main, et son mot. La ligne survit au vin : après un import, cle le retrouve,
--- sinon une bouteille gardée pour soi reviendrait sous les yeux des invités.
 CREATE TABLE IF NOT EXISTS carte_vin (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
     cellar_id INTEGER NOT NULL REFERENCES cellar(id) ON DELETE CASCADE,
@@ -219,6 +219,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE wine ADD COLUMN etoile INTEGER NOT NULL DEFAULT 0")
     if "couleur" not in columns(conn, "wine"):
         conn.execute("ALTER TABLE wine ADD COLUMN couleur TEXT NOT NULL DEFAULT ''")
+    if "titre" not in columns(conn, "cellar"):
+        conn.execute("ALTER TABLE cellar ADD COLUMN titre TEXT NOT NULL DEFAULT ''")
+    if "pages" not in columns(conn, "cellar"):
+        conn.execute("ALTER TABLE cellar ADD COLUMN pages TEXT NOT NULL DEFAULT ''")
+        # Une cave qui sert déjà garde toutes ses pages.
+        for table in ("wine", "autre", "movement", "tasting", "rack"):
+            conn.execute(f"UPDATE cellar SET pages = '*' WHERE id IN (SELECT cellar_id FROM {table})")
 
 
 def init() -> None:

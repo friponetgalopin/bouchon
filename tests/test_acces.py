@@ -61,8 +61,8 @@ def test_cookie_falsifie(client, conn, cave):
 
 
 def test_requete_d_un_autre_site_et_corps_trop_gros(logged):
-    assert logged.post("/exemple", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
-    assert logged.post("/exemple", headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
+    assert logged.post("/verrouiller", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert logged.post("/verrouiller", headers={"Sec-Fetch-Site": "same-site"}).status_code == 403
     assert logged.post("/vins", data={"notes": "x" * 6_000_000}).status_code == 413
 
 
@@ -112,11 +112,7 @@ def test_noms_de_cave(conn):
 def test_creer_sa_cave(client, conn, monkeypatch):
     r = client.post("/nouvelle-cave")
     nouvelle = conn.execute("SELECT * FROM cellar ORDER BY id DESC").fetchone()
-    assert (
-        "premières bouteilles" in r.text
-        and nouvelle["code"] in r.text
-        and nouvelle["code"] in client.get("/profil").text
-    )
+    assert "Ma cave" in r.text and "Ajouter un vin" in r.text and nouvelle["code"] in client.get("/profil").text
     for _ in range(4):
         client.post("/nouvelle-cave")
     r = client.post("/nouvelle-cave")
@@ -126,6 +122,15 @@ def test_creer_sa_cave(client, conn, monkeypatch):
     conn.execute("DELETE FROM attempt")
     monkeypatch.setattr(acces, "MAX_CELLARS", 6)
     assert "Plus de place pour une nouvelle cave" in client.post("/nouvelle-cave").text
+
+
+def test_renommer_sa_cave(logged, conn, cave):
+    vin(conn, cave, domaine="Le mien")
+    assert "Ma cave" in logged.get("/bilan/cave").text  # une cave d'avant le choix du nom garde le sien
+    assert logged.post("/profil/nom", data={"nom": "Chez Paul"}).headers["hx-redirect"] == "/profil"
+    assert "Chez Paul" in logged.get("/profil").text and "Chez Paul" in logged.get("/bilan/cave").text
+    assert logged.post("/profil/nom", data={"nom": " "}).status_code == 422
+    acces.renew_code(conn, "Ma cave")  # l'identifiant de la ligne de commande, lui, ne bouge pas
 
 
 def test_changer_son_code(logged, conn, cave):

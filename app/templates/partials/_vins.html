@@ -1,22 +1,24 @@
-{% from "macros.html" import badge, etoile, jauge %}
-{% if partiel %}<span id="nb-filtres" hx-swap-oob="true">{% if actifs %}({{ actifs }}){% endif %}</span>{% endif %}
-<dl class="chiffres grand-ecran">
-  <div><dt>Références</dt><dd>{{ vins|length }}</dd></div>
-  <div><dt>Bouteilles</dt><dd>{{ bouteilles }}</dd></div>
-  <div><dt>Valeur</dt><dd>{{ total|euros }}</dd></div>
-</dl>
-{% if actifs and vins %}<p><a href="/">Effacer les filtres</a></p>{% endif %}
-{% if not vins %}
+{% from "macros.html" import badge, etoile, icone, jauge %}
+{% if partiel %}<span id="nb-filtres" hx-swap-oob="true">{% if retirables %}({{ retirables|length }}){% endif %}</span><span id="voir-liste" hx-swap-oob="true">{% include "partials/_voir_liste.html" %}</span>{% endif %}
+{% if retirables %}
+<ul class="retirables" aria-label="Filtres en cours">
+  {% for dit, sans in retirables %}<li><a href="{{ sans }}" aria-label="Retirer : {{ dit }}">{{ dit[0]|upper }}{{ dit[1:] }}{{ icone("fermer") }}</a></li>{% endfor %}
+  {% if retirables|length > 1 %}<li><a class="tout" href="{{ sans_filtre }}">Tout effacer</a></li>{% endif %}
+</ul>
+{% endif %}
+{% if vins and not request.state.pages.simple %}<p class="compte">{{ bouteilles }} bouteille{{ "s" if bouteilles > 1 }}{% if (retirables or filtres.q) and total %}, {{ total|euros }}{% endif %}</p>{% endif %}
+{% if not vins and not autres %}
 <div class="empty">
   {% if epuises %}<p>{{ epuises }} vin{{ "s" if epuises > 1 }} épuisé{{ "s" if epuises > 1 }} {{ "correspondent" if epuises > 1 else "correspond" }}.</p><p><a href="{{ voir_epuises }}">Afficher les vins épuisés</a></p>
-  {% else %}<p>Rien de tel en cave.</p><p><a href="/">Effacer les filtres</a></p>{% endif %}
+  {% elif plat %}<p>Aucun vin de ce nom en cave.</p><p><a class="btn" href="/conseil?{{ {'q': filtres.q}|urlencode }}">Accords avec « {{ filtres.q }} »</a></p>
+  {% else %}<p>Rien de tel en cave.</p><p><a href="{{ sans_filtre }}">Voir toute la cave</a></p>{% endif %}
 </div>
-{% elif vue == "tableau" %}
+{% elif vins and vue == "tableau" %}
 <div class="tableau tableau-vins" tabindex="0" role="region" aria-label="Tableau des vins">
 <table>
   <thead><tr><th>Domaine</th><th>Cuvée</th><th>Millésime</th><th>Appellation</th><th>Région</th><th class="nombre">Qté</th><th>Statut</th><th class="nombre">Années rest.</th><th>Jauge</th><th class="nombre">Valeur unitaire</th><th class="nombre">Valeur</th><th class="nombre">Prix d'achat</th><th>Date d'achat</th><th>Garde</th><th>Notes</th></tr></thead>
   <tbody>
-  {% for w in vins %}
+  {% for w in groupes|map(attribute=1)|sum(start=[]) %}
   <tr>
     <th scope="row"><a href="/vins/{{ w.id }}">{{ w.domaine or "Domaine à compléter" }}</a>{% if w.etoile %}{{ etoile() }}{% endif %}</th>
     <td>{{ w.cuvee }}</td><td class="millesime">{{ w.millesime or "" }}</td><td>{{ w.appellation }}</td><td>{{ w.region }}</td>
@@ -30,16 +32,21 @@
 </div>
 {% else %}
 {% macro ligne(w) %}
-<li><a href="/vins/{{ w.id }}"><span class="annee">{{ w.millesime or "" }}</span><span class="liste-nom"><span><strong>{{ w.domaine or "Domaine à compléter" }}</strong></span>{% if w.cuvee or w.appellation %}<span>{{ [w.cuvee, w.appellation]|select|join(", ") }}</span>{% endif %}<small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.phrase }}</small></span>{% if w.etoile %}{{ etoile() }}{% endif %}<b>{{ w.quantite }}<span class="visually-hidden"> en cave</span></b></a></li>
+<li><a href="/vins/{{ w.id }}"><span class="annee">{{ w.millesime or "" }}</span><span class="liste-nom"><span><strong>{{ w.domaine or "Domaine à compléter" }}</strong></span>{% if w.cuvee or w.appellation %}<span>{{ [w.cuvee, w.appellation]|select|join(", ") }}</span>{% endif %}<small{% if w.statut in ("Passé", "À boire vite") %} class="urgent"{% endif %}>{{ w.ici or w.phrase }}</small></span>{% if w.etoile %}{{ etoile() }}{% endif %}<b>{{ w.quantite }}<span class="visually-hidden"> en cave</span></b></a></li>
 {% endmacro %}
 {% for titre, groupe in groupes %}
-{% set visibles = 4 if not filtres.q and groupe|length > 5 and groupes|length > 1 else groupe|length %}
 {% set total_groupe = groupe|sum(attribute="quantite") %}
 <section class="groupe">
   <header><h2>{{ titre }}</h2>{% if total_groupe %}<span>{{ total_groupe }} bouteille{{ "s" if total_groupe > 1 }}</span>{% endif %}</header>
-  <ul class="liste liste-vins">{% for w in groupe[:visibles] %}{{ ligne(w) }}{% endfor %}</ul>
-  {% if groupe|length > visibles %}<details><summary>Voir les {{ groupe|length - visibles }} autres</summary><ul class="liste liste-vins">{% for w in groupe[visibles:] %}{{ ligne(w) }}{% endfor %}</ul></details>{% endif %}
+  <ul class="liste liste-vins">{% for w in groupe %}{{ ligne(w) }}{% endfor %}</ul>
 </section>
 {% endfor %}
 {% if epuises %}<p><a href="{{ voir_epuises }}">Voir {{ "les %d vins épuisés"|format(epuises) if epuises > 1 else "le vin épuisé" }}</a></p>{% endif %}
+{% endif %}
+{% if autres %}
+{% set total_autres = autres|sum(attribute="quantite") %}
+<section class="groupe">
+  <header><h2>Autres bouteilles</h2><span>{{ total_autres }} bouteille{{ "s" if total_autres > 1 }}</span></header>
+  <ul class="liste liste-vins">{% for b in autres %}<li><a href="/autres"><span class="liste-nom"><span><strong>{{ b.nom }}</strong></span>{% if b.genre %}<small>{{ b.genre }}</small>{% endif %}</span><b>{{ b.quantite }}<span class="visually-hidden"> en cave</span></b></a></li>{% endfor %}</ul>
+</section>
 {% endif %}

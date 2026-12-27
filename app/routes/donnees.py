@@ -1,17 +1,19 @@
 """Page Profil : code d'accès, chiffres, export, import avec aperçu. Le fichier importé n'est jamais gardé."""
 
+import json
 import logging
 import sqlite3
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
-from fastapi.responses import Response
+from fastapi.exceptions import HTTPException
+from fastapi.responses import RedirectResponse, Response
 
-from app import autres, carte, casiers, db, degustation, export, garde, gouts, parties, vins
-from app.acces import current_cellar, renew_code, set_cookie
+from app import autres, casiers, db, degustation, export, garde, gouts, paliers, vins
+from app.acces import MAX_NOM, current_cellar, nom, nommer, renew_code, set_cookie
 from app.colonnes import AUTRES
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx
 from app.rapprochement import bouteilles_sans_vin, rapprocher
-from app.web import render
+from app.web import is_htmx, render
 
 router = APIRouter()
 log = logging.getLogger(__name__)
@@ -20,7 +22,7 @@ AUCUN = "(aucun)"  # « Ne pas importer » : FastAPI confond un champ vide avec 
 
 def _comptes(conn: sqlite3.Connection, cave: int) -> dict:
     tables = {"nb_vins": "wine", "nb_mouvements": "movement", "nb_notes": "tasting", "nb_casiers": "rack"}
-    tables |= {"nb_carte": "carte_vin", "nb_parties": "partie", "nb_autres": "autre"}
+    tables["nb_autres"] = "autre"
     sql = "SELECT count(*) FROM {} WHERE cellar_id = ?"
     return {cle: conn.execute(sql.format(table), (cave,)).fetchone()[0] for cle, table in tables.items()}
 
@@ -38,7 +40,8 @@ def _chiffres(conn: sqlite3.Connection, cave: int) -> dict:
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
     contexte = _chiffres(conn, cave) | _comptes(conn, cave)
-    return render(request, "profil.html", onglet="profil", code=code, **contexte)
+    contexte["a_venir"] = [(p, paliers.condition(p)) for p in paliers.a_venir(conn, cave)]
+    return render(request, "profil.html", onglet="profil", code=code, nom=nom(conn, cave), max_nom=MAX_NOM, **contexte)
 
 
 @router.get("/cave.xlsx")
@@ -57,15 +60,13 @@ def lire_envoi(
     onglet_journal: str | None = Form(None),
     onglet_carnet: str | None = Form(None),
     onglet_casiers: str | None = Form(None),
-    onglet_carte: str | None = Form(None),
-    onglet_parties: str | None = Form(None),
     onglet_autres: str | None = Form(None),
     table: str = Form(""),
 ) -> dict:
     """Dépendance commune à l'aperçu et à l'import : les deux lisent le fichier exactement pareil."""
     octets, jour = fichier.file.read(), garde.today()
     choisis = {"cave": onglet_cave, "journal": onglet_journal, "carnet": onglet_carnet, "casiers": onglet_casiers}
-    choisis |= {"carte": onglet_carte, "parties": onglet_parties, "autres": onglet_autres}
+    choisis["autres"] = onglet_autres
     r = {**dict.fromkeys(COLONNES), "onglets": None, "table": None, "erreur": None}
     try:
         if (fichier.filename or "").lower().endswith(".xlsx"):
@@ -106,8 +107,6 @@ def _apercu(request: Request, conn: sqlite3.Connection, cave: int, envoi: dict, 
         "journal": remplace_journal,
         "carnet": bool(envoi["carnet"] and comptes["nb_notes"]),
         "casiers": bool(envoi["casiers"] and comptes["nb_casiers"]),
-        "carte": bool(envoi["carte"] and (comptes["nb_carte"] or carte.personnalisee(conn, cave))),
-        "parties": bool(envoi["parties"] and comptes["nb_parties"]),
         "autres": bool(envoi["autres"] and comptes["nb_autres"]),
     }
     contexte = {
@@ -187,14 +186,8 @@ def enregistrer(conn: sqlite3.Connection, cave: int, envoi: dict, mode: str) -> 
             for ligne in envoi["carnet"].lignes:
                 degustation.ajouter(conn, cave, None, ligne, ligne)
         degustation.relier(conn, cave)
-        if envoi["carte"]:
-            carte.remplacer(conn, cave, envoi["carte"].lignes)
-        if envoi["parties"]:
-            parties.remplacer(conn, cave, envoi["parties"].lignes)
         if envoi["autres"]:
             autres.remplacer(conn, cave, envoi["autres"].lignes)
-        carte.relier(conn, cave)
-        parties.relier(conn, cave)
         if table_journal:
             vus = set()
             if table_cave or mode == "remplacer":
@@ -237,4 +230,22 @@ def changer_code(request: Request, conn=Depends(db.get_db), cave: int = Depends(
     """Nouveau code : les autres appareils sont déconnectés, celui-ci reste ouvert."""
     renew_code(conn, conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"])
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
-    return set_cookie(conn, cave, render(request, "partials/_code.html", code=code, change=True))
+    return set_cookie(conn, cave, render(request, "partials/_code.html", code=code, nom=nom(conn, cave), change=True))
+
+
+@router.post("/profil/nom")
+def renommer(nom: str = Form(""), conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    try:
+        nommer(conn, cave, nom)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    return Response(headers={"HX-Redirect": "/profil", "HX-Trigger": json.dumps({"toast-suivant": "Nom enregistré"})})
+
+
+@router.post("/pages/{cle}")
+def page_vue(request: Request, cle: str, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+    """L'annonce d'une page refermée sans l'ouvrir, ou « Tout afficher » (cle = tout)."""
+    if cle != "tout" and cle not in paliers.CLES:
+        raise HTTPException(404, "Page inconnue.")
+    paliers.voir(conn, cave, paliers.TOUT if cle == "tout" else cle)
+    return Response() if is_htmx(request) else RedirectResponse("/", status_code=303)

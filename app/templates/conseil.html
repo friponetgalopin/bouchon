@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% from "macros.html" import icone, nom %}
+{% from "macros.html" import cave_vide, icone, nom %}
 {% block title %}Conseil — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/conseil.css') }}">{% endblock %}
 
@@ -32,7 +32,8 @@
 {% block page %}
 <div class="conseil">
   <form class="demande" action="/conseil" method="get" role="search">
-    <h1><label for="q">Au menu</label></h1>
+    <h1>Conseil</h1>
+    <label class="field-label" for="q">Au menu</label>
     <div class="demande-ligne">
       <input id="q" name="q" type="text" value="{{ q }}" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Un gigot pour 8">
       <button class="btn btn-primary" type="submit">Chercher en cave</button>
@@ -50,6 +51,7 @@
     {% for idee in idees %}<li><a class="btn" href="/conseil?{{ {'q': idee}|urlencode }}">{{ idee }}</a></li>{% endfor %}
     <li><a class="btn" href="/conseil?q=Bouteille+du+jour">Bouteille du jour</a></li>
   </ul>
+  {% if not request.state.pages.simple %}<p><a href="/repas">Un repas, un vin par plat</a></p>{% endif %}
 
   {% elif mode == "incompris" %}
   <section class="stack-m">
@@ -127,7 +129,7 @@
   {% else %}
   <section class="empty stack-s">
     {% if tour_fini %}<p>Plus d'autre bouteille.</p><p><a class="btn" href="{{ relancer }}">Revenir à la première</a></p>
-    {% elif not en_stock %}<p>Cave vide.</p><p><a class="btn" href="/">Remplir ma cave</a></p>
+    {% elif not en_stock %}{{ cave_vide("Cave vide.") }}
     {% else %}<p>Aucune bouteille en cave ne réunit ces critères. En retirer un élargit le choix.</p>{% endif %}
   </section>
   {{ achats() }}

@@ -79,13 +79,20 @@ def test_ferme_sans_code(client):
 
 def test_absente_de_toutes_les_pages_de_vin(logged, conn, cave):
     remplir(conn, cave)
-    pages = ("/", "/?q=rhum", "/casiers", "/horizon", "/bilan", "/bilan/cave", "/bilan/journal", "/profil", "/carnet",
-             "/conseil?q=dessert", "/repas?menu=Gigot&convives=4", "/carte", "/aveugle", "/api/hors-ligne",
+    pages = ("/casiers", "/horizon", "/bilan", "/bilan/cave", "/bilan/journal", "/profil", "/carnet",
+             "/conseil?q=dessert", "/repas?menu=Gigot&convives=4", "/api/hors-ligne",
              "/partials/bouchon/boire/vins?q=rhum")  # fmt: skip
     avant = {url: logged.get(url).text for url in pages}
     logged.post("/autres", data=RHUM)
     for url in pages:
         assert logged.get(url).text == avant[url], url
+
+
+def test_trouvee_dans_la_liste_en_cave(logged, conn, cave, rhum):
+    remplir(conn, cave)
+    assert "Rhum d&#39;Ulysse" in logged.get("/").text and "Rhum d&#39;Ulysse" in logged.get("/?q=ulysse").text
+    assert "Ulysse" not in logged.get("/?q=corbieres").text and "Ulysse" not in logged.get("/?region=Loire").text
+    assert "/partials/autres/nouvelle" in logged.get("/partials/bouchon/ajouter").text
 
 
 def test_export_et_import(logged, conn, cave, rhum):

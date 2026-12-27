@@ -12,9 +12,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app import acces, config, connus, db
 from app.routes import (
     autres,
-    aveugle,
     bilan,
-    carte,
     casiers,
     cave,
     conseil,
@@ -58,9 +56,7 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 for zone in (
     acces,
     autres,
-    aveugle,
     bilan,
-    carte,
     casiers,
     cave,
     conseil,

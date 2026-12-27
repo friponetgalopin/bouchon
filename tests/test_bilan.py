@@ -81,7 +81,7 @@ def test_pile(nombre, ronds, un):
 
 def test_pages_vides(logged):
     for url in ("/bilan", "/bilan/cave", "/bilan/journal", "/bilan?annee=2020"):
-        assert 'class="empty"' in logged.get(url).text
+        assert 'class="empty' in logged.get(url).text
 
 
 def test_pages(logged, conn, cave):

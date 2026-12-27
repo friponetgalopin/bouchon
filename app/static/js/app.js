@@ -22,8 +22,32 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
+  // Envoyer ou copier ce que porte x-ref="source" : le code de la cave.
+  Alpine.data("partage", () => ({
+    envoiPossible: Boolean(navigator.share),
+    envoyer() {
+      const { value: url = location.origin, dataset } = this.$refs.source;
+      navigator.share({ title: dataset.titre, text: dataset.texte, url }).catch((e) => {
+        if (e.name !== "AbortError") this.copier();
+      });
+    },
+    async copier() {
+      const { source } = this.$refs;
+      const { quoi } = source.dataset;
+      try {
+        await navigator.clipboard.writeText(source.value ?? source.textContent);
+        toast(`${quoi} copié`);
+      } catch {
+        if (source.select) source.select();
+        else getSelection().selectAllChildren(source);
+        toast(`Copie refusée par le navigateur. ${quoi} sélectionné, à copier à la main.`);
+      }
+    },
+  }));
+
   // Fenêtre partagée (fiche, formulaire) : s'ouvre dès que le serveur la remplit.
   Alpine.data("fenetre", () => ({
+    perimee: false,
     init() {
       this.$el.addEventListener("htmx:afterSwap", (event) => {
         if (event.detail.target.id !== "fenetre-contenu") return;
@@ -33,6 +57,18 @@ document.addEventListener("alpine:init", () => {
     },
     fermer() {
       this.$root.close();
+    },
+    // Fermée par le serveur, avec un message qu'un rechargement effacerait.
+    terminer() {
+      this.perimee = false;
+      this.fermer();
+    },
+    // Une cave qui débute change de page en page : elle se recharge une fois la fenêtre fermée, pour montrer la suite.
+    remplie() {
+      this.perimee ||= Boolean(document.querySelector("[data-cave-vide], [data-etape]"));
+    },
+    fermee() {
+      if (this.perimee) location.reload();
     },
     // Un toucher à côté ferme la fiche, mais jamais un formulaire en cours de saisie.
     fond(event) {
@@ -53,6 +89,7 @@ document.addEventListener("click", (event) => {
     avant[champ] = elements[champ].value;
     elements[champ].value = valeur;
   }
+  if (vin.cuvee) elements.cuvee.closest("details").open = true; // ce qui vient d'être rempli se voit
   const annulable = "choix" in bouton.dataset;
   const zone = bouton.closest("#connus");
   zone.replaceChildren();
@@ -63,6 +100,14 @@ document.addEventListener("click", (event) => {
   }
   elements[annulable ? "millesime" : "domaine"].focus();
   elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « D'après l'appellation »
+});
+
+// « Voir les bouteilles » referme « Filtrer et trier » ; la liste, dessous, suit déjà chaque choix.
+document.addEventListener("click", (event) => {
+  const tiroir = event.target.closest("[data-refermer]")?.closest("details.tiroir");
+  if (!tiroir) return;
+  tiroir.open = false;
+  tiroir.querySelector("summary").focus();
 });
 
 // Autres bouteilles : une catégorie touchée s'écrit dans « Ce que c'est ».
