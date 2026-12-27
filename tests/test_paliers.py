@@ -43,20 +43,20 @@ def test_une_page_a_la_fois(neuve, conn, cave):
     neuve.post("/pages/code", headers={"HX-Request": "true"})
     page = neuve.get("/").text
     assert annonce(page) == "Le bouchon" and nav(page) == {"/", "/profil", "/partials/bouchon"}
-    assert "Quoi ouvrir" not in neuve.get("/partials/bouchon").text
+    neuve.get("/partials/bouchon")
     page = neuve.get("/").text
     assert annonce(page) == "Conseil" and "/conseil" in nav(page)
     assert nav(neuve.get("/conseil").text) == {"/", "/profil", "/partials/bouchon", "/conseil"}
     page = neuve.get("/").text
-    assert annonce(page) is None and "Quoi ouvrir" in neuve.get("/partials/bouchon").text
+    assert annonce(page) is None
 
 
-def test_la_premiere_bouteille_bue_ouvre_le_carnet(neuve, conn, cave):
+def test_la_premiere_bouteille_bue_ouvre_les_bues(neuve, conn, cave):
     [w] = remplir(conn, cave, 1)
     neuve.post("/pages/code")
     assert "/carnet" not in nav(neuve.get("/").text)
     neuve.post(f"/vins/{w}/boire")
-    assert annonce(neuve.get("/").text) == "Carnet"
+    assert annonce(neuve.get("/").text) == "Bues"
 
 
 def test_gros_import(neuve, conn, cave):
@@ -79,8 +79,8 @@ def test_une_page_pas_encore_arrivee_se_trouve_et_reste(neuve, conn, cave):
     for p in paliers.PAGES[1:]:
         assert f'"{p.url}"' in page, p.nom
         assert neuve.get(p.url).status_code == 200
-    assert "À 12 bouteilles." in page and "À 5 bouteilles bues." in page and "À 1 bouteille bue." in page
-    assert "/casiers" in nav(neuve.get("/").text)
+    assert "À 12 bouteilles." in page and "À 1 bouteille bue." in page
+    assert "/conseil" in nav(neuve.get("/").text) and '<a href="/casiers">' in neuve.get("/profil").text
 
 
 def test_une_page_vue_reste_quand_la_cave_se_vide(neuve, conn, cave):
@@ -92,8 +92,8 @@ def test_une_page_vue_reste_quand_la_cave_se_vide(neuve, conn, cave):
 
 def test_les_adresses_annoncees_sont_celles_de_la_navigation(logged):
     """Déplacer une page dans base_app.html ou dans paliers.py ne doit pas la perdre."""
-    urls = set().union(*(nav(logged.get(u).text) for u in ("/", "/conseil", "/carnet")))
-    assert urls == {p.url for p in paliers.PAGES} | {"/"}
+    urls = set().union(*(nav(logged.get(u).text) for u in ("/", "/profil")))
+    assert urls == {p.url for p in paliers.PAGES if p.cle != "casiers"} | {"/"}  # Casiers est dans Profil
 
 
 def test_page_inconnue(neuve):

@@ -1,0 +1,22 @@
+{% from "macros.html" import nom %}
+{% from "partials/_verre.html" import verre %}
+{% macro dite(d) %}
+{{ verre(d.note, d.couleur) }}
+<span class="note-texte">
+  <span>{% if d.domaine %}{{ nom(d) }}{% else %}<strong>{{ d.appellation }}</strong>{% if d.millesime %} <span class="millesime">{{ d.millesime }}</span>{% endif %}{% endif %}</span>
+  <small>{% if d.avis %}<b>{{ d.avis }}</b>{% elif d.wine_id %}<b class="a-noter">Noter</b>{% endif %}{% if d.jour %}{{ ", le " if d.avis or d.wine_id else "Le " }}{{ d.jour }}{% endif %}{% if d.nombre > 1 %}, {{ d.nombre }} bouteilles{% endif %}{% if d.plat %}, avec {{ d.plat }}{% endif %}</small>
+  {% if d.reproches %}<small>{{ d.reproches|join(", ")|capitalize }}</small>{% endif %}
+  {% if d.commentaire %}<small class="note-mot">{{ d.commentaire }}</small>{% endif %}
+  {% if d.surprise %}<small class="note-surprise">{{ d.surprise }}</small>{% endif %}
+</span>
+{% endmacro %}
+{% for titre, bouteilles in mois.items() %}
+<section class="groupe">
+  <header><h2>{{ titre }}</h2></header>
+  <ul class="liste notes">{% for d in bouteilles %}
+    <li>{% if d.id %}<a href="/carnet/{{ d.id }}">{{ dite(d) }}</a>{% elif d.wine_id %}<a href="/carnet/noter?vin={{ d.wine_id }}{% if d.date %}&amp;bu_le={{ d.date }}{% endif %}">{{ dite(d) }}</a>{% else %}<div>{{ dite(d) }}</div>{% endif %}</li>
+  {% endfor %}</ul>
+</section>
+{% else %}<div class="empty"><p>Aucune bouteille bue ne correspond à « {{ q }} ».</p></div>
+{% endfor %}
+{% if reste %}<button class="btn large" type="button" hx-get="/partials/carnet?tout=1&amp;q={{ q|urlencode }}" hx-target="#notes" hx-disabled-elt="this">Voir {% if reste > 1 %}les {{ reste }} autres{% else %}la dernière{% endif %}</button>{% endif %}

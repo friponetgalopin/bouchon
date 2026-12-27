@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from app import garde, vins
+from app import casiers, garde, vins
 
 HTMX = {"HX-Request": "true"}
 J = date(2026, 12, 1)
@@ -43,9 +43,13 @@ def test_liste_filtree(logged, conn, cave):
     vin(conn, cave, domaine="Épuisé", quantite=0)
     r = logged.get("/partials/vins", headers=HTMX)
     assert "<html" not in r.text and r.text.count("<li>") == 7 and "Voir le vin épuisé" in r.text
-    assert garde.euros(7000) in r.text
+    assert "7 bouteilles" in r.text
+    assert (
+        garde.euros(4000)
+        in logged.get("/partials/vins?domaine=Domaine 1&domaine=Domaine 2&domaine=Domaine 3&domaine=Domaine 4").text
+    )
     r = logged.get("/partials/vins?f=1&q=epuise")  # case « Masquer » décochée
-    assert r.text.count("<li>") == 1 and r.headers["hx-replace-url"] == "/?f=1&q=epuise"
+    assert r.text.count('href="/vins/') == 1 and r.headers["hx-replace-url"] == "/?f=1&q=epuise"
     r = logged.get("/partials/vins?q=epuise")
     assert "1 vin épuisé correspond" in r.text and 'href="/?f=1&amp;q=epuise"' in r.text
     assert "Rien de tel en cave" in logged.get("/partials/vins?q=zzz").text
@@ -64,7 +68,65 @@ def test_groupes_par_urgence(logged, conn, cave):
     ordre = ["À ouvrir maintenant", "Passe", "Vite", "Prêtes à boire", "Point", "À laisser dormir", "Jeune",
              "Garde à renseigner", "Sans"]  # fmt: skip
     places = [r.index(f">{mot}<") for mot in ordre]
-    assert places == sorted(places) and "Voir les 4 autres" in r
+    assert places == sorted(places) and r.count("<li>") == 11  # toute la liste, rien de replié
+
+
+@pytest.fixture
+def rangees(conn, cave):
+    """Six vins, dont A réparti entre deux casiers et une bouteille par terre."""
+    ids = {}
+    for domaine, an, region, couleur, valeur, n in (
+        ("A", 2019, "Loire", "rouge", 1000, 4), ("B", 2010, "Bordeaux", "rouge", 5000, 1),
+        ("C", None, "", "blanc", None, 1), ("D", 2019, "Loire", "", 2000, 1),
+        ("E", 2015, "Alsace", "blanc", 900, 1), ("F", 2020, "Loire", "rouge", 800, 0),
+    ):  # fmt: skip
+        ids[domaine] = vin(
+            conn, cave, domaine=domaine, millesime=an, region=region, couleur=couleur, valeur=valeur, quantite=n
+        )
+    for nom, n in (("Mur", 2), ("Caisse", 1)):
+        rack = casiers.creer(conn, cave, {"nom": nom, "rangees": 1, "colonnes": n, "par_place": 1})
+        casiers.ranger(conn, cave, ids["A"], rack, 1, 1, suite=nom == "Mur")
+    return ids
+
+
+def test_trier_toute_la_cave(conn, cave, rangees):
+    tous = casiers.situer(conn, cave, vins.tous(conn, cave, J))
+
+    def ordre(tri):
+        return [(t, "".join(w["domaine"] for w in g)) for t, g in vins.grouper(tous, tri)]
+
+    vides = [("Épuisées", "F")]
+    assert ordre("millesime") == [("2010", "B"), ("2015", "E"), ("2019", "AD"), ("Millésime à renseigner", "C"), *vides]
+    assert ordre("region") == [
+        ("Alsace", "E"),
+        ("Bordeaux", "B"),
+        ("Loire", "AD"),
+        ("Région à renseigner", "C"),
+        *vides,
+    ]
+    assert ordre("valeur") == [("Valeur de la bouteille", "BDAEC"), *vides]
+    assert ordre("domaine") == [("Domaine, de A à Z", "ABCDE"), *vides]
+    assert ordre("casier") == [("Caisse", "A"), ("Mur", "A"), ("À ranger", "ABCDE"), *vides]
+    assert [g[0]["quantite"] for _, g in vins.grouper(tous, "casier")][:3] == [1, 2, 1]  # 4 en tout, pas 12
+    assert ordre("couleur")[-2:] == [("Type à renseigner", "D"), *vides]
+    assert ordre("xyz") == ordre("garde")
+
+
+def test_filtrer_par_casier_puis_retirer(logged, rangees):
+    r = logged.get("/partials/vins?f=1&masquer=1&casier=Mur&region=Loire&tri=casier").text
+    assert r.count('<li><a href="/vins/') == 3 and ">Mur</h2>" in r  # Caisse, Mur, à ranger
+    assert "Retirer : Mur" in r and 'href="/?f=1&amp;masquer=1&amp;region=Loire&amp;tri=casier"' in r
+    a_ranger = logged.get("/partials/vins", params={"casier": "À ranger", "domaine": "E"}).text
+    assert a_ranger.count('<li><a href="/vins/') == 1
+    page = logged.get("/?tri=millesime&casier=Mur").text
+    assert '<option value="millesime" selected>' in page and 'name="casier" value="Mur" checked' in page
+
+
+def test_un_plat_cherche_dans_la_liste_mene_au_conseil(logged, conn, cave):
+    for i in range(7):
+        vin(conn, cave, domaine=f"Domaine {i}")
+    assert 'href="/conseil?q=gigot"' in logged.get("/partials/vins?q=gigot").text
+    assert "/conseil" not in logged.get("/partials/vins?q=zzz").text
 
 
 def test_tri(conn, cave):

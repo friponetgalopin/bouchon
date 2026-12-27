@@ -29,6 +29,17 @@ def tous(conn: sqlite3.Connection, cellar_id: int) -> list[dict]:
     return sorted(map(dict, rows), key=lambda b: garde.normaliser(b["nom"]))
 
 
+def chercher(conn: sqlite3.Connection, cellar_id: int, q: str) -> list[dict]:
+    """Celles qui restent en cave et qui contiennent chaque mot cherché."""
+    mots = garde.normaliser(q).split()
+
+    def garder(b: dict) -> bool:
+        texte = garde.normaliser(f"{b['nom']} {b['genre']} {b['notes']}")
+        return b["quantite"] > 0 and all(mot in texte for mot in mots)
+
+    return [b for b in tous(conn, cellar_id) if garder(b)]
+
+
 def par_genre(bouteilles: list[dict]) -> list[tuple[str, list[dict]]]:
     """Les genres proposés, puis ceux écrits à la main par ordre alphabétique, puis ce qui n'en a pas."""
     titres, groupes = {garde.normaliser(g): g for g in GENRES}, {}

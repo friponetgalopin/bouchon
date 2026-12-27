@@ -7,7 +7,7 @@
 
   /* Téléphone : onglets fixés en bas, sous le pouce ; le bouchon couché ouvre « Boire » ou « Ajouter » */
   .logo { display: none; }
-  .entete :focus-visible, .vues :focus-visible, .vin > .vin-nav :focus-visible { outline-color: var(--color-verre-ink); }
+  .entete :focus-visible, .retour :focus-visible, .vin > .vin-nav :focus-visible { outline-color: var(--color-verre-ink); }
   .onglets {
     position: fixed; z-index: 10; inset: auto 0 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--color-verre-dark);
     padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom));
@@ -33,13 +33,6 @@
 }
 
 @layer components {
-  /* Les vues d'un onglet, en tête de page */
-  .vues {
-    display: flex; justify-content: space-between; margin-bottom: var(--space-2);
-    & a { flex: 0 1 auto; display: grid; place-content: center; min-height: var(--tap); padding-inline: var(--space-2); color: var(--color-verre-ink); font-weight: 500; text-align: center; text-decoration: none; }
-    & :is(a:hover, [aria-current]) { color: var(--color-paper); }
-    & [aria-current] { text-decoration: underline; text-decoration-color: var(--color-brass); text-underline-offset: 8px; }
-  }
   .icone { width: 1.25rem; height: 1.25rem; flex: none; }
   .millesime { color: var(--color-accent); font-family: var(--font-sans); font-weight: 650; }
   .cuvee { color: var(--color-mute); font-weight: 450; }
@@ -88,14 +81,23 @@
     & .icone { position: absolute; left: 0.875rem; top: 50%; translate: 0 -50%; pointer-events: none; }
     & input { width: 100%; min-height: 3rem; padding-inline: 2.75rem var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); color: var(--color-ink); }
   }
-  .tiroir summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); width: fit-content; cursor: pointer; font-weight: 550; }
-  .tiroir summary::-webkit-details-marker { display: none; }
+  .tiroir > summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); width: fit-content; cursor: pointer; font-weight: 550; }
+  .tiroir > summary::-webkit-details-marker { display: none; }
   .filtres:has(.tiroir[open]) .tiroir { grid-column: 1 / -1; }
-  .facettes { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); padding: var(--space-3); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
-  .facette { border: 0; min-width: 0; }
-  .facette legend, .choix legend { font-weight: 600; }
+  .facettes { display: grid; gap: var(--space-2) var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); align-items: start; padding-block: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-brass); }
+  .facette {
+    min-width: 0; border-bottom: 1px solid var(--color-line);
+    & summary { min-height: var(--tap); align-content: center; font-weight: 600; cursor: pointer; }
+    &:has(:checked) summary { color: var(--color-accent); }
+  }
   .facette-liste { max-height: 14rem; overflow: auto; }
-  .facettes-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-3); }
+  .facette-plan { display: block; min-height: var(--tap); align-content: center; }
+  .retirables {
+    display: flex; flex-wrap: wrap; gap: var(--space-2);
+    & a { display: flex; align-items: center; gap: var(--space-1); min-height: var(--tap); padding-inline: var(--space-3) var(--space-2); border: 1px solid var(--color-accent); border-radius: var(--radius); color: var(--color-accent); font-weight: 550; text-decoration: none; }
+    & .icone { width: 1rem; height: 1rem; }
+  }
+  .compte { color: var(--color-mute); text-align: center; }
   .plage { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
   .bascule {
     display: flex; border: 1px solid var(--color-line); border-radius: var(--radius); background: var(--color-surface); overflow: hidden; justify-self: end;
@@ -119,7 +121,7 @@
   #connus:empty { display: none; }
   .connu-choisi .lien { color: var(--color-accent); }
   #resultats > .groupe + * { margin-top: var(--space-4); }
-  #resultats { margin-top: var(--space-4); }
+  #resultats { margin-top: var(--space-2); }
   #resultats > * + * { margin-top: var(--space-3); }
 
   /* Tableau : la colonne Domaine reste en place */
@@ -252,7 +254,6 @@
 @media (min-width: 48rem) {
   @layer components {
     .bouchon-sorti { top: -4.5rem; }
-    .vues { justify-content: center; & a { padding-inline: var(--space-4); } }
     .vin-actions { position: sticky; bottom: 0; padding-inline: var(--space-4); }
   }
 }

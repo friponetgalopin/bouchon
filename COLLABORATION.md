@@ -17,6 +17,32 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-27 — Deux listes : en cave, bues (Claude)
+
+- Demande : les pages étaient trop chargées, et la structure d'ensemble brouillonne. Quatre variantes de menu ont été
+  écartées ; coller deux pages en une aussi. Retenu : une bouteille est en cave, ou elle est bue.
+- Fait : une seule barre, En cave, Conseil, Bouchon, Bues, Profil. Le menu du haut disparaît ; une page secondaire
+  porte un retour vers celle qui l'ouvre (`RETOURS` dans `base_app.html`).
+- Fait : En cave montre toute la liste, sans groupe replié. « Filtrer et trier », fermé au départ, a sept tris (à boire
+  d'abord, millésime, région, type, casier, domaine, valeur) et les filtres, casier compris. Chaque filtre en cours se
+  retire d'un toucher. Les autres bouteilles sont au bout de la liste et dans la recherche. Un plat cherché là mène au
+  Conseil.
+- Fait : Bues réunit les sorties du journal et les notes. Une note rejoint la sortie du même vin si elle date du jour même ou des
+  deux semaines qui suivent. Une bouteille sans note se note en la touchant.
+- Déplacé : casiers et carte des vins dans Profil, l'aveugle sur la page d'une bouteille, le repas dans Conseil.
+- Sans entrée, mais toujours à leur adresse : Garde, Inventaire, Année, Journal. La page des goûts est retirée ; l'avis
+  d'après les goûts reste sur la bouteille et dans le conseil.
+- Les paliers de l'entrée suivante sont réduits à : code (1 vin), bouchon (2), Conseil (3), Bues (1re bue), Casiers (12 bouteilles).
+- Données : aucune table ni colonne ajoutée, rien d'effacé, rien d'envoyé à l'extérieur, aucune tâche de fond.
+
+```
+GET /        → wine + slot + autre → filtrer → grouper(tri) → cave.html (htmx : GET /partials/vins)
+GET /carnet  → movement (sorties) + tasting → degustation.bues → bues.html
+Toucher une bouteille bue → /carnet/noter?vin=…&bu_le=… → POST /carnet → tasting → retour à Bues
+```
+
+- Pas vérifié : un vrai téléphone, Safari, Firefox.
+
 ## 2026-12-27 — Une cave commence simple et s'étoffe (Claude)
 
 - Fait : une cave neuve n'a qu'un écran, son nom, « Ajouter un vin » et « Importer un tableur ». Les autres pages

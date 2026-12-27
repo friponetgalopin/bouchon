@@ -1,0 +1,23 @@
+{% extends "base_app.html" %}
+{% from "macros.html" import icone %}
+{% from "partials/_verre.html" import coupe %}
+{% block title %}Bues — {{ config.TITLE }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ static('css/degustation.css') }}">{% endblock %}
+{% block page %}
+{{ coupe() }}
+<div class="bues">
+  <h1>Bues</h1>
+  {% if not nb %}
+  <div class="empty"><p>Les bouteilles bues arrivent ici, à noter d'un verre.</p></div>
+  {% else %}
+  {% if cette_annee %}<p class="compte">{{ cette_annee }} bouteille{{ "s" if cette_annee > 1 }} en {{ annee }}</p>{% endif %}
+  {% if nb > paquet %}
+  <form hx-get="/partials/carnet" hx-target="#notes" hx-trigger="input delay:250ms, submit" hx-sync="this:replace" action="/carnet">
+    <label class="recherche"><span class="visually-hidden">Chercher une bouteille bue</span>{{ icone("loupe") }}<input type="search" name="q" value="{{ q }}" placeholder="Un vin, un plat, un mot" autocomplete="off"></label>
+  </form>
+  {% endif %}
+  <div id="notes" class="stack-l">{% include "partials/_bues.html" %}</div>
+  {% endif %}
+  <p class="bues-ailleurs"><a class="btn" href="/carnet/noter">Noter un vin bu ailleurs</a></p>
+</div>
+{% endblock %}

@@ -4,19 +4,19 @@
 {% set pages = request.state.pages %}
 {% if pages.neuve %}{% include "partials/_annonce.html" %}{% endif %}
 <div class="titre"{% if not pages.tout %} data-etape{% endif %}>
-  <h1 class="visually-hidden">Cave</h1>
+  <h1>En cave</h1>
   <button class="btn grand-ecran" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>
 </div>
 {% if not pages.simple %}
 <form id="filtres" class="filtres" action="/" method="get" hx-get="/partials/vins" hx-target="#resultats" hx-trigger="input delay:250ms, submit" hx-sync="this:replace">
   <input type="hidden" name="f" value="1">
   <label class="recherche">
-    <span class="visually-hidden">Chercher un vin</span>
+    <span class="visually-hidden">Chercher une bouteille</span>
     {{ icone("loupe") }}
-    <input type="search" name="q" value="{{ filtres.q }}" placeholder="Chercher un vin" autocomplete="off">
+    <input type="search" name="q" value="{{ filtres.q }}" placeholder="Chercher une bouteille" autocomplete="off">
   </label>
-  <details class="tiroir grand-ecran">
-    <summary>{{ icone("curseurs") }}Filtres <span id="nb-filtres">{% if actifs %}({{ actifs }}){% endif %}</span></summary>
+  <details class="tiroir">
+    <summary>{{ icone("curseurs") }}Filtrer et trier <span id="nb-filtres">{% if actifs %}({{ actifs }}){% endif %}</span></summary>
     <div id="facettes" hx-get="/partials/filtres" hx-trigger="cave-maj from:body" hx-target="this" hx-include="#filtres">{% include "partials/_filtres.html" %}</div>
   </details>
   <fieldset class="bascule grand-ecran">
@@ -26,6 +26,6 @@
   </fieldset>
 </form>
 {% endif %}
-<section id="resultats" aria-label="Vins" hx-get="/partials/vins" hx-trigger="cave-maj from:body" hx-include="#filtres">{% include "partials/_vins.html" %}</section>
+<section id="resultats" aria-label="Bouteilles en cave" hx-get="/partials/vins" hx-trigger="cave-maj from:body, autres-maj from:body" hx-include="#filtres">{% include "partials/_vins.html" %}</section>
 {% if pages.simple %}<p class="debut">{{ ajouter_vin(" large") }}</p>{% endif %}
 {% endblock %}

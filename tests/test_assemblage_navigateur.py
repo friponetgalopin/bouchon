@@ -102,9 +102,10 @@ def test_une_cave_qui_debute(page, serveur, conn):  # noqa: F811
     page.reload()
     annonce.get_by_role("button", name="Ouvrir").click()
     voir(page.locator(".gestes")).to_be_visible()
-    voir(page.get_by_role("link", name="Quoi ouvrir ?")).to_have_count(0)
     page.keyboard.press("Escape")
     page.reload()
     annonce.get_by_role("link", name="Ouvrir").click()
     voir(page).to_have_url(re.compile("/conseil$"))
-    voir(page.get_by_role("navigation", name="Pages").get_by_role("link")).to_have_text(["Cave", "Conseil", "Profil"])
+    voir(page.get_by_role("navigation", name="Pages").get_by_role("link")).to_have_text(
+        ["En cave", "Conseil", "Profil"]
+    )

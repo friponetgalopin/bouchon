@@ -8,7 +8,7 @@
   <p class="reseau" x-bind:class="classeReseau" role="status"><span x-text="etatReseau"></span><a x-bind:href="retour" x-show="enLigne">Revenir à la cave</a><button class="lien" type="button" x-show="horsReseau" x-on:click="essayer" x-bind:disabled="essai">Réessayer</button></p>
 
   <main class="page etiq stack-m" x-show="surListe">
-    <h1 class="visually-hidden">Cave</h1>
+    <h1 class="visually-hidden">En cave</h1>
     <div class="empty" x-show="sansCopie">
       <p>Pas de copie de la cave sur cet appareil.</p>
       <p>Elle se fait à la première ouverture avec du réseau.</p>
@@ -41,7 +41,7 @@
 
   <template x-if="vin">
     <main class="vin">
-      <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
+      <p class="vin-nav"><a href="#cave">{{ icone("retour") }}En cave</a></p>
       <div class="vin-tete etiq" x-bind:class="vin.teinte">
         <p class="vin-millesime" x-show="vin.millesime" x-text="vin.millesime"></p>
         <h1 x-text="vin.domaine"></h1>
@@ -67,7 +67,7 @@
   </template>
 
   <main class="page etiq stack-m" x-show="surNouveau">
-    <p class="vin-nav"><a href="#cave">{{ icone("retour") }}Cave</a></p>
+    <p class="vin-nav"><a href="#cave">{{ icone("retour") }}En cave</a></p>
     <h1>Ajouter un vin</h1>
     <form class="saisie-champs" x-on:submit.prevent="rentrer" x-on:input="reconnaitre" novalidate>
       <label class="field"><span class="field-label">Domaine (obligatoire)</span><input name="domaine" list="domaines" autocomplete="off" aria-describedby="err-domaine"><span class="field-error" id="err-domaine" x-text="erreurs.domaine"></span></label>

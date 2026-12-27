@@ -1,11 +1,11 @@
 {% extends "base_app.html" %}
 {% from "macros.html" import ajouter_vin %}
 {% block onglets %}{% if request.state.pages.tout %}{{ super() }}{% endif %}{% endblock %}
-{% block vues %}{% if request.state.pages.tout %}{{ super() }}{% endif %}{% endblock %}
 {% block page %}
 <div class="arrivee" data-cave-vide>
   <h1 class="cave-nom">{{ nom }}</h1>
   {{ ajouter_vin(" large") }}
   <p><a href="/profil#importer">Importer un tableur</a></p>
+  {% if autres %}<p><a href="/autres">Autres bouteilles</a></p>{% endif %}
 </div>
 {% endblock %}

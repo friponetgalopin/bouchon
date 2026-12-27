@@ -1,6 +1,7 @@
 """Les vins d'une cave et leurs mouvements. Chaque fonction reçoit cellar_id et filtre dessus."""
 
 import sqlite3
+from collections import Counter
 from datetime import date
 
 from app import appellations, casiers, db, garde
@@ -22,6 +23,16 @@ CHAMPS = (
 )
 CHERCHES = ("domaine", "cuvee", "appellation", "region", "couleur", "notes")
 REGIONS = ("Bordeaux", "Languedoc", "Roussillon")
+A_RANGER = "À ranger"
+TRIS = {
+    "garde": "À boire d'abord",
+    "millesime": "Millésime",
+    "region": "Région",
+    "couleur": "Type",
+    "casier": "Casier",
+    "domaine": "Domaine, de A à Z",
+    "valeur": "Valeur",
+}
 ENTREE, SORTIE = "entrée", "sortie"
 
 
@@ -66,11 +77,15 @@ def filtrer(
     appellations=(),
     domaines=(),
     couleurs=(),
+    racks=(),
     de: int | None = None,
     a: int | None = None,
     masquer: bool = True,
 ) -> list[dict]:
-    """Un filtre vide ne filtre pas ; un filtre de millésime écarte les vins sans millésime."""
+    """Un filtre vide ne filtre pas ; un filtre de millésime écarte les vins sans millésime.
+
+    racks : des noms de casiers, ou A_RANGER ; les vins sont alors passés par casiers.situer().
+    """
     mots = garde.normaliser(q).split()
 
     def garder(w: dict) -> bool:
@@ -81,6 +96,7 @@ def filtrer(
             and (not appellations or w["appellation"] in appellations)
             and (not couleurs or w["couleur"] in couleurs)
             and (not domaines or w["domaine"] in domaines)
+            and (not racks or any(p["nom"] in racks for p in w["places"]) or (A_RANGER in racks and w["a_ranger"] > 0))
             and (de is None or (w["millesime"] is not None and w["millesime"] >= de))
             and (a is None or (w["millesime"] is not None and w["millesime"] <= a))
             and (not masquer or w["quantite"] > 0)
@@ -111,6 +127,43 @@ def par_urgence(vins: list[dict]) -> list[tuple[str, list[dict]]]:
     ]
     ranges.append(("Épuisées", [w for w in vins if w["quantite"] == 0]))
     return [(titre, groupe) for titre, groupe in ranges if groupe]
+
+
+def grouper(vins: list[dict], tri: str) -> list[tuple[str, list[dict]]]:
+    """Toute la liste dans l'ordre choisi (TRIS), en groupes titrés. Un tri inconnu vaut « À boire d'abord »."""
+    if tri == "garde" or tri not in TRIS:
+        return par_urgence(vins)
+    en_stock, epuises = [w for w in vins if w["quantite"] > 0], [w for w in vins if w["quantite"] == 0]
+    if tri == "casier":
+        groupes = _par_casier(en_stock)
+    elif tri == "domaine":
+        groupes = [(TRIS[tri], en_stock)]  # l'ordre de tous()
+    elif tri == "valeur":
+        groupes = [("Valeur de la bouteille", sorted(en_stock, key=lambda w: -(w["valeur"] or 0)))]
+    else:
+        par_valeur: dict = {}
+        for w in en_stock:
+            par_valeur.setdefault(w[tri], []).append(w)
+        rangs = {t: i for i, t in enumerate(appellations.TYPES)}
+        cle = {"millesime": int, "region": garde.normaliser, "couleur": rangs.__getitem__}[tri]
+        connus = sorted((v for v in par_valeur if v), key=cle)
+        groupes = [(str(v)[0].upper() + str(v)[1:], par_valeur[v]) for v in connus]
+        groupes.append((f"{TRIS[tri]} à renseigner", [w for v, g in par_valeur.items() if not v for w in g]))
+    return [(titre, groupe) for titre, groupe in (*groupes, ("Épuisées", epuises)) if groupe]
+
+
+def _par_casier(vins: list[dict]) -> list[tuple[str, list[dict]]]:
+    """Un vin réparti dans deux casiers est dans les deux groupes, avec ses bouteilles de chacun."""
+    groupes: dict[str, list[dict]] = {}
+    reste = []
+    for w in vins:
+        comptes = Counter(p["nom"] for p in w["places"])
+        for nom, n in comptes.items():
+            ici = casiers.dire([p for p in w["places"] if p["nom"] == nom]).removeprefix(nom + " ")
+            groupes.setdefault(nom, []).append(w | {"quantite": n, "total": n * (w["valeur"] or 0), "ici": ici})
+        if n := w["quantite"] - comptes.total():
+            reste.append(w | {"quantite": n, "total": n * (w["valeur"] or 0)})
+    return [*sorted(groupes.items(), key=lambda g: garde.normaliser(g[0])), (A_RANGER, reste)]
 
 
 def valeurs(vins: list[dict], champ: str, defaut=()) -> list[str]:

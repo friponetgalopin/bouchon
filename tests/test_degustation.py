@@ -117,21 +117,48 @@ def remplir(logged):
         assert r.headers["hx-redirect"] == "/carnet" and "toast-suivant" in r.headers["hx-trigger"]
 
 
-def test_carnet_vide_puis_rempli(logged):
+def test_bues_vide_puis_remplie(logged):
     assert "/carnet" in logged.get("/").text
-    assert "Carnet vierge" in logged.get("/carnet").text
-    logged.post("/carnet", data={"appellation": "Morgon", "note": "5", "date": "2026-11-20"})
-    assert "Encore 3 vins différents" in logged.get("/carnet").text
+    assert "Les bouteilles bues arrivent ici" in logged.get("/carnet").text
     remplir(logged)
     r = logged.get("/carnet").text
-    assert "Gamay." in r and "Novembre 2026" in r and "Jamais goûtés, proches de tes goûts" in r
+    assert "Novembre 2026" in r and "Mémorable" in r and "bouteilles en 2026" not in r  # bues ailleurs
 
 
-def test_recherche_dans_les_notes(logged):
+def test_une_note_rejoint_sa_bouteille(conn, cave):
+    w = vin(conn, cave, domaine="Mas", cuvee="Un", millesime=2019, quantite=9)
+    for jour in (date(2026, 11, 1), date(2026, 11, 20)):
+        vins.mouvement(conn, cave, w, vins.SORTIE, 2, jour, "Avec le gigot")
+    vide = dict.fromkeys(degustation.COPIES, "") | {"millesime": None, "garde_debut": None, "garde_fin": None}
+    ligne = {"note": 4, "reproches": "", "plat": "", "commentaire": ""}
+    mas = vide | {"domaine": "Mas", "cuvee": "Un", "millesime": 2019}
+    lendemain = degustation.ajouter(conn, cave, w, mas, ligne | {"date": "2026-11-21"})
+    ailleurs = degustation.ajouter(conn, cave, None, vide | {"domaine": "Resto"}, ligne | {"date": "2026-11-10"})
+    vues = [(d["date"], d["id"], d["nombre"], d["de_la_cave"]) for d in degustation.bues(conn, cave)]
+    assert vues == [
+        ("2026-11-20", lendemain, 2, True),
+        ("2026-11-10", ailleurs, 1, False),
+        ("2026-11-01", None, 2, True),
+    ]
+    vins.supprimer(conn, cave, w)  # la sortie reste, sous le nom écrit au journal
+    vues = degustation.bues(conn, cave)
+    assert [d["id"] for d in vues] == [lendemain, ailleurs, None] and vues[2]["domaine"] == "Mas – Un"
+    conn.execute("UPDATE movement SET date = NULL, nombre = NULL WHERE date = '2026-11-01'")  # vieux tableur
+    assert degustation.bues(conn, cave)[2]["date"] == ""
+
+
+def test_bouteille_sans_date_affichee(logged, conn, cave):
+    w = vin(conn, cave, domaine="Mas", quantite=2)
+    logged.post(f"/vins/{w}/boire")
+    conn.execute("UPDATE movement SET date = NULL")
+    assert "Sans date" in logged.get("/carnet").text
+
+
+def test_recherche_dans_les_bues(logged):
     remplir(logged)
     r = logged.get("/partials/carnet?q=gamay", headers=HTMX).text
     assert "<html" not in r and "D Morgon" in r and "D Pauillac" not in r
-    assert "Aucune note ne correspond" in logged.get("/partials/carnet?q=zzz").text
+    assert "Aucune bouteille bue ne correspond" in logged.get("/partials/carnet?q=zzz").text
 
 
 def test_voir_toutes_les_notes(logged):
@@ -147,7 +174,7 @@ def test_noter_une_bouteille_bue(logged, conn, cave):
     r = logged.post(f"/vins/{w}/boire", headers=HTMX | {"HX-Target": "fenetre-contenu"}).text
     assert f"/carnet/noter?vin={w}" in r
     assert "Noter ce vin" not in logged.post(f"/vins/{w}/ajouter", headers={"HX-Target": "fenetre-contenu"}).text
-    assert "<h2>À noter</h2>" in logged.get("/carnet").text
+    assert "a-noter" in logged.get("/carnet").text
     assert "Mas Test" in logged.get(f"/carnet/noter?vin={w}&bu_le=2026-12-01").text
     saisie = {"wine_id": w, "note": "4", "date": "2026-12-01", "reproches": ["boise", "pirate"], "plat": "gigot"}
     logged.post("/carnet", data=saisie)
@@ -155,7 +182,7 @@ def test_noter_une_bouteille_bue(logged, conn, cave):
     assert (t["wine_id"], t["domaine"], t["millesime"], t["garde_fin"], t["reproches"], t["plat"]) == (
         w, "Mas Test", 2019, 2030, "boise", "gigot",
     )  # fmt: skip
-    assert "<h2>À noter</h2>" not in logged.get("/carnet").text
+    assert "a-noter" not in logged.get("/carnet").text
     avis = logged.get(f"/partials/carnet/vin/{w}").text
     assert "très bon" in avis and "<html" not in avis
 

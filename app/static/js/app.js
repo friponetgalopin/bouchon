@@ -102,6 +102,14 @@ document.addEventListener("click", (event) => {
   elements.millesime.dispatchEvent(new Event("input", { bubbles: true })); // recalcule « D'après l'appellation »
 });
 
+// « Voir les vins » referme « Filtrer et trier » ; la liste, dessous, suit déjà chaque choix.
+document.addEventListener("click", (event) => {
+  const tiroir = event.target.closest("[data-refermer]")?.closest("details.tiroir");
+  if (!tiroir) return;
+  tiroir.open = false;
+  tiroir.querySelector("summary").focus();
+});
+
 // Autres bouteilles : une catégorie touchée s'écrit dans « Ce que c'est ».
 document.addEventListener("click", (event) => {
   const bouton = event.target.closest("[data-genre]");

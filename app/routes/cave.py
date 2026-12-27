@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, Form, Header, Query, Request
 from fastapi.exceptions import HTTPException
 from fastapi.responses import Response
 
-from app import appellations, casiers, connus, db, garde, lecture, vins
+from app import appellations, autres, casiers, connus, db, garde, lecture, phrase, vins
 from app.acces import current_cellar, nom
 from app.web import render
 
@@ -21,6 +21,16 @@ def _annee(texte: str) -> int | None:
     return int(texte) if texte.isascii() and texte.isdigit() and len(texte) <= 4 else None
 
 
+def _retirables(p, filtres: dict) -> list[tuple[str, str]]:
+    """Chaque filtre en cours, avec l'adresse de la même liste sans lui."""
+    paires = [(k, v) for k, v in p.multi_items() if v]
+    dits = [(v, (k, v)) for k, v in paires if k in ("statut", "casier", "region", "couleur", "appellation", "domaine")]
+    dits += [(f"{mot} {filtres[k]}", (k, p[k])) for k, mot in (("de", "Depuis"), ("a", "Jusqu'à")) if filtres[k]]
+    if not filtres["masquer"]:
+        dits.append(("Avec les vins épuisés", ("f", p["f"])))
+    return [(dit, "/?" + urlencode([x for x in paires if x != paire])) for dit, paire in dits]
+
+
 def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
     """Tout ce qu'affichent la liste et les filtres, d'après les paramètres de l'URL."""
     p = request.query_params
@@ -31,40 +41,51 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
         "appellations": p.getlist("appellation"),
         "domaines": p.getlist("domaine"),
         "couleurs": p.getlist("couleur"),
+        "racks": p.getlist("casier"),
         "de": _annee(p.get("de", "")),
         "a": _annee(p.get("a", "")),
         # Une case décochée n'est pas envoyée : « f » distingue « décochée » de « première visite ».
         "masquer": "masquer" in p or "f" not in p,
     }
-    tous = vins.tous(conn, cave, garde.today())
+    tous = casiers.situer(conn, cave, vins.tous(conn, cave, garde.today()))
     choisis = vins.filtrer(tous, **filtres)
+    tri = p.get("tri") if p.get("tri") in vins.TRIS else "garde"
+    groupes = vins.grouper(choisis, tri)
     epuises = len(vins.filtrer(tous, **filtres | {"masquer": False})) - len(choisis)
     sans_masque = [(k, v) for k, v in p.multi_items() if k not in ("f", "masquer")]
     presents = {w["statut"] for w in tous}
-    groupes = ("regions", "statuts", "appellations", "domaines", "couleurs")
+    retirables = _retirables(p, filtres)
+    rangements = sorted({pl["nom"] for w in tous for pl in w["places"]}, key=garde.normaliser)
+    if any(w["a_ranger"] > 0 for w in tous):
+        rangements.append(vins.A_RANGER)
+    # Le rayon n'a ni région ni garde : un filtre de vin l'écarte, la recherche le garde.
+    rayon = [] if retirables else autres.chercher(conn, cave, filtres["q"])
     return {
         "tous": tous,
         "vins": choisis,
-        "groupes": vins.par_urgence(choisis),
+        "groupes": groupes,
+        "autres": rayon,
+        "tri": tri,
+        "tris": {cle: nom for cle, nom in vins.TRIS.items() if cle != "casier" or rangements},
+        "plat": not choisis and bool(phrase.comprendre(filtres["q"]).plats),
         "epuises": epuises,
         "voir_epuises": "/?" + urlencode([("f", "1"), *sans_masque]),
         "vue": "tableau" if p.get("vue") == "tableau" else "liste",
         "bouteilles": sum(w["quantite"] for w in choisis),
         "total": sum(w["total"] for w in choisis),
         "filtres": filtres,
-        "actifs": sum(len(filtres[g]) for g in groupes)
-        + (filtres["de"] is not None)
-        + (filtres["a"] is not None)
-        + (not filtres["masquer"]),
+        "retirables": retirables,
+        "actifs": len(retirables),
         "choix": [
-            ("Statut", "statut", [s for s in (*garde.STATUTS, garde.SANS_STATUT) if s in presents], filtres["statuts"]),
+            ("Garde", "statut", [s for s in (*garde.STATUTS, garde.SANS_STATUT) if s in presents], filtres["statuts"]),
+            ("Casier", "casier", rangements, filtres["racks"]),
+            ("Région", "region", vins.valeurs(tous, "region"), filtres["regions"]),
             (
                 "Type",
                 "couleur",
                 [c for c in appellations.TYPES if c in {w["couleur"] for w in tous}],
                 filtres["couleurs"],
             ),
-            ("Région", "region", vins.valeurs(tous, "region"), filtres["regions"]),
             ("Appellation", "appellation", vins.valeurs(tous, "appellation"), filtres["appellations"]),
             ("Domaine", "domaine", vins.valeurs(tous, "domaine"), filtres["domaines"]),
         ],
@@ -75,7 +96,7 @@ def _contexte(request: Request, conn: sqlite3.Connection, cave: int) -> dict:
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     ctx = _contexte(request, conn, cave)
     if not ctx["tous"]:
-        return render(request, "accueil.html", onglet="cave", nom=nom(conn, cave))
+        return render(request, "accueil.html", onglet="cave", nom=nom(conn, cave), autres=autres.tous(conn, cave))
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
     return render(request, "cave.html", onglet="cave", code=code, **ctx)
 
@@ -244,8 +265,8 @@ def vins_connus(
 ):
     """Les vins qui ressemblent à ce qui est tapé dans « Domaine », pour remplir le reste d'un toucher."""
     siens = conn.execute("SELECT domaine, cuvee, appellation, region, couleur FROM wine WHERE cellar_id = ?", (cave,))
-    trouves, autres = connus.chercher(domaine, siens.fetchall())
-    return render(request, "partials/_connus.html", vins=trouves, autres=autres)
+    trouves, reste = connus.chercher(domaine, siens.fetchall())
+    return render(request, "partials/_connus.html", vins=trouves, autres=reste)
 
 
 @router.get("/partials/vins/nouveau")

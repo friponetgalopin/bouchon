@@ -52,6 +52,9 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
+- [ ] [L] Deux listes, En cave et Bues, une seule barre de menu, « Filtrer et trier » — fait, à cocher une fois en ligne
+- [ ] [S] Retirer du code les pages qui n'ont plus d'entrée, après accord : Garde (`/horizon`), Inventaire (`/bilan/cave`), Année (`/bilan`), Journal (`/bilan/journal`), et les calculs de goûts sans écran (`gouts.portrait`, `pour_la_cave`, `a_essayer`)
+- [ ] [M] Refaire dans la nouvelle structure : carte des vins, jeu à l'aveugle, casiers, repas (écrans d'avant, seulement reliés autrement)
 - [ ] [M] Cave neuve : un seul écran, puis les pages une à une (`app/paliers.py`) — fait, à cocher une fois en ligne
 - [ ] [S] Seuils d'arrivée des pages : choisis au jugé, à revoir en regardant quelqu'un remplir sa cave sans l'aider
 - [x] [S] Rayon « Autres bouteilles » (`/autres`)

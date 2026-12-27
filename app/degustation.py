@@ -76,16 +76,43 @@ def filtrer(degustations: list[dict], q: str) -> list[dict]:
     return [d for d in degustations if all(mot in texte(d) for mot in mots)]
 
 
-def a_noter(conn: sqlite3.Connection, cellar_id: int, jour: date) -> list[sqlite3.Row]:
-    """Les derniers vins sortis de la cave et pas encore notés."""
-    return conn.execute(
-        "SELECT w.id, w.domaine, w.cuvee, w.millesime, max(m.date) AS bu_le"
-        " FROM movement m JOIN wine w ON w.id = m.wine_id"
-        " WHERE m.cellar_id = ? AND m.mouvement = ? AND m.date BETWEEN ? AND ?"
-        " AND NOT EXISTS (SELECT 1 FROM tasting t WHERE t.wine_id = w.id AND t.date >= m.date)"
-        " GROUP BY w.id ORDER BY bu_le DESC, max(m.id) DESC LIMIT 3",
-        (cellar_id, vins.SORTIE, (jour - RAPPEL).isoformat(), jour.isoformat()),
-    ).fetchall()
+def bues(conn: sqlite3.Connection, cellar_id: int) -> list[dict]:
+    """Les bouteilles sorties de la cave, avec leur note, et les vins notés ailleurs. La plus récente d'abord."""
+    notes = toutes(conn, cellar_id)
+    cave = {r["id"]: dict(r) for r in conn.execute("SELECT * FROM wine WHERE cellar_id = ?", (cellar_id,))}
+    vide = dict.fromkeys(COPIES, "") | {"millesime": None, "garde_debut": None, "garde_fin": None}
+    trouvees = []
+    for m in conn.execute(
+        "SELECT * FROM movement WHERE cellar_id = ? AND mouvement = ? ORDER BY date DESC, id DESC",
+        (cellar_id, vins.SORTIE),
+    ):
+        w = cave.get(m["wine_id"])
+        note = next((d for d in notes if _meme_bouteille(m, d)), None)
+        if note:
+            notes.remove(note)
+            d = note
+        else:
+            d = vide | ({c: w[c] for c in COPIES} if w else {"domaine": m["vin"], "millesime": m["millesime"]})
+            plat = m["commentaire"][5:] if m["commentaire"].startswith("Avec ") else ""
+            d |= {"plat": plat, "commentaire": "" if plat else m["commentaire"], "wine_id": w and w["id"]}
+            d |= {"id": None, "note": None, "avis": "", "reproches": []}
+            d |= appellations.completer(d)
+        # Le jour où la bouteille est sortie, même notée le lendemain ; un vieux tableur peut ne pas l'avoir.
+        trouvees.append(d | {"date": m["date"] or "", "nombre": m["nombre"] or 1, "de_la_cave": True})
+    trouvees += [d | {"nombre": 1, "de_la_cave": False} for d in notes]
+    return sorted(trouvees, key=lambda d: d["date"], reverse=True)
+
+
+def _meme_bouteille(m: sqlite3.Row, d: dict) -> bool:
+    """Une note va avec la sortie du même vin, le jour même ou dans les deux semaines qui suivent."""
+    if not m["date"]:
+        return False
+    meme = m["wine_id"] is not None and m["wine_id"] == d["wine_id"]
+    meme = meme or (garde.normaliser(m["vin"]), m["millesime"]) == (
+        garde.normaliser(garde.libelle(d["domaine"], d["cuvee"])),
+        d["millesime"],
+    )
+    return meme and timedelta() <= date.fromisoformat(d["date"]) - date.fromisoformat(m["date"]) <= RAPPEL
 
 
 def ajouter(conn: sqlite3.Connection, cellar_id: int, wine_id: int | None, vin: dict, ligne: dict) -> int:

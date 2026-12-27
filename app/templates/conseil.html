@@ -32,7 +32,8 @@
 {% block page %}
 <div class="conseil">
   <form class="demande" action="/conseil" method="get" role="search">
-    <h1><label for="q">Au menu</label></h1>
+    <h1>Conseil</h1>
+    <label class="field-label" for="q">Au menu</label>
     <div class="demande-ligne">
       <input id="q" name="q" type="text" value="{{ q }}" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="Un gigot pour 8">
       <button class="btn btn-primary" type="submit">Chercher en cave</button>
@@ -50,6 +51,7 @@
     {% for idee in idees %}<li><a class="btn" href="/conseil?{{ {'q': idee}|urlencode }}">{{ idee }}</a></li>{% endfor %}
     <li><a class="btn" href="/conseil?q=Bouteille+du+jour">Bouteille du jour</a></li>
   </ul>
+  {% if not request.state.pages.simple %}<p><a href="/repas">Tout un repas, un vin par plat</a></p>{% endif %}
 
   {% elif mode == "incompris" %}
   <section class="stack-m">

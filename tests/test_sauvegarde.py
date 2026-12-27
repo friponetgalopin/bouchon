@@ -170,10 +170,14 @@ def test_parties_et_carte_trafiquees(logged, conn, cave):
 
 def test_un_vin_deja_note_n_est_pas_redemande_apres_un_import(logged, conn, cave):
     a, _ = garnir(conn, cave)
-    assert not degustation.a_noter(conn, cave, date(2026, 12, 1))
+
+    def deja_notees():
+        return all(d["id"] for d in degustation.bues(conn, cave))
+
+    assert deja_notees()
     fichier = {"fichier": ("cave.xlsx", logged.get("/cave.xlsx").content)}
     logged.post("/donnees/import", files=fichier, data={"confirme": "1", "onglet_carnet": "(aucun)"})
-    assert not degustation.a_noter(conn, cave, date(2026, 12, 1))
+    assert deja_notees()
 
 
 def test_carnet_et_casiers_mal_remplis_sont_signales(logged, conn, cave):
