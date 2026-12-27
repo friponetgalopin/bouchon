@@ -9,7 +9,7 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 ## Bugs
 
 - [ ] [XS] Reporter `check_same_thread=False` (`app/db.py`) dans le boilerplate et les autres projets : erreurs 500 dès que deux requêtes se croisent
-- [ ] [XS] Import : signaler une valeur illisible dans « Exceptionnel » au lieu de l'effacer — corrigé, à cocher une fois en ligne
+- [x] [XS] Import : signaler une valeur illisible dans « Exceptionnel » au lieu de l'effacer
 
 ## Prototype en cours (jusqu'au critère « Fini quand » de PITCH.md)
 
@@ -50,11 +50,11 @@ Cocher quand c'est fait **et** en ligne. Dans chaque rubrique, du plus urgent au
 
 ## Améliorations
 
-- [ ] [L] Deux listes, En cave et Bues, une seule barre de menu, « Filtrer et trier » — fait, à cocher une fois en ligne
+- [x] [L] Deux listes, En cave et Bues, une seule barre de menu, « Filtrer et trier »
 - [ ] [S] Retirer du code les pages qui n'ont plus d'entrée, après accord : Garde (`/horizon`), Inventaire (`/bilan/cave`) et Année (`/bilan`), et les calculs de goûts sans écran (`gouts.portrait`, `pour_la_cave`, `a_essayer`)
 - [ ] [XS] Tables `partie`, `carte` et `carte_vin` : plus lues depuis le 27 décembre, à effacer si personne ne les regrette
 - [ ] [M] Refaire dans la nouvelle structure : casiers, repas (écrans d'avant, seulement reliés autrement)
-- [ ] [M] Cave neuve : un seul écran, puis les pages une à une (`app/paliers.py`) — fait, à cocher une fois en ligne
+- [x] [M] Cave neuve : un seul écran, puis les pages une à une (`app/paliers.py`)
 - [ ] [S] Seuils d'arrivée des pages : choisis au jugé, à revoir en regardant quelqu'un remplir sa cave sans l'aider
 - [x] [S] Rayon « Autres bouteilles » (`/autres`)
 - [ ] [S] Vins connus : ajouter la base LWIN de Liv-ex (CC BY), à télécharger à la main sur leur site
