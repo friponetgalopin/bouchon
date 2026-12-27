@@ -1,4 +1,4 @@
-{% from "macros.html" import icone, nom %}
+{% from "macros.html" import cave_vide, icone, nom %}
 {% macro s(n) %}{{ "s" if n > 1 }}{% endmacro %}
 {% macro lot_nom(lot) %}{% if lot.vin %}<a href="/vins/{{ lot.vin.id }}">{{ nom(lot.vin) }}</a>{% else %}<span><strong>{{ lot.achat.nom }}</strong> <span class="millesime">{{ lot.achat.millesime }}</span></span>{% endif %}{% endmacro %}
 {% macro liste(titre, paires, fin="") %}
@@ -19,7 +19,7 @@
 {% if partiel %}<p id="horizon-annonce" class="visually-hidden" role="status" hx-swap-oob="true">{{ titre }}. {{ constats|join(" ") }}</p>{% endif %}
 {% if vide %}
 <h1>Garde</h1>
-<div class="empty"><p>Cave vide. Les années à boire s'affichent dès la première bouteille.</p><p><a href="/">Remplir ma cave</a></p></div>
+{{ cave_vide("Cave vide. Les années à boire s'affichent dès la première bouteille.") }}
 {% else %}
 <header class="hz-tete">
   {% if lots or nb_achats %}

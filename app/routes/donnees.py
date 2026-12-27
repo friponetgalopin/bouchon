@@ -1,13 +1,15 @@
 """Page Profil : code d'accès, chiffres, export, import avec aperçu. Le fichier importé n'est jamais gardé."""
 
+import json
 import logging
 import sqlite3
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
+from fastapi.exceptions import HTTPException
 from fastapi.responses import Response
 
 from app import autres, carte, casiers, db, degustation, export, garde, gouts, parties, vins
-from app.acces import current_cellar, renew_code, set_cookie
+from app.acces import MAX_NOM, current_cellar, nom, nommer, renew_code, sa_cave, set_cookie
 from app.colonnes import AUTRES
 from app.lecture import COLONNES, Analyse, Illisible, analyser, deviner, lire_csv, lire_xlsx
 from app.rapprochement import bouteilles_sans_vin, rapprocher
@@ -38,7 +40,7 @@ def _chiffres(conn: sqlite3.Connection, cave: int) -> dict:
 def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
     contexte = _chiffres(conn, cave) | _comptes(conn, cave)
-    return render(request, "profil.html", onglet="profil", code=code, **contexte)
+    return render(request, "profil.html", onglet="profil", code=code, nom=nom(conn, cave), max_nom=MAX_NOM, **contexte)
 
 
 @router.get("/cave.xlsx")
@@ -130,7 +132,7 @@ def apercu(
     envoi: dict = Depends(lire_envoi),
     mode: str = Form("ajouter"),
     conn=Depends(db.get_db),
-    cave: int = Depends(current_cellar),
+    cave: int = Depends(sa_cave),
 ):
     return _apercu(request, conn, cave, envoi, mode)[0]
 
@@ -142,7 +144,7 @@ def importer(
     mode: str = Form("ajouter"),
     confirme: str = Form(""),
     conn=Depends(db.get_db),
-    cave: int = Depends(current_cellar),
+    cave: int = Depends(sa_cave),
 ):
     reponse, a_confirmer = _apercu(request, conn, cave, envoi, mode)
     if envoi["erreur"] or not any(envoi[t] for t in COLONNES):
@@ -233,8 +235,17 @@ def _remplacer_casiers(conn: sqlite3.Connection, cave: int, lignes: list[dict]) 
 
 
 @router.post("/profil/code")
-def changer_code(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
+def changer_code(request: Request, conn=Depends(db.get_db), cave: int = Depends(sa_cave)):
     """Nouveau code : les autres appareils sont déconnectés, celui-ci reste ouvert."""
     renew_code(conn, conn.execute("SELECT name FROM cellar WHERE id = ?", (cave,)).fetchone()["name"])
     code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
-    return set_cookie(conn, cave, render(request, "partials/_code.html", code=code, change=True))
+    return set_cookie(conn, cave, render(request, "partials/_code.html", code=code, nom=nom(conn, cave), change=True))
+
+
+@router.post("/profil/nom")
+def renommer(nom: str = Form(""), conn=Depends(db.get_db), cave: int = Depends(sa_cave)):
+    try:
+        nommer(conn, cave, nom)
+    except ValueError as e:
+        raise HTTPException(422, str(e)) from None
+    return Response(headers={"HX-Redirect": "/profil", "HX-Trigger": json.dumps({"toast-suivant": "Nom enregistré"})})

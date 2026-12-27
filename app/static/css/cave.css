@@ -195,7 +195,8 @@
 
   /* Profil : des lignes, pas de cartes */
   .profil { display: grid; gap: var(--space-4); max-width: 44rem; margin-inline: auto; & > * { min-width: 0; } }
-  .profil-code { display: grid; grid-template-columns: 1fr auto; align-items: center; & > .field-label, & > .small { grid-column: 1 / -1; } & .lien { color: var(--color-accent); } }
+  .profil-code { display: grid; justify-items: center; & .lien { color: var(--color-accent); } & .small:empty { display: none; } }
+  .profil-nom { display: flex; gap: var(--space-2); padding-bottom: var(--space-3); & .field { flex: 1; } }
   .reglages {
     border-top: 1px solid var(--color-line);
     & > * { border-bottom: 1px solid var(--color-line); }
@@ -217,13 +218,6 @@
   #verdict { display: grid; gap: var(--space-2); }
   #verdict:not(:has(p, section)) { display: none; }
 
-  .departs {
-    display: grid; gap: var(--space-3); margin-top: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-    & li { display: grid; gap: var(--space-2); align-content: start; justify-items: start; grid-template-rows: auto 1fr auto; padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-card); }
-  }
-
-  .departs + p { margin-top: var(--space-4); }
-
   /* La porte : la voûte du logo, posée sur le verre */
   .lieu-porte { color: var(--color-paper); & :focus-visible { outline-color: var(--color-paper); } }
   .seuil { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center; min-height: 100svh; padding: var(--space-4) var(--space-3); }
@@ -232,13 +226,17 @@
     border: 2px solid var(--color-paper); border-bottom: 0; border-radius: 10rem 10rem 0 0;
     & h1 { margin-top: calc(-1 * var(--space-2)); color: inherit; }
     & .field-label { color: inherit; }
-    & .code { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-accent); min-height: 3.375rem; }
+    & .field input { background: var(--color-paper); border-color: var(--color-paper); color: var(--color-accent); min-height: 3.375rem; text-align: center; }
     & .field-error { color: inherit; font-weight: 600; }
     & .btn { min-height: 3.25rem; background: none; border-color: var(--color-paper); color: inherit; }
     & .btn:hover { background: var(--color-verre-dark); }
   }
-  .seuil-creer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 var(--space-1); padding-block: var(--space-4); & .lien { color: inherit; } }
-  .bandeau-code { margin-block: var(--space-4); }
+  .seuil-creer {
+    display: grid; justify-items: center; gap: var(--space-2); max-width: 20rem; padding-block: var(--space-4) var(--space-2); text-align: center;
+    & .lien, & > a:not(.btn) { color: inherit; }
+    & > a:not(.btn) { min-height: var(--tap); align-content: center; }
+    & .btn { width: 100%; min-height: 3.25rem; border-color: var(--color-paper); }
+  }
   .code-donne { font-size: var(--step-2); letter-spacing: 0.15em; color: var(--color-accent); user-select: all; }
   .voute-verre { justify-self: center; height: 5rem; }
   .code { text-align: center; text-transform: uppercase; letter-spacing: 0.3em; font-size: var(--step-1); font-weight: 600; }

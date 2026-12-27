@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% from "macros.html" import icone %}
+{% from "macros.html" import ajouter_vin, icone %}
 {% block page %}
 <div class="titre">
   <h1 class="visually-hidden">Cave</h1>
@@ -23,4 +23,10 @@
   </fieldset>
 </form>
 <section id="resultats" aria-label="Vins" hx-get="/partials/vins" hx-trigger="cave-maj from:body" hx-include="#filtres">{% include "partials/_vins.html" %}</section>
+{% if tous|length < 6 %}
+<div class="debut">
+  {{ ajouter_vin(" large") }}
+  <p class="muted small">Le bouchon sert à boire ou à ajouter une bouteille, depuis toutes les pages.</p>
+</div>
+{% endif %}
 {% endblock %}

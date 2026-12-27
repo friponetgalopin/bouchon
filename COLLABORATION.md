@@ -17,6 +17,35 @@ Format d'une entrée :
 
 <!-- entrées -->
 
+## 2026-12-27 — L'arrivée d'un nouvel utilisateur (Claude)
+
+- Fait : la porte dit à quoi sert l'appli et propose trois entrées : son code, « Créer ma cave », « Visiter une cave
+  garnie ». Créer une cave demande son nom, puis montre une étiquette à ce nom, avec le code à copier ou à envoyer.
+- Fait : la première bouteille se confirme comme les suivantes, avec « Un autre vin ». Toute page vide a le même bouton
+  « Ajouter un vin ». Sous 6 vins, la liste garde ce bouton et dit à quoi sert le bouchon.
+- Fait : Profil change le nom de la cave, et rappelle le code sous « Refermer la cave ».
+- Données : deux colonnes ajoutées à `cellar` au démarrage. `titre`, le nom affiché (vide : `name`, comme avant).
+  `visite`, 1 pour une cave de visite. Rien ne part vers l'extérieur, aucune tâche de fond.
+
+```
+Visiter → POST /visite → efface les visites de plus de 24 h (ou au-delà de 20)
+                       → cellar (visite = 1) + visite.remplir : wine, rack, slot, movement, tasting, autre
+                       → cookie « visite », prioritaire sur « acces » → les pages habituelles, avec un rappel en haut
+Quitter → POST /visite/quitter → cookie « visite » effacé → sa cave si elle est ouverte ici, sinon la porte
+```
+
+- Décision : pas de tutoriel. On comprend une cave en la touchant, pas en lisant des bulles — écarté : la visite guidée,
+  les étapes numérotées, la fenêtre d'accueil.
+- Décision : la cave garnie est une cave à part, une par visiteur, au lieu de trois vins chargés dans la sienne : ils se
+  mêlaient aux vraies bouteilles et s'enlevaient un par un. `/exemple` et `exemple.csv` disparaissent.
+- Décision : pendant une visite, ni import, ni code, ni copie sur le téléphone. `/api/` ignore le cookie « visite » : la
+  copie sans réseau et les mouvements en attente restent ceux de la vraie cave.
+- Décision : deux caves peuvent porter le même nom, sinon on apprendrait celui de la cave d'un autre. `bouchon code
+  --nouveau` se sert toujours de `name`, et affiche le nom choisi à côté.
+- Décision : les domaines de la cave garnie sont inventés, un test vérifie qu'aucun n'est dans la base de vins connus.
+- Limite : un code perdu reste perdu, sauf si l'administrateur le relit sur le serveur (`bouchon code`).
+- Pas vérifié : un vrai téléphone, « Envoyer le code » (le partage n'existe pas dans le navigateur d'essai), Safari, Firefox.
+
 ## 2026-12-26 — L'appli devient une étiquette (Claude)
 
 - Fait : toute l'interface est du papier blanc à filet doré collé sur du verre bouteille. Barre du bas en texte seul,

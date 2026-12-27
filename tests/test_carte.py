@@ -63,7 +63,7 @@ def test_mot_remplace_le_gout_et_dit_son_millesime(conn, cave):
 
 
 def test_page_et_cave_vide(logged, conn, cave):
-    assert "Aucune bouteille en cave" in logged.get("/carte").text
+    assert "Cave vide" in logged.get("/carte").text
     assert "Aucun vin sur la carte" in logged.get("/carte/apercu").text
     ajouter(conn, cave, "Mas A")
     assert "Mas A" in logged.get("/carte").text and "Mas A" in logged.get("/partials/carte").text

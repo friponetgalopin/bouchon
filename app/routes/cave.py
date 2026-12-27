@@ -2,21 +2,19 @@
 
 import json
 import sqlite3
-from pathlib import Path
 from urllib.parse import urlencode
 
 from fastapi import APIRouter, Depends, Form, Header, Query, Request
 from fastapi.exceptions import HTTPException
-from fastapi.responses import RedirectResponse, Response
+from fastapi.responses import Response
 
 from app import appellations, casiers, connus, db, garde, lecture, vins
-from app.acces import current_cellar
+from app.acces import current_cellar, nom
 from app.web import render
 
 router = APIRouter()
 PAQUET = 30
 GESTES = {"boire": vins.SORTIE, "ajouter": vins.ENTREE}
-EXEMPLE = Path(__file__).resolve().parent.parent / "exemple.csv"
 
 
 def _annee(texte: str) -> int | None:
@@ -78,7 +76,7 @@ def page(request: Request, conn=Depends(db.get_db), cave: int = Depends(current_
     ctx = _contexte(request, conn, cave)
     if not ctx["tous"]:
         code = conn.execute("SELECT code FROM cellar WHERE id = ?", (cave,)).fetchone()["code"]
-        return render(request, "accueil.html", onglet="cave", code=code)
+        return render(request, "accueil.html", onglet="cave", code=code, nom=nom(conn, cave))
     return render(request, "cave.html", onglet="cave", **ctx)
 
 
@@ -322,10 +320,7 @@ def _refus(conn: sqlite3.Connection, cave: int, s: dict, wine_id: int | None) ->
 def ajouter(request: Request, s: dict = Depends(saisie), conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
     if _refus(conn, cave, s, None):
         return _verdict(request, conn, cave, s, None, envoi=True)
-    premier = not conn.execute("SELECT 1 FROM wine WHERE cellar_id = ?", (cave,)).fetchone()
     wine_id = vins.ajouter(conn, cave, s["ligne"])
-    if premier:  # l'écran d'accueil laisse la place à la liste
-        return Response(headers={"HX-Redirect": "/"})
     response = render(request, "partials/_note.html", w=_vin(conn, cave, wine_id), message="Vin ajouté", nouveau=True)
     response.headers.update({"HX-Retarget": "#fenetre-contenu", "HX-Trigger": "cave-maj"})
     return response
@@ -345,13 +340,3 @@ def modifier(
     vins.modifier(conn, cave, wine_id, s["ligne"])
     evenements = {"cave-maj": None, "fermer-fenetre": None, "toast": "Vin modifié"}
     return Response(headers={"HX-Trigger": json.dumps(evenements), "HX-Reswap": "none"})
-
-
-@router.post("/exemple")
-def charger_exemple(conn=Depends(db.get_db), cave: int = Depends(current_cellar)):
-    """Trois vins fictifs, seulement dans une cave vide."""
-    with db.transaction(conn):
-        if not conn.execute("SELECT 1 FROM wine WHERE cellar_id = ?", (cave,)).fetchone():
-            for ligne in lecture.analyser(lecture.lire_csv(EXEMPLE.read_bytes()), "cave", garde.today()).lignes:
-                vins.ajouter(conn, cave, ligne)
-    return RedirectResponse("/", status_code=303)

@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% from "macros.html" import icone, nom %}
+{% from "macros.html" import cave_vide, icone, nom %}
 {% block title %}Repas — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/repas.css') }}">{% endblock %}
 
@@ -40,7 +40,7 @@
   {% endfor %}
 
   {% if not etapes %}
-    {% if not en_stock %}<p class="empty">Cave vide. <a href="/">Remplir ma cave</a></p>
+    {% if not en_stock %}{{ cave_vide("Cave vide. Les vins se choisissent dès la première bouteille.") }}
     {% elif not m.inconnus %}
     <ul class="repas-exemples">
       {% for titre, plats, lien in exemples %}<li><a href="{{ lien }}"><strong>{{ titre }}</strong><span>{{ plats|join(", ") }}</span></a></li>{% endfor %}

@@ -26,12 +26,15 @@ def stock(conn, wine_id):
     return conn.execute("SELECT quantite FROM wine WHERE id = ?", (wine_id,)).fetchone()["quantite"]
 
 
-def test_accueil_puis_exemple(logged, conn):
-    assert "Rentrer les premières bouteilles" in logged.get("/").text
-    r = logged.post("/exemple")
-    assert "Château Exemple" in r.text and "Passé" in r.text
-    logged.post("/exemple")  # sans effet dans une cave déjà remplie
-    assert conn.execute("SELECT count(*) FROM wine").fetchone()[0] == 3
+def test_cave_vide_puis_premiere_bouteille(logged, conn):
+    r = logged.get("/").text
+    assert "Première bouteille" in r and conn.execute("SELECT code FROM cellar").fetchone()["code"] in r
+    for page in ("/horizon", "/bilan/cave", "/carte", "/aveugle", "/repas", "/conseil?q=gigot"):
+        assert "data-cave-vide" in logged.get(page).text, page
+    r = logged.post("/vins", data={"domaine": "Mas Test", "quantite": "2"})
+    assert "Un autre vin" in r.text and "cave-maj" in r.headers["hx-trigger"]
+    r = logged.get("/").text
+    assert "Mas Test" in r and "data-cave-vide" not in r and "Le bouchon sert" in r
 
 
 def test_liste_filtree(logged, conn, cave):
@@ -74,7 +77,7 @@ def test_ajout(logged, conn, cave):
     r = logged.post(
         "/vins", data={"domaine": " Mas Test ", "quantite": "6", "valeur": "1 106,50 €", "millesime": "2019"}
     )
-    assert r.headers["hx-redirect"] == "/"
+    assert "Vin ajouté" in r.text and r.headers["hx-trigger"] == "cave-maj"
     w = conn.execute("SELECT * FROM wine").fetchone()
     assert (w["domaine"], w["quantite"], w["valeur"], w["millesime"]) == ("Mas Test", 6, 110650, 2019)
     r = logged.post("/vins", data={"domaine": "Autre"})

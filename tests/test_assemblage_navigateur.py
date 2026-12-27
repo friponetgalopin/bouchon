@@ -80,3 +80,21 @@ def test_repas_dont_la_reponse_se_perd(page, serveur, conn, cave):  # noqa: F811
     sortir.click()  # une nouvelle sortie voulue compte bien
     voir(page.get_by_text("Prise en Mur B6")).to_be_visible()
     assert stock(conn, a) == 5
+
+
+def test_de_la_porte_a_la_premiere_bouteille(page, serveur, conn):  # noqa: F811
+    page.goto(serveur.url)
+    page.get_by_role("button", name="Visiter une cave garnie").click()
+    voir(page.get_by_text("Château Haut-Marelle").first).to_be_attached()
+    page.get_by_role("link", name="Créer ma cave").click()
+    page.get_by_label("Son nom").fill("Chez Paul")
+    page.get_by_role("button", name="Créer la cave").click()
+    voir(page.get_by_role("heading", name="Chez Paul")).to_be_visible()
+    for domaine in ("Mas Un", "Mas Deux"):
+        page.get_by_role("button", name=re.compile("Ajouter un vin|Un autre vin")).last.click()
+        page.locator("[name=domaine]").fill(domaine)
+        page.get_by_role("button", name="Enregistrer", exact=True).click()
+        voir(page.get_by_role("heading", name="Vin ajouté")).to_be_visible()
+    page.get_by_role("button", name="Fermer").click()
+    voir(page.get_by_role("link", name="Mas Deux")).to_be_visible()  # l'accueil a laissé la place à la liste
+    voir(page.get_by_role("heading", name="Première bouteille")).to_have_count(0)

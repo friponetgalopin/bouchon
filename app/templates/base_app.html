@@ -7,6 +7,7 @@
   "conseil": (("/conseil", "Un vin"), ("/repas", "Un repas"), ("/carte", "La carte"), ("/aveugle", "À l'aveugle")),
   "carnet": (("/carnet", "Notes"), ("/bilan", "Année"), ("/bilan/journal", "Journal")),
 } %}
+{% block hors_ligne %}{% if not request.state.visite %}{{ super() }}{% endif %}{% endblock %}  {# rien d'une visite ne reste sur le téléphone #}
 {% block body %}
 <header class="entete">
   <a class="logo" href="/"><img src="{{ static('icons/logo-nom.svg') }}" alt="Bouchon" width="140" height="40"></a>
@@ -18,6 +19,13 @@
     <a href="/profil"{% if onglet == "profil" %} aria-current="page"{% endif %}>Profil</a>
   </nav>
 </header>
+{% if request.state.visite %}
+<aside class="visite" aria-label="Visite">
+  <p>Cave de visite, effacée demain.</p>
+  {% if not request.state.a_sa_cave %}<a class="btn" href="/nouvelle-cave">Créer ma cave</a>{% endif %}
+  <form method="post" action="/visite/quitter"><button class="{{ "btn" if request.state.a_sa_cave else "lien" }}" type="submit">{{ "Revenir à ma cave" if request.state.a_sa_cave else "Quitter" }}</button></form>
+</aside>
+{% endif %}
 {% block principal %}<main class="page">
 {% block vues %}{% if onglet in VUES %}
 <nav class="vues" aria-label="{{ onglet|capitalize }}">
@@ -26,7 +34,7 @@
 {% endif %}{% endblock %}
 <div class="etiq">{% block page %}{% endblock %}</div>
 </main>{% endblock %}
-<dialog class="fenetre" id="fenetre" aria-label="Bouchon" x-data="fenetre" x-on:click="fond" x-on:fermer-fenetre.window="fermer">
+<dialog class="fenetre" id="fenetre" aria-label="Bouchon" x-data="fenetre" x-on:click="fond" x-on:fermer-fenetre.window="fermer" x-on:cave-maj.window="remplie" x-on:close="fermee">
   {{ bouchon_sorti() }}
   <div id="fenetre-contenu"></div>
 </dialog>

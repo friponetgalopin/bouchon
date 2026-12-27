@@ -12,6 +12,17 @@
   .etiq h1, .etiq h2 { text-align: center; }
   .etiq > .titre, .atelier-choix > .titre { justify-content: center; }
 
+  .cave-nom { margin-top: var(--space-2); font: 400 3.75rem / 1.1 var(--font-script); overflow-wrap: anywhere; }
+
+  /* L'arrivée : l'étiquette au nom de la cave, son code, puis la première bouteille */
+  .arrivee { display: grid; gap: var(--space-3); width: min(100%, 26rem); margin-inline: auto; text-align: center; & h1 { margin: 0; color: var(--color-ink); } & .reglages { text-align: left; } }
+  .garder-code { display: grid; gap: var(--space-2); justify-items: center; text-align: center; & .cluster { justify-content: center; gap: var(--space-2); } }
+  .arrivee .garder-code { padding-bottom: var(--space-4); border-bottom: 1px solid var(--color-brass); }
+  .debut { display: grid; gap: var(--space-2); margin-top: var(--space-4); text-align: center; }
+
+  /* Une cave qu'on visite : le rappel et la sortie, posés sur le verre */
+  .visite { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--space-3); padding: var(--space-2) var(--space-3) 0; color: var(--color-verre-ink); text-align: center; & p { flex-basis: 100%; } & .lien { color: inherit; } & :focus-visible { outline-color: var(--color-verre-ink); } }
+
   /* Listes imprimées sur le papier : un filet entre deux lignes, pas de cadre */
   .stack-3 { display: grid; gap: var(--space-3); }
   .titre-liste { font-size: var(--step-0); }
@@ -62,6 +73,8 @@
   }
   @layer components {
     .groupe header { justify-content: center; }
+    .visite p { flex-basis: auto; }
+    .debut .btn { display: none; }  /* déjà en tête de page */
     .vin { width: min(100% - 2 * var(--space-3), 40rem); margin: var(--space-3) auto; padding: 0; }
   }
 }

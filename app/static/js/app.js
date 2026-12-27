@@ -22,8 +22,32 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
+  // Envoyer ou copier ce que porte x-ref="source" : un champ (le lien de la carte) ou un texte (le code de la cave).
+  Alpine.data("partage", () => ({
+    envoiPossible: Boolean(navigator.share),
+    envoyer() {
+      const { value: url = location.origin, dataset } = this.$refs.source;
+      navigator.share({ title: dataset.titre, text: dataset.texte, url }).catch((e) => {
+        if (e.name !== "AbortError") this.copier();
+      });
+    },
+    async copier() {
+      const { source } = this.$refs;
+      const { quoi } = source.dataset;
+      try {
+        await navigator.clipboard.writeText(source.value ?? source.textContent);
+        toast(`${quoi} copié`);
+      } catch {
+        if (source.select) source.select();
+        else getSelection().selectAllChildren(source);
+        toast(`Copie refusée par le navigateur. ${quoi} sélectionné, à copier à la main.`);
+      }
+    },
+  }));
+
   // Fenêtre partagée (fiche, formulaire) : s'ouvre dès que le serveur la remplit.
   Alpine.data("fenetre", () => ({
+    perimee: false,
     init() {
       this.$el.addEventListener("htmx:afterSwap", (event) => {
         if (event.detail.target.id !== "fenetre-contenu") return;
@@ -33,6 +57,13 @@ document.addEventListener("alpine:init", () => {
     },
     fermer() {
       this.$root.close();
+    },
+    // Première bouteille : la page « cave vide » d'où elle vient n'a plus lieu d'être, une fois la fenêtre fermée.
+    remplie() {
+      this.perimee ||= Boolean(document.querySelector("[data-cave-vide]"));
+    },
+    fermee() {
+      if (this.perimee) location.reload();
     },
     // Un toucher à côté ferme la fiche, mais jamais un formulaire en cours de saisie.
     fond(event) {

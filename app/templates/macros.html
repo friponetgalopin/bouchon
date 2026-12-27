@@ -44,6 +44,21 @@
 </label>
 {%- endmacro %}
 
+{# Le code de la cave et de quoi le garder #}
+{% macro garder_code(code, nom) %}<div class="garder-code" x-data="partage">
+  <p class="field-label">Ton code</p>
+  <strong class="code-donne" x-ref="source" data-quoi="Code" data-titre="Bouchon" data-texte="{{ nom }}, code {{ code }}">{{ code }}</strong>
+  <p class="small">Ni e-mail ni mot de passe : sans ce code, la cave ne se rouvre pas.</p>
+  <p class="cluster">
+    <button class="btn" type="button" x-show="envoiPossible" x-on:click="envoyer">{{ icone("envoyer") }}Envoyer le code</button>
+    <button class="btn" type="button" x-on:click="copier">Copier le code</button>
+  </p>
+</div>{% endmacro %}
+
+{# Une page sans rien à montrer tant que la cave est vide. data-cave-vide : app.js la recharge après l'ajout #}
+{% macro cave_vide(phrase) %}<div class="empty stack-m" data-cave-vide><p>{{ phrase }}</p><p>{{ ajouter_vin() }}</p></div>{% endmacro %}
+{% macro ajouter_vin(classe="") %}<button class="btn btn-primary{{ classe }}" type="button" hx-get="/partials/vins/nouveau" hx-target="#fenetre-contenu">{{ icone("plus") }}Ajouter un vin</button>{% endmacro %}
+
 {% macro badge(w) %}<span class="badge s-{{ w.classe }}">{{ w.statut }}</span>{% endmacro %}
 
 {% macro jauge(w) %}{% if w.jauge is not none %}<progress class="jauge s-{{ w.classe }}" max="10" value="{{ w.jauge }}" aria-label="Garde écoulée à {{ w.jauge * 10 }} %"></progress>{% endif %}{% endmacro %}

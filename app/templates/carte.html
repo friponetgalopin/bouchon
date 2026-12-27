@@ -1,12 +1,12 @@
 {% extends "base_app.html" %}
-{% from "macros.html" import icone %}
+{% from "macros.html" import cave_vide, icone %}
 {% block title %}Carte des vins — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/carte.css') }}">{% endblock %}
 {% block vendor %}<script src="{{ static('js/carte.js') }}" defer></script>{% endblock %}
 {% block page %}
 {% if not choix %}
 <h1>Carte des vins</h1>
-<p class="empty">Aucune bouteille en cave. La carte se compose dès la première.<br><a href="/">Aller à la cave</a></p>
+{{ cave_vide("Cave vide. La carte se compose dès la première bouteille.") }}
 {% else %}
 <div class="atelier">
   <div class="atelier-choix">

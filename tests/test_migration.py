@@ -57,3 +57,17 @@ def test_toutes_les_tables_s_ajoutent_ensemble_a_une_cave_existante(tmp_path, mo
     assert tuple(conn.execute("SELECT domaine, quantite, etoile FROM wine").fetchone()) == ("Mas", 4, 1)
     assert tuple(conn.execute("SELECT wine_id, nombre FROM movement").fetchone()) == (1, 2)
     conn.close()
+
+
+def test_ajout_du_nom_choisi_et_de_la_visite(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(config, "DB_PATH", tmp_path / "ancien.sqlite3")
+    db.init()
+    conn = db.connect()
+    conn.execute("ALTER TABLE cellar DROP COLUMN titre")
+    conn.execute("ALTER TABLE cellar DROP COLUMN visite")
+    conn.execute("INSERT INTO cellar(name, code) VALUES ('A', 'ABC123')")
+    db.init()
+    db.init()
+    assert tuple(conn.execute("SELECT name, code, titre, visite FROM cellar").fetchone()) == ("A", "ABC123", "", 0)
+    conn.close()

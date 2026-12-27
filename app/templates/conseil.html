@@ -1,5 +1,5 @@
 {% extends "base_app.html" %}
-{% from "macros.html" import icone, nom %}
+{% from "macros.html" import cave_vide, icone, nom %}
 {% block title %}Conseil — {{ config.TITLE }}{% endblock %}
 {% block head %}<link rel="stylesheet" href="{{ static('css/conseil.css') }}">{% endblock %}
 
@@ -127,7 +127,7 @@
   {% else %}
   <section class="empty stack-s">
     {% if tour_fini %}<p>Plus d'autre bouteille.</p><p><a class="btn" href="{{ relancer }}">Revenir à la première</a></p>
-    {% elif not en_stock %}<p>Cave vide.</p><p><a class="btn" href="/">Remplir ma cave</a></p>
+    {% elif not en_stock %}{{ cave_vide("Cave vide.") }}
     {% else %}<p>Aucune bouteille en cave ne réunit ces critères. En retirer un élargit le choix.</p>{% endif %}
   </section>
   {{ achats() }}

@@ -6,7 +6,7 @@ from datetime import date, datetime
 import pytest
 from openpyxl import Workbook
 
-from app import garde, lecture
+from app import lecture
 from app.lecture import Illisible
 from app.rapprochement import rapprocher
 from tests.test_cave import vin
@@ -151,13 +151,6 @@ def test_choix_onglet_et_fichiers_illisibles(logged, conn):
         r = logged.post("/donnees/import", files={"fichier": (nom, octets)})
         assert r.status_code == 200 and "bandeau-erreur" in r.text
     assert not conn.execute("SELECT 1 FROM wine").fetchone()
-
-
-def test_exemple_sans_defaut():
-    from app.routes.cave import EXEMPLE
-
-    a = lecture.analyser(lecture.lire_csv(EXEMPLE.read_bytes()), "cave", garde.today())
-    assert len(a.lignes) == 3 and not a.illisibles and not a.absentes
 
 
 def test_export_relu_a_l_identique(logged, conn, cave):

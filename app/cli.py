@@ -32,8 +32,8 @@ def main() -> None:
                 acces.renew_code(conn, args.nouveau)
         except ValueError as e:
             sys.exit(f"✖ {e}")
-        for row in conn.execute("SELECT name, code FROM cellar ORDER BY id"):
-            print(f"  {row['code']}  {row['name']}")
+        for row in conn.execute("SELECT name, code, titre FROM cellar WHERE NOT visite ORDER BY id"):
+            print(f"  {row['code']}  {row['name']}" + (f" ({row['titre']})" if row["titre"] else ""))
         conn.close()
     elif args.cmd == "init":
         db.init()

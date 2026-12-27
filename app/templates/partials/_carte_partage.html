@@ -1,11 +1,11 @@
 {% from "macros.html" import icone %}
-<section id="carte-partage" class="carte-partage" x-data="lienCarte">
+<section id="carte-partage" class="carte-partage" x-data="partage">
   <h2>Lien des invités</h2>
   {% if lien %}
   <div class="carte-qr" role="img" aria-label="QR code de la carte">{{ qr|safe }}</div>
   <div class="carte-lien">
     <p>La carte à jour, sans les prix, ni ton code, ni le reste de la cave.</p>
-    <label class="field"><span class="visually-hidden">Lien de la carte</span><input x-ref="lien" type="url" value="{{ lien }}" data-titre="{{ titre }}" readonly></label>
+    <label class="field"><span class="visually-hidden">Lien de la carte</span><input x-ref="source" data-quoi="Lien" type="url" value="{{ lien }}" data-titre="{{ titre }}" readonly></label>
     <p class="cluster">
       <button class="btn btn-primary" type="button" x-show="envoiPossible" x-on:click="envoyer">{{ icone("envoyer") }}Envoyer le lien</button>
       <button class="btn" type="button" x-on:click="copier">Copier le lien</button>
